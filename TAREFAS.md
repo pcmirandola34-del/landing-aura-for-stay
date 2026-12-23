@@ -25,10 +25,11 @@ ou de um aparelho.**
    textos escritos para a página.
 3. **1.1**: a fonte da frase dos 70%, ou a troca dela. É a única afirmação da
    página sem origem.
-4. **0.6**: repetir as duas medidas de tempo com o computador livre. Na rodada
-   final havia um jogo aberto, e elas não valeram.
-5. **0.1**, **0.2** e **0.3**: abrir a página no Firefox, no Safari e em celulares
-   de verdade. Nada disso foi visto.
+4. **1.15**: aprovar a tela do financeiro em inglês, que é uma reprodução da
+   tela real.
+5. **0.2** e **0.3**: abrir a página no Safari e em celulares de verdade. Nada
+   disso foi visto. O Firefox já tem ferramenta e passou (sobra a **0.1**, que é
+   olhar de gente). No celular, reparar na rolagem (**0.6**).
 6. **1.9**: liberar o ramo `pagina-homio-stay`. Só depois dele vêm a **3.1**, a
    **3.2** e a **3.3**.
 7. **1.10**: publicar na Vercel e dizer o endereço.
@@ -37,12 +38,12 @@ ou de um aparelho.**
 
 | # | Tarefa | Onde | Tam. | Depende de |
 | --- | --- | --- | --- | --- |
-| 0.1 | Abrir a página no Firefox, do topo ao fim. O que olhar primeiro: o controle deslizante da conta da comissão (o estilo dele foi escrito para o Firefox sem navegador para ver), o mapa do topo em 3D, as dúvidas abrindo e fechando e os cartões de plano, de perfil e as fichas, que usam `subgrid`. Este repositório não tem ferramenta para Firefox: é olhar de gente, ou trazer a ferramenta da landing irmã | conferência | P | livre |
+| 0.1 | Abrir a página num Firefox de verdade, com janela, e no Firefox do Android, do topo ao fim. A ferramenta `node scripts/firefox/firefox.cjs` já passou em 23/12/2026 (70 de 70, em 1366 e 390 px, nos dois idiomas), mas ela comanda o Firefox sem janela: falta o olhar de gente, com o mouse e com o dedo. Aproveitar para apagar as sete pastas de perfil que os testes deixaram na pasta temporária do Windows (`puppeteer_dev_firefox_profile-*` e `homio-firefox-teste-*`, cerca de 230 MB) | conferência | P | livre |
 | 0.2 | O mesmo no Safari, num Mac ou num iPhone. Somam-se: a letra do destaque dos títulos e as cores feitas com `color-mix` | conferência | P | um Mac ou iPhone |
 | 0.3 | Abrir a página num iPhone e num Android de verdade, em pé e deitado: o toque nos botões, o arrastar do carrossel e do controle da diária com o dedo, a barra de endereço que encolhe e a letra dos desenhos (no celular a menor tem perto de 9 px) | conferência | P | 1.10, ou o celular na mesma rede do Live Server |
 | 0.4 | Ouvir a página com um leitor de tela (NVDA no Windows, VoiceOver no iPhone). Em especial: o preço dos planos (os trechos "R$", "147" e "por mês" são três pedaços separados por espaço: ver se saem como uma frase só), a conta da comissão pelo controle, as dúvidas, os botões dos planos, que avisam ", no checkout, em outra aba", e o botão de idioma | conferência | P | livre |
 | 0.5 | Imprimir a página em papel. O PDF foi gerado e fotografado (13 folhas, todas com tinta); nenhuma folha saiu de uma impressora | conferência | P | livre |
-| 0.6 | Repetir as medidas de tempo com o computador livre: `node scripts/varrer/casos.cjs rolagem` e `node scripts/sonda/peso.cjs`. Na rodada final de 23/12/2026 havia um jogo aberto usando mais da metade do processador. A rolagem no celular lento deu de 46 a 65 ms por quadro (mais cedo, com a máquina livre, 26,5 ms) e 39 quadros por segundo rolando em 1440 px (mais cedo, 58). A versão de antes da última mudança, medida na mesma hora, deu o mesmo: 37 a 45 ms e 41 quadros. Falta a medida limpa para dizer que a página não ficou mais pesada | conferência | P | 1.11 |
+| 0.6 | Dar folga à rolagem no celular lento, ou decidir que está bom. A medida limpa foi feita na noite de 23/12/2026, com o jogo fechado: em 1440 px a página rola a 60 quadros por segundo, e a versão de antes e a de depois da última mudança medem o mesmo, então a página não ficou mais pesada. Mas `node scripts/varrer/casos.cjs rolagem` (390 px, processador quatro vezes mais lento) fica na beira do critério: de 27 a 30 ms por quadro em média, com cerca de 10% dos quadros acima de 50 ms, ora passando, ora acusando. Quase um terço do tempo vai em layout e estilo. O primeiro passo é ver num celular modesto de verdade (0.3) se a rolagem incomoda; se incomodar, procurar o que refaz o layout durante a rolagem | conferência e site | M | 0.3 |
 | 0.8 | Olhar de gente: o dono do projeto rolar a página inteira no computador e no celular e dizer o que não ficou bom. Ninguém além de quem construiu a viu | conferência | P | livre |
 
 ## Fase 1. O que o dono do projeto precisa fornecer ou decidir
@@ -63,6 +64,7 @@ ou de um aparelho.**
 | 1.12 | Aprovar os textos escritos para esta página, que não estão no site do Aura: as duas notas do nome anterior, a linha do preço no topo, o título das ferramentas, a mensagem pronta do WhatsApp ("Olá! Quero conhecer a Homio Stay."), o rodapé e a página 404. A lista está no fim da seção 7 do [ENTREGA.md](ENTREGA.md) | texto | P | livre |
 | 1.13 | Decidir de que lugar do site da Homio o visitante chega a esta página. Ela entra fora do menu, como as páginas de segmento (ver 3.4) | decisão | P | livre |
 | 1.14 | Decidir o que fazer com a letra pequena dos desenhos das fichas em telas médias. Em 1024 px, com três fichas por vez, o menor rótulo tem 9,4 px, e as setas cobrem cerca de 27 px do primeiro e do último desenho. As saídas: duas fichas por vez até uns 1180 px, ou as setas embaixo da fileira | decisão e site | P | livre |
+| 1.15 | Aprovar a tela do financeiro em inglês. O sistema só existe em português, então a página em inglês mostra uma reprodução da tela real com os textos e os números traduzidos (`assets/telas/financeiro-en-*.webp`, feita por `node scripts/marca/tela-em-ingles.cjs`), com a legenda "System screen, translated". Para ver: abrir o `index.html`, clicar em "EN" e ir até a Plataforma, ou rodar a ferramenta com `--conferir`, que grava as duas telas lado a lado em `.tmp/tela-en/`. Uma escolha a confirmar: a inicial do círculo do usuário passou de "N" para "U" ("User Name"). Se o sistema ganhar inglês, trocar por um print de verdade. Se a reprodução não agradar, a saída é mostrar a tela em português também no inglês | decisão | P | livre |
 
 ## Fase 2. Na página
 

@@ -2,7 +2,8 @@
 
 Escrito em 23/12/2026, por volta das 16h40 (horário de Brasília), e completado
 no fim do dia, depois do conserto do botão de idioma e da rodada final das
-conferências. Os números dessa rodada estão no `ENTREGA.md`, seção 8.
+conferências, e de novo à noite, com o Firefox e a tela do financeiro em inglês.
+Os números dessas rodadas estão no `ENTREGA.md`, seção 8.
 
 ## Visão geral
 
@@ -31,6 +32,9 @@ primeiro:
 
 | Hora | Pedido ou passo | O que foi entregue |
 | --- | --- | --- |
+| Noite | "aproveita e muda os valores e dados para o modo em ingles que vc esqueceu" | O que sobrava em português na página em inglês era a tela real do financeiro, que é uma imagem. A página em inglês ganhou uma reprodução dela com os textos e os números em inglês, e o dicionário passou a aceitar imagem por idioma. Falta a aprovação (TAREFAS 1.15) |
+| Noite | Rodada da noite, com o jogo fechado | Conferência 52 de 52, varredura limpa e 83 larguras nos dois idiomas, botão de idioma 27 de 27, Firefox 70 de 70, pacote provado de novo (31 arquivos). Rolando em 1440 px: 60 quadros por segundo |
+| Noite | A página no Firefox | Uma ferramenta nova abre o Firefox sem janela e confere a página nos dois idiomas. Achou um defeito só dele (o destaque dos títulos partido em duas linhas no celular) e três que valiam para os dois navegadores. Consertados: 70 de 70 |
 | ~17h20 em diante | Rodada final | Conferência 52 de 52, varredura limpa, 83 larguras sem transbordo, pacote provado de novo numa cópia do site. As setas no papel e as animações fora da tela, consertadas. As duas medidas de tempo não valeram: havia um jogo aberto no computador |
 | ~16h50 | "o botão de inglês e português está jogando direto para o site da homio. É só para alterar o idioma da página" | A página ganhou uma versão em inglês própria (`en/index.html`), e o botão passa de uma para a outra, na mesma seção. Provado com 27 conferências |
 | ~16h20 em diante | Fechar o dia | Os documentos (este resumo, README, ENTREGA, TAREFAS, CLAUDE.md e três decisões), a rodada final das conferências e a prova do pacote numa cópia do site, na pasta temporária |
@@ -54,7 +58,7 @@ primeiro:
 | Agendar | A demonstração na agenda da Homio e o WhatsApp da equipe | Cartão escuro, com uma luz que respira atrás do botão |
 
 Junto com a página vieram a página 404, a réplica do menu da Homio, o pacote
-que converte a página para o site (29 arquivos, em português e inglês, com
+que converte a página para o site (31 arquivos, em português e inglês, com
 instalador) e as ferramentas de conferência.
 
 ## Regras e decisões novas
@@ -87,6 +91,8 @@ O repositório nasceu neste dia: tudo é novo. O que não existia na landing irm
 | `scripts/idioma/` | o gerador da página em inglês, a prova do botão de idioma e a cópia para medir o layout em inglês |
 | `assets/fontes/` | a letra do destaque dos títulos, hospedada no projeto, com a licença |
 | `assets/telas/` | a tela real do financeiro, em WebP, em dois tamanhos (47 KB e 20 KB) |
+| `assets/telas/financeiro-en-*.webp` | a mesma tela reproduzida em inglês, para a página em inglês, feita por `scripts/marca/tela-em-ingles.cjs` |
+| `scripts/firefox/firefox.cjs` | abre a página no Firefox sem janela, nos dois idiomas, e diz se ela funciona |
 | `scripts/chrome.cjs` | o caminho do Chrome e o servidor local, num lugar só, para todas as ferramentas |
 | `scripts/foto.cjs` | fotografa a página, uma seção ou tudo, na largura pedida |
 | `scripts/conferir/plantados.cjs` | planta defeitos numa cópia da página e vê se as ferramentas acusam |
@@ -115,7 +121,10 @@ O repositório nasceu neste dia: tudo é novo. O que não existia na landing irm
 | As reservas do Booking ficavam apagadas no mapa do topo | Verde-musgo sobre fundo escuro | Um verde mais claro só nas cenas escuras, com contraste de 7,3 para 1 |
 | No site da Homio, o controle da diária ganhava dois contornos de foco | O site põe contorno em todo elemento com foco | O pacote passou a levar uma regra que deixa um só |
 | A varredura não acusou um botão sem marca de foco | A sombra permanente do botão roxo contava como marca | A varredura compara o foco com o repouso. Quinze defeitos plantados, quinze acusados |
-| Na rodada final, a rolagem saiu lenta | Um jogo aberto no computador usava mais da metade do processador | A versão de antes e a de depois deram o mesmo, na mesma hora. Falta repetir com a máquina livre (TAREFAS 0.6) |
+| No Firefox, em telas estreitas, o destaque dos títulos se partia em duas linhas | A linha do destaque era mais alta que as outras, e o Firefox desiste de equilibrar o título quando as linhas têm alturas diferentes | O destaque deixou de contar na altura da linha. De 320 a 620 px, nos dois idiomas, nenhum partido; no Chrome nada mudou |
+| As marcas da régua da conta da comissão sumiam em algumas larguras | Eram um desenho só, repetido, e o risco de 1 px caía entre dois pontos da tela | Três riscos de 1 px, um por fundo, em 25%, 50% e 75% |
+| Na página em inglês, a tela do financeiro mostrava "R$ 0,00", "mai/26" e o menu em português | A tela é uma imagem, e o dicionário só trocava texto | O dicionário aceita imagem por idioma, e o inglês usa uma reprodução traduzida da tela (TAREFAS 1.15) |
+| Na rodada final, a rolagem saiu lenta | Um jogo aberto no computador usava mais da metade do processador | A versão de antes e a de depois deram o mesmo, na mesma hora. À noite, com o jogo fechado: 60 quadros por segundo em 1440 px, e as duas versões iguais no celular lento. A página não ficou mais pesada, mas a rolagem no celular lento tem pouca folga (TAREFAS 0.6) |
 
 ## Como testar
 
@@ -140,9 +149,11 @@ Com o Node instalado, a partir da raiz do projeto:
 - `node scripts/idioma/ingles.cjs` refaz a página em inglês, depois de mudar um
   texto, e `node scripts/idioma/provar.cjs` prova o botão de idioma.
 
-Conferido neste dia, no Chrome sem janela: está no `ENTREGA.md`, seção 8.
-**Ainda não conferido:** Firefox, Safari, iPhone e Android de verdade, leitor de
-tela e impressão em papel.
+- `node scripts/firefox/firefox.cjs` confere a página no Firefox sem janela.
+
+Conferido neste dia, no Chrome e no Firefox sem janela: está no `ENTREGA.md`,
+seção 8. **Ainda não conferido:** Safari, iPhone e Android de verdade, Firefox
+com janela, leitor de tela e impressão em papel.
 
 ## Pendências
 
@@ -151,7 +162,8 @@ Numeradas como no `TAREFAS.md`.
 ### Para começar
 
 - 1.11 Instalar o Node no computador.
-- 0.6 Repetir as duas medidas de tempo com o computador livre.
+- 0.6 Ver num celular modesto se a rolagem incomoda: a medida do Chrome fica na
+  beira do critério.
 
 ### Com o dono do projeto
 
@@ -164,12 +176,14 @@ Numeradas como no `TAREFAS.md`.
 - 1.6 e 1.7 Prints melhores do sistema, e se a barra "AURA powered by Homio" da
   tela do financeiro fica à vista.
 - 1.8 O domínio de exemplo "suapousada.com.br".
+- 1.15 Aprovar a tela do financeiro em inglês, que é uma reprodução.
 - 1.9 Liberar o ramo `pagina-homio-stay`.
 - 1.10 Publicar na Vercel e dizer o endereço.
 
 ### Conferir
 
-- 0.1 a 0.5 Firefox, Safari, celulares de verdade, leitor de tela e papel.
+- 0.1 a 0.5 Firefox com janela, Safari, celulares de verdade, leitor de tela e
+  papel.
 
 ### Site da Homio e checkout do Aura
 

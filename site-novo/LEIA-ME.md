@@ -57,7 +57,7 @@ O instalador:
 | `i18n/homioStay.ts` | os textos em português e inglês |
 | `public/homio-stay/cormorant-garamond-italico.woff2` | a letra do grifo dos títulos (Cormorant Garamond itálica) |
 | `public/homio-stay/OFL-cormorant-garamond.txt` | a licença da letra, que tem de ir junto com ela |
-| `public/homio-stay/*.webp` | as imagens da página (a tela real do financeiro, em dois tamanhos) |
+| `public/homio-stay/*.webp` | as imagens da página: a tela real do financeiro, em dois tamanhos, e a reprodução dela em inglês (`financeiro-en-*.webp`), que só a `/en/stay` usa. O endereço de cada uma vem do arquivo de textos (`t.telas`) |
 
 A pasta `arquivos/` é gerada: não edite ali. O `instalados.json` guarda a marca
 de cada versão que o instalador já levou a um site, e entra no git junto.
@@ -123,9 +123,12 @@ Numa cópia descartável do site (clone da `main`, commit `04d037c`, com
 `npm ci`). Nada foi enviado a repositório nenhum e nenhum ramo foi criado.
 
 - **Gerar.** `node scripts/site-novo/gerar.cjs` não apontou nenhum texto, e
-  `--conferir` disse "Pacote em dia (29 arquivos)". A fonte é o `index.html`,
-  o `tema/tema.css`, o `css/style.css` e o `interface/`.
-- **Instalar.** `node site-novo/instalar.cjs <cópia>`: 29 arquivos novos, uma
+  `--conferir` disse "Pacote em dia (31 arquivos)". A fonte é o `index.html`,
+  o `tema/tema.css`, o `css/style.css` e o `interface/`. Eram 29 arquivos até a
+  noite de 23/12/2026, quando entraram os dois da tela do financeiro em inglês;
+  a prova inteira foi repetida com eles (tipos, build, acessibilidade e as 143
+  conferências), e a `/en/stay` montada pede a tela em inglês.
+- **Instalar.** `node site-novo/instalar.cjs <cópia>`: os arquivos novos, uma
   linha de `lazy` e uma `<Route path="stay">` no `App.tsx` e a entrada `/stay`
   no `scripts/rotas.js`. Nenhum outro arquivo do site mudou (`git status`). A
   segunda rodada não mudou nada: conteúdo, data dos arquivos e registro iguais.

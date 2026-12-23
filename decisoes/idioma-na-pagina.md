@@ -49,6 +49,37 @@ de uma para a outra:
 - O checkout do Aura só existe em português: quem clica num plano na página em
   inglês cai num checkout em português (TAREFAS 3.6).
 
+## A tela do financeiro, que é uma imagem
+
+Completado em 23/12/2026, a pedido do dono do projeto: no modo inglês, os valores
+e os dados da tela do financeiro continuavam em português ("R$ 0,00", "mai/26",
+o menu), porque ela é uma imagem e o botão só troca texto.
+
+- O sistema só existe em português: não há print em inglês para pôr no lugar.
+- A página em inglês passou a mostrar uma **reprodução traduzida** da mesma
+  tela: mesmo desenho, mesmas barras e mesmos números, com os textos em inglês e
+  os números no formato do inglês ("R$ 1,000.00", "May/26"). A moeda continua
+  sendo o real.
+- **Como ela é feita:** a captura real serve de fundo, e só as palavras são
+  trocadas. Cada texto é coberto com a cor do fundo em volta dele e reescrito em
+  inglês no mesmo lugar, tamanho e cor. As barras do gráfico, os ícones, os
+  cartões e as cores são os pontos da captura, sem redesenho.
+- **O que difere da captura,** além do idioma: a inicial do círculo do usuário
+  passou de "N" para "U", para combinar com "User Name"; a setinha do nome da
+  propriedade, os quadradinhos da legenda e três abas mudaram de lugar, porque o
+  inglês é mais curto; e o travessão do subtítulo virou vírgula.
+- A legenda diz o que ela é: em português, "Tela real do sistema"; em inglês,
+  "System screen, translated".
+- Os arquivos são `assets/telas/financeiro-en-1200.webp` e
+  `financeiro-en-720.webp`, feitos por `node scripts/marca/tela-em-ingles.cjs`.
+  A ferramenta precisa de internet, porque busca as letras no Google Fonts; com
+  `--conferir` ela grava em `.tmp/tela-en/` a captura e a reprodução lado a lado.
+- A troca é pelo dicionário: `scripts/site-novo/textos.cjs` tem o `src` e o
+  `srcset` da imagem com o arquivo do inglês ao lado, e os dois geradores (o da
+  página em inglês e o do pacote do site) seguem isso. Outra imagem que precise
+  mudar com o idioma entra do mesmo jeito.
+- Fica para o dono do projeto aprovar (TAREFAS 1.15).
+
 ## No site da Homio
 
 Nada muda. Lá o cabeçalho é o do próprio site, e o botão de idioma dele já troca

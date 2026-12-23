@@ -114,7 +114,7 @@ site do Aura diz e a página não repete.
 | `interface/interface.css` | estilos das entradas e do descanso |
 | `cabecalho-homio/` | réplica do menu do site da Homio, o único da página. Serve para ver como ela fica lá e não vai no pacote |
 | `assets/fontes/` | a letra do destaque dos títulos e a licença dela |
-| `assets/telas/` | a tela real do financeiro, em dois tamanhos |
+| `assets/telas/` | a tela real do financeiro, em dois tamanhos, e a reprodução dela em inglês (`financeiro-en-*.webp`), que só a página em inglês usa |
 | `assets/marca/` | o logo da Homio e os ícones da aba e do celular |
 | `site-novo/` | o pacote da landing para o site da Homio: `LEIA-ME.md`, `instalar.cjs`, `instalados.json` e `arquivos/`, que é gerada: não editar à mão |
 | `scripts/` | as ferramentas (seção 4) |
@@ -211,7 +211,9 @@ linha, quando encontra algo que não sabe converter. Para não parar:
 - Cada `id` uma vez só na página.
 - Todo texto visível tem de estar em `scripts/site-novo/textos.cjs`, com o
   inglês, escrito igual ao do `index.html`. Número inteiro sozinho ("01", "147")
-  não precisa. O que só existe na página avulsa (o `<head>`, a réplica do
+  não precisa. Imagem que muda com o idioma também mora lá: o `src` e o
+  `srcset` dela, escritos como no `index.html`, com o arquivo do inglês ao
+  lado. O que só existe na página avulsa (o `<head>`, a réplica do
   cabeçalho e o rodapé) tem o inglês em `scripts/idioma/avulsa.cjs`.
 - No CSS: nenhuma regra dentro de outra, nenhum endereço fora de `assets/` e
   nenhum par de `@keyframes` com o mesmo nome.
@@ -342,7 +344,9 @@ Imagens:
 
 | Ferramenta | Para quê |
 | --- | --- |
+| `node scripts/firefox/firefox.cjs` | abre a página no Firefox sem janela, em 1366 e 390 px, nos dois idiomas, e confere erro de JavaScript, transbordo, letra, grifo partido, mapa, conta, dúvidas, carrossel, planos e botão de idioma. Depois fotografa em `.tmp/firefox/`. Com `--sem-fotos` leva dois minutos |
 | `node scripts/marca/reduzir-foto.cjs` | reduz uma foto ou captura de tela e grava em WebP. Foi o que fez as duas versões da tela do financeiro |
+| `node scripts/marca/tela-em-ingles.cjs` | faz a tela do financeiro em inglês a partir da captura real: troca só as palavras e o formato dos números. Precisa de internet. Com `--conferir`, grava as duas telas lado a lado em `.tmp/tela-en/` |
 | `node scripts/marca/reduzir-imagem.cjs` | reduz uma imagem da marca, em PNG |
 | `node scripts/marca/previa-do-link.cjs` | faz a imagem que aparece ao compartilhar o link, de 1200 por 630 px. Ainda não foi gravada em `assets/` (TAREFAS) |
 | `node scripts/marca/desfocar-fundo.cjs` | desfoca o fundo de um retrato. Fica pronta para quando houver foto de quem dá depoimento |
@@ -504,6 +508,15 @@ O passo a passo de quando o ramo for liberado está em
   `background-clip: text` precisa voltar à cor comum no bloco de impressão.
 - **`calc()` sem unidade** em `stroke-dashoffset` quebra no Firefox: terminar em
   `* 1px`.
+- **O grifo não pode deixar a linha mais alta.** A letra do grifo é maior que a
+  do título. Se ela contar na altura da linha, o Firefox desiste de equilibrar o
+  título (`text-wrap: balance`) e parte o grifo em duas linhas nas telas
+  estreitas. Por isso `.grifo` tem `line-height: 0`: a altura da linha fica por
+  conta do título. Mexeu em título: `node scripts/firefox/firefox.cjs`.
+- **Risco de 1 px feito com degradê repetido some** em algumas larguras, quando
+  cai entre dois pontos da tela. A régua da conta usa um fundo de 1 px por risco.
+- **Palavra com hífen quebra no hífen.** No inglês, "lock‑in" leva o hífen que
+  não quebra (`\u2011` no dicionário), para não sobrar "lock-" no fim da linha.
 - **`chegada.js` é o último** script do sistema: sem o aviso dele, a página tira
   a classe `js` depois de 1 s e mostra tudo parado.
 - **A Montserrat vem do Google Fonts:** sem internet, muda a letra do texto. A
@@ -587,7 +600,10 @@ dois idiomas.
 
 - **01, gestão financeira:** barra "Financeiro" e "Tela real do sistema". A
   imagem é o print publicado pelo Aura. Ela mostra a barra "AURA powered by
-  Homio" e, dentro da tela, travessões (TAREFAS 1.7).
+  Homio" e, dentro da tela, travessões (TAREFAS 1.7). **No inglês** a barra diz
+  "Finance" e "System screen, translated", e a imagem é outra: uma reprodução da
+  mesma tela com os textos e os números em inglês, porque o sistema só existe em
+  português (TAREFAS 1.15).
 - **02, comunicação automatizada:** Mensagens automáticas; Ativas; Ana P.;
   Chalé 02 · 12 a 14 de março; Reserva confirmada, WhatsApp, Na hora da reserva;
   Lembrete de check-in, Email, 1 dia antes; Instruções de acesso, WhatsApp, No
@@ -757,7 +773,9 @@ Conferido em 23/12/2026, no Chrome sem janela:
 - **A conferência acusa a volta do defeito:** com o botão apontado de novo para o
   site da Homio numa cópia, `conferir.cjs` falha no item "Botão de idioma"
   (defeitos `l` e `m` do `plantados.cjs`).
-- **Não conferido:** Firefox, Safari e celular de verdade, como o resto da página.
+- **No Firefox:** o botão troca o idioma e volta, nos dois tamanhos de tela (ver
+  "No Firefox", abaixo).
+- **Não conferido:** Safari e celular de verdade, como o resto da página.
 
 ### A rodada final
 
@@ -803,7 +821,8 @@ mais da metade do processador. As duas medidas de tempo saíram ruins: de 46 a
 65 ms por quadro rolando no celular lento, e 39 quadros por segundo rolando em
 1440 px. A versão de antes da última mudança (o descanso das animações), medida
 na mesma hora, deu o mesmo: de 37 a 45 ms e 41 quadros. Ou seja, a mudança não
-explica a queda, mas falta a medida limpa (TAREFAS 0.6).
+explica a queda. A medida limpa veio à noite, com o jogo fechado: está em "A
+rodada da noite", logo abaixo.
 
 A limpeza do CSS: `css/style.css` foi de 161 KB para 151 KB (118 regras a
 menos) e `tema/tema.css` perdeu 28 variáveis sem uso. Comparada ponto a ponto
@@ -826,14 +845,84 @@ O pacote, com a página final, numa cópia descartável do site na pasta tempor�
 - nada foi enviado, nenhum ramo foi criado, e o registro de arquivos instalados
   voltou ao estado vazio. O detalhe está no [LEIA-ME do pacote](site-novo/LEIA-ME.md).
 
-<!-- FIREFOX -->
+### A rodada da noite, depois da tela em inglês e dos consertos do Firefox
+
+Feita na noite de 23/12/2026, com o jogo já fechado. Chrome sem janela, uma
+ferramenta por vez, e o Firefox no fim.
+
+- **Desenhos, página em inglês e pacote:** em dia. O pacote passou de 29 para 31
+  arquivos: os dois novos são a tela do financeiro em inglês.
+- **Conferência:** 52 de 52.
+- **Varredura:** nove larguras, 0 achados, em português e em inglês.
+- **83 larguras:** nenhum transbordo e nenhum salto de letra, nos dois idiomas.
+- **Casos:** 25 medidas, 22 certas, as mesmas duas notas (a imagem do link e o
+  peso: 24 arquivos, 451 KB, página pronta em meio segundo) e uma acusação, a
+  rolagem no celular lento, explicada abaixo.
+- **Botão de idioma:** 27 de 27. **Firefox:** 70 de 70.
+- **A tela em inglês:** fotografada na página em inglês em 1366 e em 390 px. A
+  barra diz "Finance" e "System screen, translated", e nada dentro da imagem
+  está em português. No celular o recorte que esconde o menu da tela continua
+  valendo.
+- **O pacote**, instalado por cima na cópia descartável do site: `npm run tipos`
+  sem erro; `npm run build` com 48 páginas e 42 no mapa do site;
+  `npm run acessibilidade` sem violação; `node scripts/site-novo/provar.cjs` com
+  143 conferências certas e nenhuma a rever. A `/stay` montada pede a tela em
+  português e a `/en/stay`, a tela em inglês. Nada foi enviado, nenhum ramo foi
+  criado, e o registro de instalação voltou a ficar vazio.
+
+**As medidas de tempo, agora com o computador livre** (fecha a dúvida da rodada
+final):
+
+- **Rolando em 1440 px:** 60 quadros por segundo (com o jogo aberto tinham sido
+  39). Parada, 60 em todas as nove seções, e nenhuma animação fora da tela.
+- **Rolando no celular lento** (390 px, processador quatro vezes mais lento):
+  a versão de antes da mudança do descanso e a de agora, medidas três vezes cada,
+  alternadas, deram o mesmo: de 27 a 30 ms por quadro em média, com 16 a 28
+  quadros acima de 50 ms na antiga e 19 a 22 na atual, em cerca de 200. A página
+  não ficou mais pesada.
+- **O que sobra:** essa medida fica na beira do critério do `casos.cjs`, que
+  acusa quando mais de 10% dos quadros passam de 50 ms. À tarde ela passava (14 a
+  17 quadros longos em 220 a 237); à noite, com o Firefox do dono do projeto
+  aberto e o OneDrive sincronizando, as duas versões ficaram em volta do limite.
+  Não é defeito novo, mas a rolagem no celular lento tem pouca folga
+  (TAREFAS 0.6).
+
+### No Firefox
+
+Conferido em 23/12/2026 com `node scripts/firefox/firefox.cjs`, que abre o
+Firefox 162 sem janela, em 1366 e em 390 px, em português e em inglês.
+
+- **Depois dos consertos: 70 de 70 conferências certas.** Nenhum erro de
+  JavaScript, nenhum transbordo, as duas famílias de letra carregadas, o mapa do
+  topo em 3D, a conta da comissão ("R$ 1.500" no português, "R$ 1,500" no
+  inglês), as dúvidas abrindo e fechando, o carrossel, os planos e o botão de
+  idioma, ida e volta.
+- **O controle deslizante da conta**, que tinha sido escrito para o Firefox sem
+  navegador para ver, ficou igual ao do Chrome.
+- **O que o Firefox tem e o que não tem:** `subgrid`, `color-mix` e
+  `text-wrap: balance` funcionam. `text-wrap: pretty` não existe nele, e a
+  página não depende disso: só muda onde algumas linhas quebram.
+- **Um defeito só do Firefox, consertado.** Em telas estreitas o grifo dos
+  títulos (a parte em itálico) se partia em duas linhas. A causa: a linha do
+  grifo era mais alta que as outras, e o Firefox desiste de equilibrar o título
+  quando as linhas têm alturas diferentes. O grifo deixou de contar na altura da
+  linha (`.grifo`, em `css/style.css`). Varrido de 320 a 620 px, de 10 em 10, nos
+  dois idiomas: nenhum grifo partido. No Chrome o título ficou como estava.
+- **Três defeitos que a rodada no Firefox achou e que valiam para os dois
+  navegadores,** consertados: as marcas da régua da conta da comissão sumiam em
+  algumas larguras (viraram três riscos de 1 px, um por fundo); a pergunta em
+  inglês sobre fidelidade quebrava em "lock-" e "in period?" (ganhou um hífen
+  que não quebra); e o rótulo "+ New unit" de um desenho encostava na borda.
+- **O que a ferramenta não vê:** ela comanda o Firefox sem janela. O Firefox
+  aberto por uma pessoa, com as extensões dela, e o Firefox do Android não foram
+  vistos (TAREFAS 0.1).
 
 ### O que não foi conferido
 
-- **Firefox e Safari.** Nenhuma seção foi aberta neles, e este repositório não
-  tem ferramenta para isso. Os pontos de maior risco: o controle deslizante da
-  conta (escrito para os dois, sem navegador para ver), o 3D do mapa, `color-mix`
-  (que tem cor de reserva) e `subgrid` nos planos, nos perfis e nas fichas.
+- **Safari.** Nenhuma seção foi aberta nele, e este repositório não tem
+  ferramenta para isso. Os pontos de maior risco: o controle deslizante da conta
+  (o Firefox confirmou a parte dele; a do Safari ninguém viu), o 3D do mapa, a
+  letra do grifo dos títulos e `color-mix`, que tem cor de reserva.
 - **iPhone e Android de verdade.** O toque, a barra de endereço que encolhe, o
   arrastar do carrossel e do controle da diária com o dedo.
 - **Leitor de tela.** Em especial o preço dos planos, em que "R$", "147" e "por
@@ -842,9 +931,9 @@ O pacote, com a página final, numa cópia descartável do site na pasta tempor�
   uma impressora.
 - **Alto contraste do Windows de verdade** (foi emulado) e navegador sem
   `subgrid`.
-- **As medidas de tempo com o computador livre.** Na rodada final havia um jogo
-  aberto: a rolagem no celular lento e os quadros por segundo rolando não valem
-  (TAREFAS 0.6).
+- **A rolagem num celular lento de verdade.** A medida do Chrome, que imita um
+  processador quatro vezes mais lento, fica na beira do critério (TAREFAS 0.6).
+  Só um aparelho modesto diz se a rolagem incomoda (TAREFAS 0.3).
 - **A página publicada.** Não há endereço: nada da Vercel foi testado.
 - **O checkout para quem vem do inglês.** Não se sabe em que idioma ele abre.
 - **O olhar de gente.** Ninguém além de quem construiu rolou a página.

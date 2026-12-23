@@ -1,14 +1,16 @@
 # Ferramentas da Homio Stay
 
-Programas que abrem a página no Chrome sem janela e dizem se ela está certa. Nenhum
-deles faz parte da página: a página é o `index.html` com o `css/style.css`, sem
-etapa de build.
+Programas que abrem a página no Chrome sem janela (e um deles no Firefox) e dizem
+se ela está certa. Nenhum deles faz parte da página: a página é o `index.html`
+com o `css/style.css`, sem etapa de build.
 
 ## O que é preciso ter
 
 - **Node 20 ou mais novo.**
 - **Google Chrome** instalado. O caminho dele mora só em `scripts/chrome.cjs`. Para
   usar outro navegador: `CHROME="C:/caminho/chrome.exe" node scripts/...`
+- **Firefox**, só para o `firefox/firefox.cjs`. Sem ele, as outras ferramentas
+  rodam do mesmo jeito.
 - Uma vez neste computador:
 
 ```sh
@@ -73,6 +75,7 @@ de confiar nela.
 | `idioma/copia.cjs` | Faz na pasta temporária uma cópia em que o `index.html` é o inglês, para o `varrer.cjs` e o `sonda3.cjs` medirem o layout em inglês com `--pasta` | `node scripts/idioma/copia.cjs` | 1 s |
 | `desenhos/desenhos.cjs` | Grava no `index.html` os desenhos das fichas de Ferramentas, escritos em `fichas.cjs`; `--galeria`, `--foto` e `--tira` fotografam | `node scripts/desenhos/desenhos.cjs` | 1 s (fotos: 15 s) |
 | `marca/previa-do-link.cjs` | A imagem do link compartilhado, 1200 × 630 px, a partir do topo da página | `node scripts/marca/previa-do-link.cjs --saida=.tmp/marca/previa.jpg` | 15 s |
+| `marca/tela-em-ingles.cjs` | A tela do financeiro em inglês (`assets/telas/financeiro-en-*.webp`): parte da captura real e troca só as palavras e o formato dos números. Precisa de internet, para buscar as letras. `--conferir` grava em `.tmp/tela-en/` a captura e a reprodução lado a lado | `node scripts/marca/tela-em-ingles.cjs` | 30 s |
 | `marca/reduzir-imagem.cjs` | Reduz uma imagem da marca, em PNG | ver o começo do arquivo | 5 s |
 | `marca/reduzir-foto.cjs` | Reduz uma foto ou captura de tela, em WebP ou JPEG | ver o começo do arquivo | 5 s |
 | `marca/desfocar-fundo.cjs` | Desfoca o fundo de um retrato (a página ainda não usa) | ver o começo do arquivo | 5 s |

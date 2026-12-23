@@ -63,21 +63,24 @@ estão em `decisoes/`.
   - mexeu em teclado, menu, conta ou impressão: `node scripts/varrer/casos.cjs`;
   - mexeu em movimento: `node scripts/sonda/peso.cjs`, para ver se alguma
     animação ficou rodando fora da tela;
+  - mexeu em título, em formulário ou em CSS recente (`subgrid`, `color-mix`,
+    `text-wrap`): `node scripts/firefox/firefox.cjs`, que confere a página no
+    Firefox sem janela, nos dois idiomas;
   - mexeu numa ferramenta de conferência: `node scripts/conferir/plantados.cjs`,
     que planta defeitos numa cópia e vê se a ferramenta acusa;
   - quer ver como ficou: `node scripts/foto.cjs`, e abrir a foto.
 
   Quem mede tempo roda com o computador livre, no máximo três testes juntos.
   Falhou com a máquina ocupada: repetir antes de mexer no código, e dizer que
-  repetiu. Dizer sempre o que foi conferido e o que não foi (Firefox, Safari e
-  celular de verdade não têm ferramenta aqui).
+  repetiu. Dizer sempre o que foi conferido e o que não foi (Safari e celular de
+  verdade não têm ferramenta aqui; o Firefox só é visto sem janela).
 
 ## Deste computador
 
 - **O Node não está instalado** (TAREFAS 1.11). Em 23/12/2026 as ferramentas
   rodaram com um Node portátil numa pasta temporária, que pode não existir mais.
   Sem Node, nenhuma ferramenta roda: avisar o usuário em vez de dar a
-  conferência por feita. O Chrome existe.
+  conferência por feita. O Chrome e o Firefox existem.
 - **A pasta fica dentro do OneDrive** (na Área de Trabalho). Gravação que falha
   com `EBUSY` ou `EPERM`: esperar dois segundos e repetir. O que for volumoso e
   descartável (perfil do Chrome, cópia do site para teste) vai para a pasta

@@ -52,6 +52,7 @@ node scripts/conferir/conferir.cjs    o combinado funciona? Inclui os dados do A
 node scripts/varrer/varrer.cjs        transbordo, contraste, toque e foco
 node scripts/varrer/casos.cjs         teclado, impressão, voltar, sem JavaScript
 node scripts/idioma/ingles.cjs        refaz a página em inglês, depois de mudar texto
+node scripts/firefox/firefox.cjs      a página no Firefox, nos dois idiomas
 ```
 
 ## Para continuar
