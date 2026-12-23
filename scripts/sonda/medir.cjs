@@ -14,10 +14,10 @@
 // clássica): 390c ou 390x844c. Sem o "c", a janela tem a barra de rolagem do
 // Windows, e a página fica uns 15 px mais estreita que a largura pedida, como
 // num computador de verdade.
-// Antes, montar a página: node scripts/montar.cjs
+// Com --pasta <caminho> em qualquer posição, mede outra cópia da página.
 
 const fs = require('fs');
-const { servir, esperar: dormir, puppeteer, CHROME } = require('../chrome.cjs');
+const { abrir, servir, esperar: dormir } = require('../chrome.cjs');
 
 const [larguras = '1440', tema = 'claro', conta, espera = '2500'] = process.argv.slice(2);
 if (!conta) { console.log('Uso: node scripts/sonda/medir.cjs <largura[xaltura]> <tema> <conta ou arquivo .js> [espera em ms]'); process.exit(1); }
@@ -25,15 +25,9 @@ let corpo = fs.existsSync(conta) && conta.endsWith('.js') ? fs.readFileSync(cont
 if (!/\breturn\b/.test(corpo)) corpo = 'return (' + corpo.trim().replace(/;$/, '') + ');';
 
 (async () => {
-  if (!CHROME) throw new Error('Não achei o Chrome. Dizer onde está: CHROME="C:/caminho/chrome.exe" node ...');
   const site = await servir();
-  // Aqui o Chrome não é aberto pelo abrir() de scripts/chrome.cjs porque ele esconde
-  // a barra de rolagem, e esta medida quer a janela como a do computador, com a barra.
-  // O caminho do Chrome continua vindo de lá.
-  const browser = await puppeteer().launch({
-    executablePath: CHROME, headless: 'new', ignoreDefaultArgs: ['--hide-scrollbars'],
-    args: ['--window-size=1440,900', '--force-color-profile=srgb'],
-  });
+  // Esta medida quer a janela como a do computador, com a barra de rolagem à vista
+  const browser = await abrir({ largura: 1440, altura: 900, barraDeRolagem: true });
   try {
     for (const medida of larguras.split(',')) {
       const celular = /c$/.test(medida);

@@ -6,7 +6,8 @@
 // janela, faz o que só o navegador de fora consegue (tecla de verdade, tela
 // deitada, mídia de impressão, histórico, processador freado) e mede dentro da
 // página com o casos.js desta pasta. Cada medida diz "DEFEITO", "ok" ou "nota"
-// (só um número, ou uma parte da página que ainda não foi feita).
+// (só um número, ou uma pendência combinada, que não derruba a saída: hoje, a
+// imagem do link compartilhado, que espera a página ter endereço público).
 //
 // Como se roda, de qualquer pasta (precisa do Chrome e, uma vez, de
 // `npm install --prefix scripts/sonda`):
@@ -15,6 +16,8 @@
 //   node scripts/varrer/casos.cjs menu-teclado,imprimir  só estes
 //   node scripts/varrer/casos.cjs --site https://endereco-publicado/
 //                                                        no endereço publicado
+//   node scripts/varrer/casos.cjs imprimir --pasta C:/Temp/copia
+//                                                        outra cópia da página (ver scripts/chrome.cjs)
 //
 // O relatório sai no terminal e em .tmp/varrer/casos.txt; o PDF da impressão, as
 // fotos das folhas dele e as fotos sem JavaScript, em .tmp/varrer/. Sai com
@@ -420,6 +423,11 @@ const casos = {
         detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : 'tudo à vista, com os números no valor final e a conta em R$ 500 / R$ 425 / R$ 75, sem o controle; os dois botões do topo levam a uma seção; sem botão de menu nem setas que não fariam nada; a dúvida abre com o clique'}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
     }
     await page.setJavaScriptEnabled(true);
+  }],
+
+  'previa-do-link': ['A imagem do link compartilhado (og:image): existe e tem 1200 × 630 px? (nota enquanto a página não tem endereço)', async () => {
+    await novo(1440, 900, false);
+    resultado('<head>', await js('__casos.previaDoLink()'));
   }],
 
   peso: ['Peso da página pela rede (nota)', async () => {

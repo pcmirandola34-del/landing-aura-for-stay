@@ -5,10 +5,11 @@
 // tira da foto o que não se lê naquele tamanho (menu, subtítulo, botões e a linha
 // de prova), põe o logo da Homio e fotografa o título ao lado do mapa de reservas.
 // Mudou o título ou o desenho do topo: rodar de novo. Quem aponta para a imagem é
-// a linha og:image do <head> (html/00-cabeca.html).
+// a linha og:image do <head> do index.html, que só entra quando a página tiver
+// endereço público (a imagem precisa de endereço inteiro, com https://). Com a
+// linha lá, o caso "previa-do-link" de scripts/varrer/casos.cjs confere o arquivo.
 //
 // Como rodar (da raiz do projeto; precisa do Chrome e de `npm install --prefix scripts/sonda`):
-//   node scripts/montar.cjs
 //   node scripts/marca/previa-do-link.cjs                          grava assets/marca/previa-do-link.jpg
 //   node scripts/marca/previa-do-link.cjs --saida=.tmp/marca/previa.jpg   grava em outro lugar, para olhar antes
 
@@ -33,7 +34,7 @@ const SAIDA = pedido ? path.resolve(RAIZ, pedido) : path.join(RAIZ, 'assets', 'm
       if (await page.evaluate(() => !!window.homioPronto && document.documentElement.classList.contains('pronto'))) break;
       await esperar(150);
     }
-    if (!(await page.$('.hero')) || !(await page.$('.titulo'))) throw new Error('A página não tem o topo (.hero com .titulo): montar antes com node scripts/montar.cjs');
+    if (!(await page.$('.hero')) || !(await page.$('.titulo'))) throw new Error('A página não tem o topo (.hero com .titulo): a foto é dele');
     await page.addStyleTag({ content: `
       .cabecalho, .topo, .hero__sub, .hero__acoes, .hero__prova { display: none !important; }
       .hero { box-sizing: border-box; height: 630px; min-height: 0 !important; padding: 132px 0 0 !important; }

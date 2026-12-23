@@ -13,7 +13,7 @@
 // Com --pairar=<seletor> em qualquer posição, o mouse para em cima desse
 // elemento antes da foto (o efeito de passar o mouse):
 //   node scripts/sonda/recorte.cjs ".vitrine" pairar 1440 claro 1 4500 0 1500 --pairar=".ficha:nth-child(2)"
-// Antes, montar a página: node scripts/montar.cjs
+// Com --pasta <caminho>, fotografa outra cópia da página (ver scripts/chrome.cjs).
 // Fotos em <projeto>/.tmp/recorte/.
 
 const fs = require('fs');

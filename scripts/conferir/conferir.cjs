@@ -3,7 +3,7 @@
 // Abre a página no Chrome sem janela e passa item por item do roteiro
 // (roteiro.js, nesta pasta, que roda dentro da página): estrutura, os dados que
 // vêm do site do Aura (preços, prazos, depoimentos, perguntas), o que não pode
-// aparecer, links, topo, conta da comissão, carrossel, planos, dúvidas, agendar,
+// aparecer, links, botão de idioma e página em inglês, topo, conta da comissão, carrossel, planos, dúvidas, agendar,
 // rolagem, menu, e as situações de fora: recarregar, janela mudando de tamanho,
 // celular, link direto, "reduzir movimento", sem JavaScript e abrir do disco.
 // Os valores que a página tem de mostrar ficam numa lista só, DADOS_DO_AURA, no
@@ -11,8 +11,12 @@
 //
 // Como se roda, de qualquer pasta (precisa do Chrome e, uma vez, de
 // `npm install --prefix scripts/sonda`):
-//   node scripts/montar.cjs                  enquanto a página é montada de html/
-//   node scripts/conferir/conferir.cjs
+//   node scripts/conferir/conferir.cjs                todos os itens (uns 5 minutos)
+//   node scripts/conferir/conferir.cjs --leitura      só o que se lê sem esperar nada:
+//                                                     estrutura, dados do Aura, o que não
+//                                                     pode aparecer, links e idioma (segundos)
+//   node scripts/conferir/conferir.cjs --pasta C:/Temp/copia
+//                                                     outra cópia da página (ver scripts/chrome.cjs)
 //
 // Cada linha diz "ok", "FALHOU" ou "AVISO" (parte da página que ainda não foi
 // feita: não derruba a rodada). O relatório sai no terminal e em
@@ -24,6 +28,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const { abrir, servir, esperar, endereco, RAIZ } = require('../chrome.cjs');
 
 const SAIDA = path.join(RAIZ, '.tmp', 'conferir');
@@ -50,14 +55,9 @@ function esqueleto(nome) {
   } catch (e) { return true; }
 }
 
-// Enquanto a página é montada de html/: o index.html está em dia?
-function avisarSeVelho() {
-  const partes = path.join(RAIZ, 'html');
-  if (!fs.existsSync(partes)) return;
-  const montado = fs.statSync(path.join(RAIZ, 'index.html')).mtimeMs;
-  const novas = fs.readdirSync(partes).filter((f) => f.endsWith('.html') && fs.statSync(path.join(partes, f)).mtimeMs > montado);
-  if (novas.length) console.log(`ATENÇÃO: o index.html é mais velho que ${novas.join(', ')}. Rodar antes: node scripts/montar.cjs\n`);
-}
+// --leitura: só os itens que leem a página parada (não medem tempo nem movimento)
+const SO_LEITURA = process.argv.includes('--leitura');
+class FimDaLeitura extends Error {}
 
 const resultados = [];
 function anotar(item, onde, res) {
@@ -73,7 +73,6 @@ function comPrazo(promessa, oQue) {
 }
 
 (async () => {
-  avisarSeVelho();
   const site = await servir();
   const SITE = site.url + 'index.html';
   const navegador = await abrir({ largura: 1440, altura: 900 });
@@ -112,6 +111,16 @@ function comPrazo(promessa, oQue) {
     await conferir('Dados do Aura: perguntas', onde, 'dadosPerguntas');
     await conferir('O que não pode aparecer', onde, 'proibido');
     await conferir('Links', onde, 'links');
+    await conferir('Botão de idioma', onde, 'idioma');
+    // A página em inglês (en/index.html) sai do index.html e do dicionário: quem diz se
+    // ela ficou para trás é o próprio gerador dela. O clique de verdade, de um idioma ao
+    // outro, é provado à parte: node scripts/idioma/provar.cjs
+    {
+      const g = spawnSync(process.execPath, [path.join(__dirname, '..', 'idioma', 'ingles.cjs'), '--conferir', '--pasta', RAIZ], { encoding: 'utf8', env: { ...process.env, HOMIO_PASTA: '' } });
+      const dito = ((g.stdout || '') + (g.stderr || '')).trim().split('\n').map((l) => l.trim()).filter(Boolean);
+      anotar('Página em inglês', 'en/index.html', { ok: g.status === 0, detalhe: dito.slice(0, 3).join(' ') || `o gerador saiu com código ${g.status}` });
+    }
+    if (SO_LEITURA) throw new FimDaLeitura();
     await conferir('Entrada do topo', onde, 'topo');
     await foto('topo');
     await conferir('Mouse inclina o mapa', onde, 'mapa', semMapa);
@@ -279,14 +288,14 @@ function comPrazo(promessa, oQue) {
     await ir(endereco('index.html'));
     await conferir('Abrir direto do arquivo', 'file://', 'arquivo');
   } catch (e) {
-    anotar('A conferência', 'parou no meio', { ok: false, detalhe: e.message.split('\n')[0] });
+    if (!(e instanceof FimDaLeitura)) anotar('A conferência', 'parou no meio', { ok: false, detalhe: e.message.split('\n')[0] });
   } finally {
     await navegador.close().catch(() => {});
     await site.fechar();
     const falhas = resultados.filter((r) => r.tipo === 'FALHOU').length;
     const avisos = resultados.filter((r) => r.tipo === 'AVISO').length;
-    const resumo = `${resultados.length - falhas} de ${resultados.length} itens passaram${avisos ? `, ${avisos} deles com aviso (parte ainda não feita)` : ''}; ${falhas} falharam.`;
-    gravar(path.join(SAIDA, 'relatorio.txt'), [`Conferência da Homio Stay, ${new Date().toLocaleString('pt-BR')}, ${versao}`, '',
+    const resumo = `${SO_LEITURA ? 'Só a leitura: ' : ''}${resultados.length - falhas} de ${resultados.length} itens passaram${avisos ? `, ${avisos} deles com aviso (parte ainda não feita)` : ''}; ${falhas} falharam.`;
+    gravar(path.join(SAIDA, SO_LEITURA ? 'relatorio-leitura.txt' : 'relatorio.txt'), [`Conferência da Homio Stay, ${new Date().toLocaleString('pt-BR')}, ${versao}`, '',
       ...resultados.map((r) => `${r.tipo.padEnd(6)}  ${r.item} (${r.onde}): ${r.detalhe}`), '', resumo].join('\n'));
     console.log(`\n${resumo} Relatório e fotos em ${SAIDA}`);
     process.exitCode = falhas ? 1 : 0;

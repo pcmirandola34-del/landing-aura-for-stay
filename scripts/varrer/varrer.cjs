@@ -14,6 +14,8 @@
 //   node scripts/varrer/varrer.cjs                    todas as larguras
 //   node scripts/varrer/varrer.cjs 390,1440           só estas
 //   node scripts/varrer/varrer.cjs 667,844 375        tela baixa (celular deitado)
+//   node scripts/varrer/varrer.cjs 390 --pasta C:/Temp/copia
+//                                                     outra cópia da página (ver scripts/chrome.cjs)
 //
 // O relatório sai no terminal e em .tmp/varrer/relatorio.txt. Sai com código 1 se achar algo.
 
@@ -52,13 +54,16 @@ function comPrazo(promessa, oQue) {
         await page.setViewport({ width: largura, height: baixa || (celular ? 844 : 900), deviceScaleFactor: 1, isMobile: celular, hasTouch: celular });
         await page.goto(`${site.url}index.html?v=${largura}`, { waitUntil: 'load' });
         achados = await comPrazo(page.evaluate((c) => window.__varrer(c), celular), `${largura} px`);
-        // Foco do teclado: Tab de verdade, elemento por elemento, até dar a volta
-        for (let t = 0; t < 80; t++) {
+        // Foco do teclado: Tab de verdade, elemento por elemento, até dar a volta.
+        // Antes, a página guarda como cada elemento é em repouso: marca de foco é o que muda.
+        // A volta é contada pelo elemento, e não pelo nome: dois botões de nome igual não a encerram
+        await page.evaluate(() => window.__varrerFocoBase());
+        for (let t = 0; t < 150; t++) {
           await page.keyboard.press('Tab');
           await esperar(60);
           const f = await page.evaluate(() => window.__varrerFoco());
-          if (!f.nome || vistos.has(f.nome)) break;
-          vistos.add(f.nome);
+          if (!f.nome || f.repetido) break;
+          vistos.add(`${t} ${f.nome}`);
           if (!f.marcado) achados.push({ tipo: 'foco', onde: f.nome, detalhe: 'recebe o foco do teclado sem marca visível' });
           else if (!f.naTela) achados.push({ tipo: 'foco', onde: f.nome, detalhe: 'recebe o foco fora da tela' });
         }

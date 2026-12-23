@@ -463,6 +463,35 @@
           : `o número que conta é desenho e não vai para o papel; o título do cartão o diz: "${$('[data-contar]').closest('.dif').querySelector('h3').textContent}"`);
     },
 
+    /* ── A imagem do link compartilhado (og:image) ──
+       Sem a linha no <head>, é pendência combinada, e não defeito: a imagem pede
+       endereço inteiro (https://...), e a página ainda não tem endereço público.
+       Com a linha, confere sozinho: endereço inteiro, arquivo que abre, 1200 × 630 px. */
+    async previaDoLink() {
+      const meta = $('meta[property="og:image"]');
+      if (!meta) {
+        return { nota: true, defeito: false,
+          detalhe: 'sem og:image no <head>: pendente até a página ter endereço (ver TAREFAS.md). Quando a linha entrar, este caso confere sozinho o endereço, o arquivo e o tamanho (1200 × 630 px)' };
+      }
+      const endereco = (meta.getAttribute('content') || '').trim();
+      const falhas = [];
+      if (!/^https?:\/\/[^/]+\/./.test(endereco)) falhas.push(`o endereço não é inteiro ("${endereco}"): quem monta a prévia do link precisa de https:// e do domínio`);
+      // O arquivo é lido daqui, pelo mesmo caminho: a página pode ainda não estar no ar no endereço que a linha diz
+      let caminho = '';
+      try { caminho = new URL(endereco, location.href).pathname; } catch (e) { return r(true, `og:image com endereço inválido: "${endereco}"`); }
+      const img = new Image();
+      const abriu = await new Promise((ok) => { img.onload = () => ok(true); img.onerror = () => ok(false); img.src = location.origin + caminho + '?previa=' + Date.now(); });
+      if (!abriu) falhas.push(`o arquivo ${caminho} não existe ou não abre como imagem (gerar com node scripts/marca/previa-do-link.cjs)`);
+      else if (img.naturalWidth !== 1200 || img.naturalHeight !== 630) falhas.push(`a imagem tem ${img.naturalWidth} × ${img.naturalHeight} px (o certo é 1200 × 630)`);
+      // Largura e altura declaradas, quando existem, têm de ser as da imagem
+      for (const [nome, certo] of [['og:image:width', '1200'], ['og:image:height', '630']]) {
+        const m = $(`meta[property="${nome}"]`);
+        if (m && m.getAttribute('content') !== certo) falhas.push(`${nome} diz ${m.getAttribute('content')} (o certo é ${certo})`);
+      }
+      return r(falhas.length, falhas.length ? 'FALHAS: ' + falhas.join('; ')
+        : `og:image aponta para ${endereco}; o arquivo ${caminho} abre e tem ${img.naturalWidth} × ${img.naturalHeight} px`);
+    },
+
     /* ── Custo da rolagem: quadros longos enquanto a página desce ── */
     async rolarMedindo(ms) {
       await pronto();

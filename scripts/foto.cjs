@@ -8,6 +8,7 @@
 //                                                  "reduzir movimento": tudo à vista e parado)
 //   node scripts/foto.cjs --nome planos            o nome dos arquivos
 //   node scripts/foto.cjs --arquivo 404.html
+//   node scripts/foto.cjs --pasta C:/Temp/copia    outra cópia da página (ver scripts/chrome.cjs)
 //   node scripts/foto.cjs --ingles                 (só serve à galeria dos desenhos)
 //
 // As fotos vão para .tmp/fotos/<nome>-<largura>-NN.png, e o programa diz os nomes.

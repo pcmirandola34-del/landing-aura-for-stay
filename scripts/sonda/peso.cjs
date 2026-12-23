@@ -12,14 +12,13 @@
 //   node scripts/sonda/peso.cjs 1440 4 C:/Temp/antes   outra cópia da página, para comparar
 // A cópia de antes pode estar em qualquer pasta (caminho inteiro ou a partir da
 // raiz do projeto). Melhor fora do OneDrive, que trava arquivo enquanto sincroniza.
-// Antes, montar a página: node scripts/montar.cjs
 //
 // Colunas:
 //   qps      quadros por segundo (60 é o teto)
 //   pior     5% dos quadros demoram mais que isto, em ms (16,7 é o ideal)
 //   js, estilo, layout, pintura, raster, gpu
 //            milissegundos de trabalho por segundo de página, por tipo (gpu é
-//            montar e entregar o quadro para a placa de vídeo)
+//            compor e entregar o quadro para a placa de vídeo)
 //   anim     animações rodando / quantas delas estão fora da tela (trabalho à toa)
 //   nós      elementos na página
 

@@ -1,5 +1,5 @@
 {
-  "name": "homio-stones-sonda",
+  "name": "homio-stay-sonda",
   "private": true,
   "description": "Sondas da página com Puppeteer (Chrome sem janela). Instalar: npm install, nesta pasta.",
   "type": "commonjs",

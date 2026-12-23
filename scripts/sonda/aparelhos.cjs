@@ -18,17 +18,16 @@
 //   node scripts/sonda/aparelhos.cjs se,12pro,fold5     só esses (nomes curtos abaixo)
 //   node scripts/sonda/aparelhos.cjs deitados           só os deitados (em-pe: só os em pé)
 //   node scripts/sonda/aparelhos.cjs se --sem-fotos     só as medidas, mais rápido
-// Antes, montar a página: node scripts/montar.cjs
+// Com --pasta, olha outra cópia da página e grava na .tmp dela (ver scripts/chrome.cjs).
 // Fotos e folhas em .tmp/aparelhos/<aparelho>/, medidas em .tmp/aparelhos/medidas.json.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { abrir, servir, esperar, RAIZ: PROJETO } = require('../chrome.cjs');
+// O --pasta=<cópia> é lido pelo scripts/chrome.cjs: RAIZ já é a pasta pedida
+const { abrir, servir, esperar, RAIZ } = require('../chrome.cjs');
 
-const opcao = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=')[1];
-const RAIZ = opcao('pasta') ? path.resolve(PROJETO, opcao('pasta')) : PROJETO;
-const SAIDA = path.join(PROJETO, '.tmp', 'aparelhos' + (opcao('pasta') ? '-' + path.basename(RAIZ) : ''));
+const SAIDA = path.join(RAIZ, '.tmp', 'aparelhos');
 const semFotos = process.argv.includes('--sem-fotos');
 // Dois Chromes de cada vez: com mais, e outras ferramentas rodando junto, os quadros atrasam e a foto sai no meio de uma entrada
 const AO_MESMO_TEMPO = 2;
@@ -200,5 +199,5 @@ async function folhas(navegador, resultado) {
     await s.fechar();
   }
   fs.writeFileSync(path.join(SAIDA, 'medidas.json'), JSON.stringify(resultados, null, 1));
-  console.log(`\nfolhas em ${path.relative(PROJETO, SAIDA)}/<aparelho>/folha-N.png`);
+  console.log(`\nfolhas em ${SAIDA.replace(/\\/g, '/')}/<aparelho>/folha-N.png`);
 })().catch((e) => { console.error(e); process.exit(1); });

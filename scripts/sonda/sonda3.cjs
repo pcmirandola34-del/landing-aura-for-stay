@@ -10,8 +10,9 @@
 //   node scripts/sonda/sonda3.cjs                      todos os casos
 //   node scripts/sonda/sonda3.cjs larguras             só um
 //   node scripts/sonda/sonda3.cjs entrada,contagem     alguns
-// Antes, montar a página: node scripts/montar.cjs
-// Fotos e medidas em <projeto>/.tmp/sonda3/.
+//   node scripts/sonda/sonda3.cjs larguras --pasta C:/Temp/copia   outra cópia da página
+// Fotos e medidas em <projeto>/.tmp/sonda3/. O caso "larguras" sai com código 1 se
+// achar transbordo ou texto cortado em alguma largura.
 
 const fs = require('fs');
 const path = require('path');
@@ -170,6 +171,8 @@ const CASOS = {
     log('larguras: altura do topo por largura -> ' + medidas.filter((m, i) => i % 6 === 0).map((m) => `${m.largura}:${m.hero}`).join('  '));
     fs.writeFileSync(path.join(SAIDA, 'larguras.json'), JSON.stringify(medidas, null, 1));
     await page.close();
+    // Transbordo ou texto cortado em alguma largura: a sonda sai com código 1
+    return ruins.length > 0;
   },
 
   async voltar(browser) {
@@ -228,16 +231,17 @@ const CASOS = {
   URL = site.url + 'index.html';
   const browser = await abrir({ largura: 1440, altura: 900 });
   let falhou = false;
+  let achou = false; // um caso que devolve true achou defeito na página
   try {
     const pedidos = process.argv[2] ? process.argv[2].split(',') : Object.keys(CASOS);
     for (const nome of pedidos) {
       log(`\n──── ${nome}`);
       if (!CASOS[nome]) { log(`   caso desconhecido (existem: ${Object.keys(CASOS).join(', ')})`); continue; }
-      try { await CASOS[nome](browser); } catch (e) { falhou = true; log('   A SONDA FALHOU (erro da ferramenta, não da página): ' + e.message); }
+      try { if (await CASOS[nome](browser)) achou = true; } catch (e) { falhou = true; log('   A SONDA FALHOU (erro da ferramenta, não da página): ' + e.message); }
     }
   } finally {
     await browser.close();
     await site.fechar();
   }
-  if (falhou) process.exitCode = 1;
+  if (falhou || achou) process.exitCode = 1;
 })().catch((e) => { console.error(e); process.exit(1); });

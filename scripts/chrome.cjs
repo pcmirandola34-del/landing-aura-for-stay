@@ -8,6 +8,16 @@
 // O caminho do Chrome mora só aqui. Para usar outro navegador:
 //   CHROME="C:/caminho/chrome.exe" node scripts/...
 //
+// Outra cópia da página (a de antes de uma mudança, ou uma cópia com um defeito
+// plantado para provar que a ferramenta acusa): toda ferramenta que usa este
+// arquivo aceita
+//   node scripts/... --pasta C:/Temp/copia        (ou --pasta=C:/Temp/copia)
+//   HOMIO_PASTA="C:/Temp/copia" node scripts/...
+// Caminho inteiro, ou a partir da raiz do projeto. A ferramenta passa a olhar essa
+// pasta em tudo: serve a página de lá e grava os relatórios e as fotos na .tmp
+// dela, sem tocar nos do projeto. O --pasta é tirado dos argumentos aqui mesmo,
+// para as ferramentas de argumento por posição não tropeçarem nele.
+//
 // O puppeteer-core vem de scripts/sonda: na primeira vez neste computador,
 //   npm install --prefix scripts/sonda
 
@@ -15,7 +25,28 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 
-const RAIZ = path.resolve(__dirname, '..');
+// A raiz do projeto, onde este arquivo mora, e a pasta da página que a ferramenta
+// olha (RAIZ): a mesma, a não ser que se peça outra cópia
+const PROJETO = path.resolve(__dirname, '..');
+
+function pastaPedida() {
+  const a = process.argv;
+  for (let i = 2; i < a.length; i++) {
+    if (a[i] === '--pasta' && a[i + 1]) return a.splice(i, 2)[1];
+    if (a[i].startsWith('--pasta=')) return a.splice(i, 1)[0].slice('--pasta='.length);
+  }
+  return process.env.HOMIO_PASTA || '';
+}
+
+const RAIZ = ((pedida) => {
+  if (!pedida) return PROJETO;
+  const pasta = path.resolve(PROJETO, pedida);
+  if (!fs.existsSync(path.join(pasta, 'index.html'))) {
+    console.error(`Não achei index.html em ${pasta} (pedida com --pasta ou HOMIO_PASTA).`);
+    process.exit(1);
+  }
+  return pasta;
+})(pastaPedida());
 
 const CANDIDATOS = [
   process.env.CHROME,
@@ -40,14 +71,21 @@ function puppeteer() {
 /**
  * Abre o Chrome sem janela. O tamanho vai também em --window-size: sem ele, o
  * Chrome sem janela abre com 800 px de largura e a página se arruma para isso.
+ *
+ * A barra de rolagem fica escondida, para a página ter a largura pedida inteira
+ * e a foto sair sem ela. Com barraDeRolagem: true a janela fica como a de um
+ * computador com Windows: a barra aparece e a página perde uns 15 px de largura
+ * (o puppeteer também esconde a barra por conta própria, por isso o
+ * ignoreDefaultArgs).
  */
-async function abrir({ largura = 1366, altura = 800, args = [] } = {}) {
+async function abrir({ largura = 1366, altura = 800, args = [], barraDeRolagem = false } = {}) {
   if (!CHROME) throw new Error('Não achei o Chrome. Dizer onde está: CHROME="C:/caminho/chrome.exe" node ...');
   return puppeteer().launch({
     executablePath: CHROME,
     headless: 'new',
     defaultViewport: { width: largura, height: altura, deviceScaleFactor: 1 },
-    args: [`--window-size=${largura},${altura}`, '--hide-scrollbars', '--force-color-profile=srgb', ...args],
+    ...(barraDeRolagem ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}),
+    args: [`--window-size=${largura},${altura}`, ...(barraDeRolagem ? [] : ['--hide-scrollbars']), '--force-color-profile=srgb', ...args],
   });
 }
 
@@ -88,4 +126,4 @@ function servir(pasta = RAIZ) {
   });
 }
 
-module.exports = { CHROME, RAIZ, abrir, esperar, endereco, puppeteer, servir };
+module.exports = { CHROME, PROJETO, RAIZ, abrir, esperar, endereco, puppeteer, servir };

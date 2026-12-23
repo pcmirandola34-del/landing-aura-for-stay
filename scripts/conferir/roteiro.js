@@ -21,7 +21,7 @@
   /* ══ DADOS_DO_AURA ═══════════════════════════════════════════════════════
      Tudo que a página afirma e que vem do site do Aura for Stay
      (auraforstay.com.br), num lugar só. MUDOU PREÇO, PRAZO OU DEPOIMENTO LÁ?
-     Mude aqui e nos arquivos de html/: a conferência acusa a diferença entre
+     Mude aqui e no index.html: a conferência acusa a diferença entre
      os dois. O que está entre aspas é procurado no texto da página como está
      escrito aqui (espaços e quebras de linha não contam). */
   const DADOS_DO_AURA = {
@@ -58,7 +58,7 @@
     // Os números que contam do zero na faixa de reservas, como ficam no fim
     numeros: ['+40', '48 h'],
     // Os três depoimentos publicados no site do Aura. A fala é literal, palavra por
-    // palavra (cópia de html/40-depoimento.html): eles dizem "Aura", o nome que o
+    // palavra (cópia da seção #depoimento do index.html): eles dizem "Aura", o nome que o
     // produto tinha quando falaram
     depoimentos: [
       { nome: 'Fabrício Decuzzi', cargo: 'Proprietário', hospedagem: 'The Barn', cidade: 'Santa Teresa, ES',
@@ -631,6 +631,23 @@
       const destinos = [...new Set(ancoras.map((a) => a.getAttribute('href')))];
       return r(!falhas.length, falhas.length ? falhas.join('; ')
         : `os três planos abrem o checkout (start, core e max) em outra aba, com noopener; "Agendar demonstração" vai a ${D.agenda}; WhatsApp no ${D.whatsapp}; ${ancoras.length} âncoras, todas com destino (${destinos.join(', ')})`);
+    },
+
+    /* ── Botão de idioma: troca o idioma DESTA página, não leva ao site da Homio ── */
+    idioma() {
+      const CERTO = 'en/index.html';
+      const botoes = $$('a[hreflang]');
+      const falhas = [];
+      if (botoes.length !== 2) falhas.push(`${botoes.length} botões de idioma (o certo é dois: o da barra e o do menu do celular)`);
+      for (const a of botoes) {
+        const href = a.getAttribute('href');
+        const qual = a.closest('#cabecalho-gaveta') ? 'do menu do celular' : 'da barra';
+        if (href !== CERTO) falhas.push(`o botão de idioma ${qual} leva a ${href} (o certo é ${CERTO}, a página em inglês daqui)`);
+        if (a.getAttribute('hreflang') !== 'en') falhas.push(`o botão de idioma ${qual} está com hreflang="${a.getAttribute('hreflang')}" (o certo é "en")`);
+        if (a.hasAttribute('target')) falhas.push(`o botão de idioma ${qual} abre outra aba`);
+      }
+      return r(!falhas.length, falhas.length ? falhas.join('; ')
+        : `os dois botões (barra e menu do celular) levam a ${CERTO}, a página em inglês daqui, na mesma aba`);
     },
 
     /* ── Topo: o texto entra em sequência e o mapa de reservas se monta; no fim, tudo opaco ── */

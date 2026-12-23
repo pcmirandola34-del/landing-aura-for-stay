@@ -19,6 +19,8 @@
 //               mínimo da página). Link no meio de uma frase não conta: a regra
 //               de alvo de toque (WCAG 2.5.8) deixa de fora o link em linha
 //   foco        link ou botão sem marca visível ao receber o foco do teclado
+//               (contorno ou sombra que aparece com o foco; a sombra que o botão
+//               já tem parado não conta)
 //   estrutura   id repetido, link para #seção que não existe, imagem sem alt
 //               ou quebrada, título fora de ordem
 //
@@ -223,13 +225,38 @@
   // Foco do teclado: o varrer.cjs aperta Tab de verdade (só assim o navegador
   // mostra a marca de foco) e pergunta aqui, a cada vez, onde o foco parou e se
   // dá para ver. A marca pode estar no elemento, num filho ou num ::after.
+  //
+  // Marca é contorno ou sombra que APARECE com o foco. Um botão que já tem sombra
+  // parado (o roxo) não está marcado só por ela: antes do primeiro Tab, o
+  // varrer.cjs chama __varrerFocoBase(), que guarda o contorno e a sombra de cada
+  // elemento em repouso, e o foco só conta como marcado se mudar um dos dois.
+  const emRepouso = new WeakMap();
+  const jaFocados = new Set();
+  const contornoESombra = (e, pseudo) => {
+    const s = getComputedStyle(e, pseudo);
+    return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow].join(' ');
+  };
+  const assinatura = (el) => [contornoESombra(el), contornoESombra(el, '::before'), contornoESombra(el, '::after'),
+    ...$$('*', el).slice(0, 40).map((f) => contornoESombra(f))].join(' | ');
+  window.__varrerFocoBase = function varrerFocoBase() {
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    const alvos = $$('a[href], button, summary, input, select, textarea, [tabindex]');
+    alvos.forEach((el) => emRepouso.set(el, assinatura(el)));
+    return alvos.length;
+  };
+
   window.__varrerFoco = function varrerFoco() {
     const el = document.activeElement;
     if (!el || el === document.body || el === document.documentElement) return { nome: null };
+    // Deu a volta: o Tab chegou de novo a um elemento por onde já passou
+    if (jaFocados.has(el)) return { nome: nome(el), repetido: true };
+    jaFocados.add(el);
     const temMarca = (e, pseudo) => {
       const s = getComputedStyle(e, pseudo);
       return (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || /inset|\dpx/.test(s.boxShadow === 'none' ? '' : s.boxShadow);
     };
+    // Igual ao repouso: o contorno ou a sombra que houver já estava lá, e não marca o foco
+    const mudou = !emRepouso.has(el) || emRepouso.get(el) !== assinatura(el);
     // O controle de arrastar (input range) mostra o foco na bolinha, que é uma parte
     // interna dele (::-webkit-slider-thumb). O navegador não deixa ler o estilo
     // calculado dessa parte: procura nas folhas de estilo a regra de foco que vale
@@ -255,8 +282,8 @@
         return vale && (/(^|;)\s*outline(-width|-style)?\s*:\s*(?!none|0(px)?\s*(;|$))/.test(texto) || /(^|;)\s*box-shadow\s*:\s*(?!none)/.test(texto));
       }));
     };
-    const marcado = temMarca(el) || temMarca(el, '::after') || temMarca(el, '::before') ||
-      $$('*', el).some((f) => temMarca(f)) || marcaNaBolinha(el);
+    const marcado = (mudou && (temMarca(el) || temMarca(el, '::after') || temMarca(el, '::before') ||
+      $$('*', el).some((f) => temMarca(f)))) || marcaNaBolinha(el);
     const r = el.getBoundingClientRect();
     const naTela = r.bottom > 0 && r.top < innerHeight && r.width > 0;
     return { nome: nome(el), marcado, naTela };
