@@ -1,4 +1,4 @@
-// Homio Stay — sistema de interface: núcleo
+// Homio Stay, sistema de interface: núcleo
 //
 // Base comum aos arquivos desta pasta. A ordem de carregamento importa:
 //

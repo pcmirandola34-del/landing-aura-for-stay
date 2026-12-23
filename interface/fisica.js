@@ -1,4 +1,4 @@
-// Homio Stay — sistema de interface: física (molas)
+// Homio Stay, sistema de interface: física (molas)
 //
 // Para o movimento que precisa parecer de verdade. Em vez de uma curva com
 // duração fixa, o valor é puxado até o alvo por uma mola e freado por atrito:

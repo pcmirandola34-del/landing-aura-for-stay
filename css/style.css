@@ -1,0 +1,3685 @@
+/* ═══════════════════════════════════════════════════════
+   HOMIO STAY — Landing page do produto
+   A Homio Stay é o Aura for Stay com o nome novo: o sistema de gestão para
+   pousadas, chalés, glamping, hotéis boutique e aluguel por temporada. A página
+   mora dentro do site da Homio e segue o desenho dele: Montserrat, roxo da
+   marca, cenas escuras no topo, nas reservas diretas e no cartão de agendar. A
+   Cormorant Garamond, a letra do Aura, entra só no grifo dos títulos.
+   Ordem da página: topo, plataforma, reservas diretas, depoimento, para quem,
+   ferramentas, planos, dúvidas, agendar (decisoes/landing-homio-stay.md).
+
+   Onde está cada coisa:
+     tema/tema.css           as cores da página e das cenas escuras
+     css/style.css           (este) layout e componentes da página
+     interface/interface.css estilos do sistema de interface (revelar, descanso...)
+
+   Ordem deste arquivo: as seções, na ordem da página; depois o bloco RESPONSIVO,
+   com o que vale para a página toda e o que várias seções dividem (por largura,
+   celular deitado, menos movimento, alto contraste e impressão); no fim, os
+   mesmos ajustes de cada seção, uma por vez. Os do fim vêm depois de propósito:
+   com o mesmo peso, vencem os do bloco geral.
+
+   Movimento: as curvas e durações seguem as do site da Homio
+   (cubic-bezier(.16, 1, .3, 1), entradas de 0,9 s subindo 32 px).
+   Os espaçamentos crescem e encolhem junto com a janela (clamp), em vez de
+   mudar de uma vez num ponto de quebra: redimensionar não dá tranco.
+   Cada movimento mexe numa propriedade só: a entrada usa translate, scale e
+   filter (interface/interface.css); o hover usa transform; o deslize do
+   redimensionamento soma um transform por cima (interface/adaptacao.js).
+   Quem pede "menos movimento" no sistema vê tudo parado (bloco MENOS MOVIMENTO).
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── A letra do grifo ───
+   Cormorant Garamond itálica, a letra de título do Aura. Um arquivo só, de 39 KB,
+   guardado aqui (licença OFL, em assets/fontes/): a página não pede nada a
+   terceiros por causa dela, e no site da Homio ela vai junto com o pacote. */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('../assets/fontes/cormorant-garamond-italico.woff2') format('woff2');
+}
+
+:root {
+  /* Cores da Home (as outras estão em tema/tema.css) */
+  --system: #5417b2;
+  --accent: #a552fb;
+
+  --raio-lg: 10px;
+  --raio-xl: 16px;
+
+  --container: 1240px;
+  /* Até onde vai o cabeçalho da Homio, do alto da tela para baixo: a barra dele
+     fica a 14 px do alto e tem 70 px. As seções param logo abaixo */
+  --cabecalho: 84px;
+  /* Respiro dos lados: 24 px, como no site; aperta aos poucos abaixo de 480 px */
+  --margem: clamp(12px, 5vw, 24px);
+
+  --fonte-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Curvas de movimento */
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);    /* a do site da Homio: sai rápido, chega macio */
+  --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa um pouco do ponto e volta */
+  --ease-suave: cubic-bezier(0.65, 0, 0.35, 1);   /* começa e termina devagar */
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* Com JS, a rolagem até as seções é feita pelo interface/rolagem.js (com curva própria).
+   Sem JS, o navegador rola suave sozinho. */
+html:not(.js) { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--system); color: #fff; }
+
+main { flex: 1; position: relative; z-index: 1; }
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+h1, h2 { line-height: 1.1; margin: 0 0 16px; text-wrap: balance; } /* linhas de tamanho parecido, sem palavra sozinha embaixo */
+p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é o peso dos parágrafos no site da Homio */
+
+/* Seções recebem foco depois da rolagem (para quem navega pelo teclado), sem contorno */
+[tabindex="-1"]:focus { outline: none; }
+
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--margem); }
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ─── Fundo: brilho roxo ─── */
+/* Duas manchas de luz que "respiram" devagar e sobem um pouco com a rolagem
+   (--rolagem vai de 0 a 1, posto pelo interface/cena.js). */
+.fundo-brilho {
+  --rolagem: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fundo-brilho::before,
+.fundo-brilho::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.fundo-brilho::before {
+  left: 15%;
+  top: 10%;
+  width: 1200px;
+  height: 1200px;
+  margin: -600px 0 0 -600px;
+  background: radial-gradient(circle closest-side, var(--brilho-1), transparent 70%);
+  translate: 0 calc(var(--rolagem) * -140px);
+  animation: respirar 9s steps(11) infinite alternate;
+}
+.fundo-brilho::after {
+  left: 90%;
+  top: 85%;
+  width: 1000px;
+  height: 1000px;
+  margin: -500px 0 0 -500px;
+  background: radial-gradient(circle closest-side, var(--brilho-2), transparent 70%);
+  translate: 0 calc(var(--rolagem) * -240px);
+  animation: respirar 12s steps(11) -5s infinite alternate-reverse;
+}
+/* Começa e termina devagar (os pontos abaixo são os da curva --ease-suave), mas em
+   passos de um ou dois pixels, uns dez por segundo: numa mancha de luz deste
+   tamanho ninguém vê o passo, e a tela inteira deixa de ser refeita 60 vezes por
+   segundo (com o embaçado do cabeçalho junto) só por causa dela */
+@keyframes respirar {
+  0%     { opacity: 0.75; transform: scale(1) translate(0%, 0%); }
+  12.5%  { opacity: 0.754; transform: scale(1.002) translate(0.029%, 0.043%); }
+  25%    { opacity: 0.768; transform: scale(1.0099) translate(0.142%, 0.212%); }
+  37.5%  { opacity: 0.802; transform: scale(1.0291) translate(0.416%, 0.624%); }
+  50%    { opacity: 0.875; transform: scale(1.07) translate(1%, 1.5%); }
+  62.5%  { opacity: 0.948; transform: scale(1.1109) translate(1.584%, 2.376%); }
+  75%    { opacity: 0.982; transform: scale(1.1301) translate(1.858%, 2.788%); }
+  87.5%  { opacity: 0.996; transform: scale(1.138) translate(1.971%, 2.957%); }
+  100%   { opacity: 1; transform: scale(1.14) translate(2%, 3%); }
+}
+
+/* Ao abrir, a luz acende devagar */
+.js .fundo-brilho { animation: brilho-entrar 2s var(--ease-saida) both; }
+@keyframes brilho-entrar {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ─── Botões ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 26px;
+  border-radius: var(--raio-lg);
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.4s var(--ease-saida),
+    box-shadow 0.4s var(--ease-saida);
+}
+.btn:active { transform: scale(0.97); transition-duration: 0.1s; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Roxo 2 da Homio com letra branca (8,9:1) */
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--system);
+  color: #fff;
+  box-shadow: var(--botao-sombra);
+}
+/* Reflexo que atravessa o botão ao passar o mouse */
+.btn--primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.3) 50%, transparent 80%);
+  transform: translateX(-130%) skewX(-15deg);
+}
+/* Segundo botão: só contorno, para não disputar com o roxo */
+.btn--contorno {
+  border-color: var(--borda-forte);
+  color: var(--texto);
+}
+/* Terceiro jeito: só o ícone e o texto, com um fio embaixo. Para o caminho que
+   fica de lado (a dúvida pelo WhatsApp, no cartão de agendar) */
+.btn--discreto { padding: 12px 14px; font-size: 0.9375rem; font-weight: 600; color: var(--texto-medio); }
+.btn--discreto > span {
+  text-decoration: underline 1px var(--borda-forte);
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.3s ease;
+}
+.btn--sm { padding: 10px 18px; font-size: 0.875rem; box-shadow: none; }
+.btn--grande { padding: 16px 34px; font-size: 1rem; }
+
+.btn__seta {
+  width: 18px;
+  height: 18px;
+  margin-left: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--ease-saida);
+}
+.btn__whats { flex: none; width: 20px; height: 20px; margin-right: 10px; fill: currentColor; }
+
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(0.97); }
+  /* Com o mouse em cima, o roxo 3 da identidade: o texto branco fica em 7:1 */
+  .btn--primary:hover { background: var(--homio-roxo3); box-shadow: 0 0 28px var(--botao-brilho); }
+  .btn--primary:hover::before {
+    transform: translateX(230%) skewX(-15deg);
+    transition: transform 0.9s var(--ease-saida);
+  }
+  .btn--contorno:hover { background: var(--toque-fundo); border-color: var(--destaque); }
+  .btn--discreto:hover { background: var(--toque-fundo); color: var(--texto); }
+  .btn--discreto:hover > span { text-decoration-color: currentColor; }
+  .btn:hover .btn__seta--baixo { transform: translateY(3px); }
+}
+
+/* ─── Tarja: o rótulo curto acima dos títulos ───
+   Caixa alta espaçada, com um losango na frente, como no site da Homio.
+   O losango cresce como mola quando o bloco aparece. */
+.tarja {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--destaque);
+}
+.tarja::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  rotate: 45deg;
+  transition: scale 0.8s var(--ease-mola) calc(var(--atraso, 0ms) + 0.3s);
+}
+.js .tarja[data-revelar]:not(.visivel)::before { scale: 0; }
+
+/* ─── Seções da página ─── */
+.secao {
+  position: relative;
+  padding: clamp(72px, 6vw + 48px, 128px) 0;
+  /* Quem chega por um link com #seção não a encontra escondida atrás do cabeçalho */
+  scroll-margin-top: var(--cabecalho);
+}
+/* Voltando com Shift+Tab, o navegador para o que recebeu o foco abaixo do
+   cabeçalho, e não escondido atrás dele */
+.secao :is(a, button, summary, [tabindex="0"]),
+.agende :is(a, button) { scroll-margin: calc(var(--cabecalho) + 16px) 0 24px; }
+.secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 64px); }
+.secao h2,
+.agende h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.75rem, 2.2vw + 1.2rem, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--texto);
+}
+.secao h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; color: var(--texto); }
+.secao__intro {
+  margin: 0;
+  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+  font-weight: 500;
+  line-height: 1.625;
+}
+
+/* ─── Grifo: a expressão que carrega o sentido do título ───
+   Uma por título, no máximo. A Cormorant tem o olho menor que a Montserrat, por
+   isso cresce 16%; o peso 600 segura o traço fino ao lado do 800 do resto. */
+.grifo {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.16em;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--destaque);
+}
+
+/* ─── Topo (hero) ───
+   Cena escura: passa por baixo do cabeçalho da Homio, que no alto da página é
+   transparente. Sem foto: o fundo é o da cena, com um brilho roxo no canto. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  /* O respiro de cima encolhe em janela baixa (notebook de 13"), para os
+     botões não caírem para fora da primeira tela */
+  padding: calc(var(--cabecalho) + clamp(32px, min(4vw + 32px, 10vh), 84px)) 0 clamp(56px, 4vw + 38px, 96px);
+  background: var(--cena-hero);
+  color: var(--texto);
+}
+
+.hero__fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Brilho roxo no alto, à esquerda */
+.hero__fundo::after {
+  content: '';
+  position: absolute;
+  left: -200px;
+  top: -80px;
+  width: 760px;
+  height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--cena-brilho), transparent);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+}
+/* A coluna do texto é a medida do título (unidade cqw, logo abaixo) */
+.hero__texto { container-type: inline-size; }
+/* Janela apertada, ainda com duas colunas: o mapa cede lugar ao título, que
+   chegava pequeno demais na virada para uma coluna (960 px). Em 1200 px o mapa
+   tem a mesma largura da regra de cima */
+@media (min-width: 961px) and (max-width: 1200px) {
+  .hero__inner { grid-template-columns: minmax(0, 1fr) calc(290px + (100vw - 961px) * 0.665); }
+}
+
+.titulo {
+  margin: 0;
+  font-size: clamp(2.25rem, 3.2vw + 1.4rem, 3.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--texto);
+  text-wrap: balance;
+}
+/* O título acompanha a largura da coluna: a linha mais comprida mede 13,3
+   vezes o tamanho da letra, então 7,35% da coluna por letra faz cada frase
+   caber numa linha só. No celular ele desce até 28 px (abaixo de uns 530 px de
+   tela), e cada frase quebra em duas. */
+@supports (width: 1cqw) {
+  .titulo { font-size: clamp(1.75rem, 7.35cqw, 3.4rem); }
+  /* Chegando à virada para duas colunas, ele encolhe aos poucos, de 54 para 46 px:
+     do outro lado são 43. Sem isto, ele pulava de 54 para 38 de uma vez */
+  @media (min-width: 861px) and (max-width: 960px) {
+    .titulo { font-size: calc(3.4rem - (100vw - 860px) * 0.08); }
+  }
+}
+.titulo__linha { display: block; }
+
+/* O subtítulo: uma frase só. É o texto mais importante da página depois do título */
+.hero__sub {
+  max-width: 62ch;
+  margin: clamp(24px, 2vw + 8px, 32px) 0 0;
+  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+  font-weight: 500;
+  line-height: 1.625;
+  color: var(--texto-medio);
+}
+.hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(28px, 2.4vw + 12px, 40px);
+}
+/* Para quem é e a prova, sob um fio */
+.hero__prova {
+  max-width: 62ch;
+  margin: clamp(28px, min(3vw + 16px, 6vh), 56px) 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--borda);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+/* Entrada do topo: cada bloco sobe, sai do desfoque e aparece, um depois do
+   outro. Só começa quando a fonte carregou (classe "pronto"), para a letra não
+   trocar no meio. */
+.js:not(.pronto) .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { opacity: 0; }
+.pronto .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { animation: surgir 1.1s var(--ease-saida) backwards; }
+.pronto .hero .tarja { animation-delay: 0.15s; }
+.pronto .hero .titulo__linha:nth-child(1) { animation-delay: 0.25s; }
+.pronto .hero .titulo__linha:nth-child(2) { animation-delay: 0.38s; }
+.pronto .hero__sub { animation-delay: 0.55s; }
+.pronto .hero__acoes { animation-delay: 0.7s; }
+.pronto .hero__prova { animation-delay: 0.85s; }
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(34px); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* ─── Mapa de reservas em 3D (no celular, embaixo do texto, menor e sem inclinar) ───
+   Um painel do sistema, feito só com CSS: o calendário das unidades (linhas)
+   pelos dias (colunas), com as reservas em barras, na cor de onde vieram. Por
+   cima dele flutua a etiqueta da reserva que acabou de entrar pelo site próprio.
+
+   As peças, de fora para dentro:
+     .mapa           reserva o lugar (aspect-ratio) e sobe com a rolagem
+     .mapa__cena     dá a perspectiva
+     .mapa__flutua   respira, devagar (só transform)
+     .mapa__inclina  a inclinação: a de descanso mais a que o mouse dá
+                     (--bx e --by, de -0,5 a 0,5: interface/mapa.js, com mola)
+     .mapa__painel   a tela (plana)    .mapa__etiqueta   à frente dela, no eixo Z
+
+   --dias é quantos dias cabem no painel. Com menos largura cabem menos dias, e
+   os outros ficam para fora da borda direita, cortados, como num calendário
+   que continua. Cada barra leva --d (o dia da entrada; 0 é o primeiro) e --n
+   (as noites): começa no meio do dia da entrada e acaba no meio do da saída. */
+/* Variáveis que mudam a cada quadro: valem só para quem as recebe, e o navegador
+   não refaz a conta de tudo o que está dentro */
+@property --hero-rolagem { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --bx { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --by { syntax: "<number>"; inherits: false; initial-value: 0; }
+.mapa {
+  --hero-rolagem: 0; /* quanto do topo já saiu da tela, de 0 a 1 (interface/cena.js) */
+  --dias: 12;
+  --nome: 90px;      /* a coluna dos nomes das unidades */
+  --lado: 14px;      /* o respiro dos lados do painel */
+  --sobra: 13%;      /* o que fica embaixo do painel, para a etiqueta */
+  --espera: 0.5s;    /* o painel entra depois do título */
+  position: relative;
+  /* Largura dita: com aspect-ratio e largura automática, um teto de altura
+     encolheria também a largura */
+  width: 100%;
+  min-width: 0;
+  /* O lugar fica reservado antes de qualquer coisa aparecer: a página não salta */
+  aspect-ratio: 100 / 80;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  user-select: none;
+  -webkit-user-select: none;
+  /* sobe um pouco mais depressa que a página: parece mais perto */
+  translate: 0 calc(var(--hero-rolagem, 0) * -36px);
+}
+/* Luz roxa atrás do painel: é ela que solta a tela do fundo */
+.mapa::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 150%;
+  height: 135%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--mapa-luz), transparent);
+  pointer-events: none;
+}
+/* --hero-rolagem não se herda (ver @property): desce, com "inherit", só até
+   quem a usa, e o resto do desenho não é recalculado a cada quadro de rolagem */
+.mapa__cena,
+.mapa__flutua,
+.mapa__inclina,
+.mapa__etiqueta { --hero-rolagem: inherit; }
+.mapa__cena {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+}
+.mapa__flutua,
+.mapa__inclina {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+/* Em descanso o painel fica virado de leve para o texto. O mouse soma alguns
+   graus; a rolagem deita o painel um pouco, e a etiqueta, que está mais à
+   frente, anda mais que ele */
+.mapa__inclina {
+  transform:
+    rotateX(calc(4deg - var(--by, 0) * 7deg + var(--hero-rolagem, 0) * 5deg))
+    rotateY(calc(-9deg + var(--bx, 0) * 9deg));
+}
+
+/* O painel: uma janela escura do sistema, um pouco translúcida */
+.mapa__painel {
+  position: absolute;
+  inset: 0 0 var(--sobra);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--cartao-borda);
+  background: linear-gradient(180deg, var(--mapa-fundo-1), var(--mapa-fundo-2));
+  box-shadow: 0 40px 70px -30px var(--mapa-sombra);
+}
+/* A barra da janela: os três botões, o nome da tela e a legenda */
+.mapa__barra {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px var(--lado);
+  border-bottom: 1px solid var(--cartao-borda);
+}
+.mapa__botoes { display: flex; gap: 5px; }
+.mapa__botoes i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--desenho-linha);
+}
+.mapa__titulo {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--texto);
+}
+.mapa__legenda {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+.mapa__canal {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.mapa__canal::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--cor);
+}
+/* De onde veio a reserva: a cor da barra e a do quadradinho da legenda */
+.mapa__canal--direto,
+.mapa__reserva--direto { --cor: var(--canal-direto); }
+.mapa__canal--ota1,
+.mapa__reserva--ota1 { --cor: var(--canal-ota-1); }
+.mapa__canal--ota2,
+.mapa__reserva--ota2 { --cor: var(--canal-ota-2); }
+
+/* A grade: a linha dos dias e uma linha por unidade, que dividem a altura que sobra */
+.mapa__grade {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* Sem respiro à direita: os dias e as barras vão até a borda do painel e são
+     cortados por ela, como um calendário que continua para o lado */
+  padding: 0 0 8px var(--lado);
+}
+.mapa__linha {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: var(--nome) minmax(0, 1fr);
+  min-height: 0;
+}
+.mapa__linha + .mapa__linha { border-top: 1px solid var(--mapa-fio); }
+.mapa__linha--dias { flex: none; height: 40px; }
+.mapa__unidade {
+  align-self: center;
+  overflow: hidden;
+  padding-right: 8px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--desenho-tinta);
+}
+/* Os dias: a inicial do dia da semana e, embaixo, o número, que o CSS conta
+   (do 9 em diante). Assim o HTML não leva doze números soltos */
+.mapa__dias {
+  display: flex;
+  overflow: hidden;
+  overflow: clip;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: mapa-dia 8;
+}
+.mapa__dias li {
+  flex: 0 0 calc(100% / var(--dias));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  counter-increment: mapa-dia;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+.mapa__dias li::after {
+  content: counter(mapa-dia);
+  min-width: 20px;
+  padding: 1px 0;
+  border-radius: 6px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--desenho-tinta);
+}
+/* Hoje: o número numa pastilha roxa e, linhas abaixo, a coluna de leve acesa */
+.mapa__dias .mapa__hoje { color: var(--texto); }
+.mapa__dias .mapa__hoje::after { background: var(--desenho-cor); color: var(--sobre-roxo); }
+
+/* O trilho de cada unidade: os fios dos dias e a coluna de hoje (a quarta) são fundo */
+.mapa__trilho {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  background:
+    linear-gradient(90deg, transparent calc(300% / var(--dias)), var(--mapa-hoje) 0, var(--mapa-hoje) calc(400% / var(--dias)), transparent 0),
+    repeating-linear-gradient(90deg, var(--mapa-fio) 0 1px, transparent 1px calc(100% / var(--dias)));
+}
+/* A reserva: fundo na cor do canal, apagada, com um filete da cor cheia à
+   esquerda. A letra clara lê em todas (a cor cheia do musgo e a do roxo não
+   dariam contraste nem com letra clara nem com escura) */
+.mapa__reserva {
+  position: absolute;
+  left: calc((var(--d) + 0.5) * 100% / var(--dias));
+  top: 50%;
+  width: calc(var(--n) * 100% / var(--dias) - 3px);
+  height: 62%;
+  min-height: 18px;
+  max-height: 26px;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 6px 0 10px;
+  border-radius: 7px;
+  background: var(--desenho-folha);
+  background: color-mix(in srgb, var(--cor) 38%, var(--desenho-fundo-1));
+  box-shadow: inset 3px 0 0 var(--cor), inset 0 0 0 1px color-mix(in srgb, var(--cor) 62%, transparent);
+  white-space: nowrap;
+  color: var(--texto);
+  transform-origin: 0 50%;
+}
+.mapa__reserva em {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+/* A que acabou de entrar pelo site próprio (a da etiqueta): roxo cheio */
+.mapa__reserva--nova {
+  background: var(--desenho-cor);
+  box-shadow: inset 0 0 0 1px var(--canal-direto);
+  color: var(--sobre-roxo);
+}
+
+/* A etiqueta, por cima da cena, à frente do painel: embaixo, à direita */
+.mapa__etiqueta {
+  position: absolute;
+  right: -10px;
+  bottom: 0;
+  padding: 12px 16px;
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--etiqueta-borda);
+  background: var(--mapa-etiqueta);
+  box-shadow: 0 25px 50px -12px var(--etiqueta-sombra);
+  white-space: nowrap;
+  transform: translateZ(48px);
+  translate: 0 calc(var(--hero-rolagem, 0) * -14px);
+}
+.mapa__etiqueta p { margin: 0; font-size: 0.75rem; font-weight: 500; line-height: 1.4; }
+.mapa__etiqueta .mapa__estado {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--ok);
+}
+.mapa__etiqueta .mapa__quem { margin-top: 6px; font-size: 0.875rem; font-weight: 700; color: var(--texto); }
+.mapa__etiqueta .mapa__valor { margin-top: 2px; color: var(--texto-medio); }
+/* O ponto verde pulsa devagar: a reserva acabou de entrar. A onda é um segundo
+   ponto, que cresce e some (escala e opacidade, sem repintar; nunca uma sombra animada) */
+.mapa__estado::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mapa__estado::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok-halo);
+  opacity: 0;
+}
+
+/* Janela apertada, ainda com duas colunas: cabem menos dias. O nome da tela e a
+   legenda vão em duas linhas, e o lugar reservado fica mais alto (até 380 px).
+   A etiqueta aqui é quase da largura do painel: em vez de cobrir a última
+   linha, ela desce e pega só a faixa vazia do pé do painel */
+@media (min-width: 961px) and (max-width: 1200px) {
+  .mapa { --dias: 10; --nome: 86px; --lado: 12px; --sobra: 62px; aspect-ratio: 100 / 96; max-height: 380px; }
+  .mapa__barra { padding-block: 10px; }
+  .mapa__grade { padding-bottom: 20px; }
+  .mapa__linha--dias { height: 36px; }
+  .mapa__etiqueta { padding: 10px 14px; }
+  .mapa__legenda { flex-basis: 100%; margin-left: 0; }
+  .mapa__unidade { font-size: 0.6875rem; }
+  /* O nome some das barras que ficam cortadas na borda direita */
+  .mapa__reserva--fim em { display: none; }
+}
+@media (min-width: 961px) and (max-width: 1080px) {
+  .mapa { --dias: 8; --nome: 84px; --lado: 10px; aspect-ratio: 100 / 118; }
+  .mapa__legenda { gap: 10px; }
+  .mapa__reserva { padding: 0 4px 0 8px; }
+  .mapa__reserva--tarde em { display: none; }
+}
+
+/* Movimento do mapa (só depois da letra carregada, como o resto do topo): o
+   painel sobe e aparece; as reservas assentam uma a uma, crescendo da esquerda,
+   na ordem de --i; por último entra a reserva nova e, com ela, a etiqueta.
+   Depois o conjunto respira, devagar e pouco. A opacidade vai no painel e na
+   etiqueta, que são planos: no pai, achataria o 3D. Sem JavaScript não existe a
+   classe "pronto": tudo fica à vista e parado. */
+.js:not(.pronto) .mapa__painel,
+.js:not(.pronto) .mapa__etiqueta { opacity: 0; }
+.pronto .mapa__painel { animation: mapa-surgir 1.1s var(--ease-saida) var(--espera) backwards; }
+.pronto .mapa__reserva { animation: mapa-assentar 0.7s var(--ease-saida) calc(var(--espera) + 0.35s + var(--i) * 70ms) backwards; }
+.pronto .mapa__etiqueta { animation: mapa-etiqueta 0.8s var(--ease-saida) calc(var(--espera) + 1.35s) backwards; }
+.pronto .mapa__flutua { animation: mapa-flutuar 9s ease-in-out 2.8s infinite alternate; }
+.pronto .mapa__estado::after { animation: mapa-pulsar 2.6s ease-out 3s infinite; }
+@keyframes mapa-surgir {
+  from { opacity: 0; translate: 0 34px; }
+}
+@keyframes mapa-assentar {
+  from { opacity: 0; transform: scaleX(0); }
+}
+/* Com "translate", e não "transform": a etiqueta não perde o lugar dela no eixo Z */
+@keyframes mapa-etiqueta {
+  from { opacity: 0; translate: 0 14px; }
+}
+@keyframes mapa-flutuar {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-7px); }
+}
+@keyframes mapa-pulsar {
+  0%        { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(3.33); opacity: 0; }
+}
+
+/* ─── Plataforma: as quatro funcionalidades, uma por bloco ───
+   Cada bloco é uma ideia só: número, rótulo, título que diz tudo, uma frase e, do
+   outro lado, um desenho do que a frase descreve. Os blocos se alternam (texto à
+   esquerda, depois à direita) e um fio liga um número ao seguinte, que é o que
+   conduz o olho de cima para baixo. O primeiro desenho é a tela real do
+   financeiro; os outros três imitam telas do sistema (creme, verde-floresta e
+   carvão), com rótulos de exemplo. */
+.plataforma .secao__topo { margin-bottom: clamp(28px, 2.6vw + 10px, 44px); }
+
+/* "Reserva → Pós-estadia": o caminho do hóspede, que as quatro frentes cobrem */
+.jornada {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 0 clamp(56px, 6vw, 96px);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.jornada span { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.jornada span::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--marca-a);
+  box-shadow: 0 0 0 4px var(--toque-fundo);
+}
+.jornada span:last-child::before { background: var(--marca-b); }
+.jornada i {
+  flex: 1;
+  min-width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--marca-a), var(--marca-b));
+  transform-origin: 0 50%;
+  transition: scale 1.4s var(--ease-saida) 0.35s;
+}
+.js .jornada:not(.visivel) i { scale: 0 1; }
+
+.frentes {
+  --vao: clamp(56px, 6vw, 104px);   /* espaço entre um bloco e o seguinte */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--vao);
+}
+.frente {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+  align-items: start;
+}
+.frente > .frente__texto { grid-column: 1; grid-row: 1; }
+.frente > .frente__n { grid-column: 2; grid-row: 1; justify-self: center; }
+.frente > .frente__arte { grid-column: 3; grid-row: 1; }
+.frente:nth-child(even) > .frente__texto { grid-column: 3; }
+.frente:nth-child(even) > .frente__arte { grid-column: 1; }
+
+/* O fio: sai do número e vai até o bloco seguinte, se desenhando ao aparecer */
+.frente::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 60px;
+  bottom: calc(8px - var(--vao));
+  width: 2px;
+  translate: -1px 0;
+  border-radius: 2px;
+  background: linear-gradient(var(--marca-a), var(--marca-b));
+  opacity: 0.5;
+  transform-origin: 50% 0;
+  transition: scale 1.3s var(--ease-saida) 0.5s;
+}
+.frente:last-child::before { display: none; }
+.js .frente:not(.visivel)::before { scale: 1 0; }
+
+/* O número, sobre o fio */
+.frente__n {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--cartao-borda-ativa);
+  background: var(--cartao-fundo);
+  box-shadow: 0 0 0 6px var(--toque-fundo), var(--cartao-sombra);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--destaque);
+  transition: scale 0.8s var(--ease-mola) 0.25s;
+}
+.js .frente:not(.visivel) .frente__n { scale: 0.5; }
+
+/* O texto fica junto do fio; o desenho ocupa o outro lado */
+.frente:nth-child(odd) > .frente__texto { justify-self: start; padding-right: clamp(8px, 2vw, 32px); }
+.frente:nth-child(even) > .frente__texto { justify-self: start; padding-left: clamp(8px, 2vw, 32px); }
+.frente__texto { max-width: 540px; padding-top: 4px; }
+.frente .tarja { margin-bottom: 14px; }
+.frente h3 {
+  margin: 0 0 16px;
+  font-size: clamp(1.5rem, 1.5vw + 1.05rem, 2.125rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.frente__lead {
+  margin: 0 0 18px;
+  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--texto-medio);
+  text-wrap: pretty;
+}
+.frente__lead strong { font-weight: 700; color: var(--texto); }
+.frente__texto > :last-child { margin-bottom: 0; }
+
+/* O visto (também no fecho e na lista de cada plano, mais abaixo na página) */
+.marca {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  margin-top: -1px;
+  border-radius: 50%;
+  background: var(--toque-fundo);
+  fill: none;
+  stroke: var(--destaque);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chips {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips li {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--borda-forte);
+  background: var(--superficie);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--texto);
+}
+.frente__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: var(--raio-lg);
+  border: 1px solid var(--cartao-borda-ativa);
+  background: var(--toque-fundo);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--texto);
+}
+.frente__nota .marca { margin-top: 1px; }
+
+/* ─── Os desenhos: janelas pequenas, com o que a frase descreve ─── */
+.frente__arte { position: relative; isolation: isolate; width: 100%; }
+/* Uma luz suave atrás, que solta o desenho do fundo */
+.frente__arte::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14% 0; /* sem sair dos lados: a luz não pode alargar a página */
+  background: radial-gradient(closest-side, var(--brilho-1), transparent);
+}
+.arte {
+  overflow: hidden;
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra-ativa);
+}
+@media (hover: hover) {
+  .arte { transition: transform 0.5s var(--ease-saida), border-color 0.4s ease; }
+  .arte:hover { transform: translateY(-4px); border-color: var(--cartao-borda-ativa); }
+}
+.arte__barra {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--borda);
+}
+.arte__pontos { flex: none; display: flex; gap: 6px; }
+.arte__pontos i { width: 8px; height: 8px; border-radius: 50%; background: var(--borda-forte); }
+.arte__titulo {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--texto-suave);
+}
+/* À direita da barra: um rótulo parado (.arte__selo) ou o estado "ligado", com
+   o ponto que pulsa (.arte__estado). É a única animação sem fim de cada janela */
+.arte__selo,
+.arte__estado {
+  flex: none;
+  margin-left: auto;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--texto-suave);
+}
+.arte__estado { position: relative; display: flex; align-items: center; gap: 7px; }
+.arte__estado::before,
+.arte__estado::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--stay-floresta);
+}
+.arte__estado::after {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 3.5px);
+  background: var(--stay-musgo);
+  opacity: 0;
+  animation: plataforma-pulso 2.8s ease-out infinite;
+}
+@keyframes plataforma-pulso {
+  0%        { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(3.3); opacity: 0; }
+}
+.arte__corpo { display: grid; gap: 20px; padding: clamp(16px, 1.4vw + 8px, 26px); }
+
+/* ─── 01 · Financeiro: a tela real do sistema ───
+   A foto ocupa a janela inteira, de borda a borda. O recorte é feito por três
+   medidas (largura da foto e o quanto ela sobe e vai para a esquerda): no
+   computador e no tablet aparece a tela toda; no celular (bloco da Plataforma, no fim)
+   a foto fica maior que a janela e mostra só o fluxo de caixa, que é o que se lê. */
+.tela {
+  --tela-largura: 100%;
+  --tela-x: 0px;
+  --tela-y: 0px;
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  aspect-ratio: 16 / 9;
+  min-height: 0; /* sem isto, com "overflow: clip" a janela cresce até a altura da foto e a proporção não vale */
+  background: var(--stay-nevoa);
+}
+.tela img {
+  width: var(--tela-largura);
+  max-width: none;
+  height: auto;
+  translate: var(--tela-x) var(--tela-y);
+  transition: opacity 0.9s ease 0.35s, scale 1.4s var(--ease-saida) 0.35s;
+}
+.js .frente:not(.visivel) .tela img { opacity: 0; scale: 1.04; }
+
+/* ─── As janelas que imitam o sistema ───
+   Por dentro o sistema é creme, com cartões brancos, texto carvão e
+   verde-floresta nos estados. Aqui vai só isso, mais um dourado no que está em
+   andamento. A barra da janela continua nas cores da página. */
+.arte--stay .arte__corpo {
+  gap: 14px;
+  background: var(--stay-nevoa);
+  color: var(--stay-carvao);
+}
+/* A linha de cima de cada tela: do que se trata, e um dado ao lado */
+.arte__ctx {
+  display: flex;
+  flex-wrap: wrap; /* em 320 px o dado desce para a linha de baixo, inteiro */
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--stay-carvao-suave);
+}
+.arte__ctx b { flex: none; font-size: 0.875rem; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; color: var(--stay-carvao); }
+.arte__ctx span { text-align: right; }
+
+/* A etiqueta de estado: uma pílula com um ponto (ou o visto) na frente */
+.est {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--stay-carvao);
+}
+.est::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--stay-dourado); }
+.est svg,
+.enviada svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.est--pronto { padding-left: 6px; background: var(--stay-floresta-suave); color: var(--stay-floresta); }
+.est--pronto::before { display: none; }
+.est--limpando { position: relative; background: var(--stay-dourado-suave); }
+/* "Em limpeza" é o que está acontecendo agora: o ponto pulsa */
+.est--limpando::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: calc(50% - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--stay-dourado);
+  opacity: 0;
+  animation: plataforma-pulso 2.8s ease-out infinite;
+}
+.est--limpar,
+.est--aberto { box-shadow: inset 0 0 0 1px var(--stay-fio); color: var(--stay-carvao-suave); }
+.est--limpar::before { background: none; box-shadow: inset 0 0 0 1.5px var(--stay-carvao-suave); }
+
+/* ─── 02 · Comunicação: as mensagens automáticas, na ordem da estadia ───
+   Um trilho à esquerda liga as quatro mensagens; cada uma é um cartão com o
+   nome, o canal, o momento e o "Enviada". */
+.msgs {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+  display: grid;
+  gap: 8px;
+}
+.msgs::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--stay-salvia);
+  transform-origin: 50% 0;
+  transition: scale 1.5s var(--ease-saida) 0.55s;
+}
+.js .frente:not(.visivel) .msgs::before { scale: 1 0; }
+.msgs li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+  padding: 11px 14px;
+  border-radius: var(--raio-lg);
+  border: 1px solid var(--stay-fio);
+  background: var(--stay-papel);
+}
+/* O ponto de cada mensagem no trilho: cheio, porque ela já saiu */
+.msgs li::before {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--stay-nevoa);
+  background: var(--stay-floresta);
+  transition: scale 0.7s var(--ease-mola) calc(0.55s + var(--k, 0) * 220ms);
+}
+.js .frente:not(.visivel) .msgs li::before { scale: 0; }
+.msgs b {
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.enviada {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--stay-floresta);
+}
+/* O visto se escreve quando a mensagem "sai", uma depois da outra */
+.enviada svg path { stroke-dasharray: 21; transition: stroke-dashoffset 0.5s var(--ease-saida) calc(0.9s + var(--k, 0) * 220ms); }
+.js .frente:not(.visivel) .enviada svg path { stroke-dashoffset: 21; }
+.msgs__quando {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--stay-carvao-suave);
+}
+.canal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: var(--stay-floresta-suave);
+  font-weight: 700;
+  color: var(--stay-floresta);
+}
+.canal svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ─── 03 · Housekeeping: o resumo de limpeza e um chamado de manutenção ─── */
+.quartos {
+  border-radius: var(--raio-lg);
+  border: 1px solid var(--stay-fio);
+  background: var(--stay-papel);
+}
+.quartos .arte__ctx { padding: 12px 14px 11px; }
+.quartos ul { list-style: none; margin: 0; padding: 0; }
+.quartos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--stay-fio);
+}
+.quartos li b { min-width: 0; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; }
+/* O chamado: a "foto" é um quadrado desenhado, sem imagem */
+.chamado {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 12px 12px;
+  border-radius: var(--raio-lg);
+  border: 1px solid var(--stay-fio);
+  background: var(--stay-papel);
+}
+.chamado__foto {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, var(--stay-salvia), var(--stay-musgo));
+}
+.chamado__foto svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--stay-papel);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chamado__texto { display: grid; gap: 2px; margin: 0; line-height: 1.35; }
+.chamado__texto small {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stay-carvao-suave);
+}
+.chamado__texto b { font-size: 0.8125rem; font-weight: 700; letter-spacing: -0.01em; }
+.chamado__texto span { font-size: 0.6875rem; font-weight: 600; color: var(--stay-carvao-suave); }
+.chamado .est { align-self: start; }
+
+/* ─── 04 · Revenue: o calendário de tarifas ───
+   Duas semanas, de segunda a domingo. A diária base é a mesma em todos os dias;
+   cada regra (as pílulas de cima) pinta os dias dela e troca o preço: sexta e
+   sábado sobem, o dia de baixa ocupação desce. O quadradinho da pílula é a
+   legenda da cor. */
+.regras { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.regras li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--stay-fio);
+  background: var(--stay-papel);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.regras li::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--stay-floresta); }
+.regras .regras__baixa::before { background: var(--stay-linho); }
+.regras b { font-weight: 800; color: var(--stay-floresta); }
+.regras__baixa b { color: var(--stay-madeira); }
+.tarifas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tarifas__dia {
+  padding-bottom: 1px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--stay-carvao-suave);
+}
+/* Um dia: o número em cima (data-dia) e a diária embaixo (data-valor). São
+   escritos pelo CSS porque são só desenho: não entram na tradução */
+.tarifa {
+  display: grid;
+  gap: 1px;
+  padding: 6px 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--stay-fio);
+  background: var(--stay-papel);
+  color: var(--stay-carvao);
+  transition:
+    opacity 0.6s ease calc(0.35s + (var(--k, 0) + var(--f, 0) * 3) * 45ms),
+    translate 0.7s var(--ease-saida) calc(0.35s + (var(--k, 0) + var(--f, 0) * 3) * 45ms),
+    background-color 0.6s ease calc(1.3s + var(--k, 0) * 70ms),
+    border-color 0.6s ease calc(1.3s + var(--k, 0) * 70ms),
+    color 0.6s ease calc(1.3s + var(--k, 0) * 70ms);
+}
+.tarifa::before {
+  content: attr(data-dia);
+  padding-left: 3px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0.72;
+}
+.tarifa b {
+  display: grid;
+  justify-items: center;
+  font-size: clamp(0.8125rem, 0.5vw + 0.5rem, 1rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tarifa b::before,
+.tarifa b::after {
+  grid-area: 1 / 1;
+  transition: opacity 0.5s ease calc(1.3s + var(--k, 0) * 70ms), translate 0.6s var(--ease-saida) calc(1.3s + var(--k, 0) * 70ms);
+}
+.tarifa b::after { content: attr(data-valor); }
+/* A diária de antes da regra: só existe durante a entrada, e sai para cima */
+.tarifa b[data-antes]::before { content: attr(data-antes); opacity: 0; translate: 0 -8px; color: var(--stay-carvao); }
+.tarifa--alta { border-color: transparent; background: var(--stay-floresta); color: var(--stay-papel); }
+.tarifa--baixa { border-color: transparent; background: var(--stay-linho-suave); }
+.js .frente:not(.visivel) .tarifa { opacity: 0; translate: 0 8px; border-color: var(--stay-fio); background: var(--stay-papel); color: var(--stay-carvao); }
+.js .frente:not(.visivel) .tarifa b[data-antes]::before { opacity: 1; translate: none; }
+.js .frente:not(.visivel) .tarifa b[data-antes]::after { opacity: 0; translate: 0 8px; }
+
+/* Entrada de cada desenho: os cartões e as linhas chegam em sequência (--k) */
+.msgs li,
+.quartos li,
+.chamado,
+.regras li { transition: opacity 0.7s ease calc(0.45s + var(--k, 0) * 140ms), translate 0.8s var(--ease-saida) calc(0.45s + var(--k, 0) * 140ms); }
+.msgs li { transition-delay: calc(0.45s + var(--k, 0) * 220ms); } /* no passo das mensagens: uma de cada vez */
+.chamado { --k: 5; }
+.regras li:nth-child(1) { --k: 5; }
+.regras li:nth-child(2) { --k: 6; }
+.js .frente:not(.visivel) :is(.msgs li, .quartos li, .chamado, .regras li) { opacity: 0; translate: 0 12px; }
+
+/* ─── Reservas diretas: a faixa escura da página ───
+   Três partes, de cima para baixo: a conta da comissão (a peça que o visitante
+   mexe), a extranet do proprietário (texto de um lado, a tela em miniatura do
+   outro) e seis cartões iguais com o que vem junto. O desenho da faixa: brilho
+   roxo no canto, frases grandes e cartões escuros com um sinal em cima. */
+.diferenciais {
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--cena-faixa);
+  border-top: 1px solid var(--borda);
+  color: var(--texto);
+}
+/* Brilho roxo atrás da conta */
+.diferenciais::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -12%;
+  top: 2%;
+  width: 62%;
+  height: min(900px, 44%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cena-brilho), transparent);
+  pointer-events: none;
+}
+.diferenciais .secao__topo { margin-bottom: clamp(36px, 3.4vw + 8px, 60px); }
+.secao .diferenciais__frase {
+  margin: 0;
+  font-size: clamp(1.3125rem, 0.9vw + 1.05rem, 1.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--texto);
+}
+/* Embaixo do título ela é subtítulo: em peso menor, para o título mandar */
+.diferenciais .secao__topo .diferenciais__frase { font-size: clamp(1.1875rem, 0.8vw + 0.98rem, 1.5rem); font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; color: var(--texto-medio); }
+
+/* ─── A conta da comissão ───
+   O HTML traz a conta de R$ 500 escrita: sem JavaScript ela se lê inteira. Com
+   ele, o interface/conta.js escreve os valores e três variáveis:
+     --tamanho     a diária sobre a maior do controle (0 a 1; 500 / 2000 = 0,25)
+     --entrada     0 a 1: as barras crescem do zero quando o cartão aparece
+     --preenchido  quanto do trilho do controle fica para trás do botão (0 a 1)
+   As barras andam só com transform: cada parte tem a largura inteira do trilho
+   e é empurrada para a esquerda, para fora dele, que a corta. A de baixo
+   mostra a diária toda; a de cima ("para você"), 85% dela. O que sobra à vista
+   da de baixo é a fatia de 15%: apagada na OTA, verde no site próprio. */
+.conta {
+  --tamanho: 0.25;
+  --entrada: 1;
+  --preenchido: 0.1892; /* (500 - 150) / (2000 - 150) */
+  --taxa: 0.15;
+  display: grid;
+  gap: clamp(24px, 2.4vw, 36px);
+  margin-bottom: clamp(64px, 6vw + 16px, 112px);
+  padding: clamp(24px, 3.4vw, 48px);
+  border: 1px solid var(--cartao-borda);
+  border-radius: calc(var(--raio-xl) * 1.5);
+  background: linear-gradient(180deg, var(--desenho-fundo-1), var(--desenho-fundo-2));
+  box-shadow: 0 48px 90px -48px var(--cena-brilho);
+}
+.conta__topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 20px clamp(32px, 6vw, 96px);
+}
+.conta .conta__pergunta {
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.5vw + 0.95rem, 1.3125rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--texto-medio);
+}
+/* A diária, em linha própria: é o número que o controle muda */
+.conta__diaria {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(2.75rem, 3.2vw + 1.6rem, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--texto);
+  font-variant-numeric: lining-nums tabular-nums; /* os algarismos rolam sem mudar de largura */
+}
+
+/* O controle só serve com JavaScript: sem ele, a conta de R$ 500 fica parada */
+.conta__controle { display: grid; gap: 2px; min-width: 0; }
+html:not(.js) .conta__controle { display: none; }
+html:not(.js) .conta__topo { grid-template-columns: minmax(0, 1fr); } /* a pergunta fica com a largura toda */
+.conta__rotulo { font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--texto-suave); }
+
+/* O controle deslizante, desenhado à mão: trilho de 6 px, a parte de trás do
+   botão em roxo, botão de 28 px. A caixa tem 44 px de altura, para o dedo */
+.conta__faixa {
+  --botao: 28px;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--destaque);
+  cursor: pointer;
+  touch-action: pan-y; /* arrastar de lado mexe no botão; para cima e para baixo, rola a página */
+}
+.conta__faixa:focus { outline: none; }
+.conta__faixa::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  /* O botão anda do meio dele até o meio dele: a parte roxa acompanha */
+  background: linear-gradient(to right, currentColor calc(var(--botao) / 2 + (100% - var(--botao)) * var(--preenchido)), var(--borda-forte) 0);
+}
+.conta__faixa::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--botao);
+  height: var(--botao);
+  margin-top: -11px; /* (6 - 28) / 2: o botão no meio do trilho */
+  border: 0;
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 0 var(--botao-brilho), 0 3px 10px var(--desenho-sombra);
+  transition: box-shadow 0.3s ease, transform 0.3s var(--ease-saida);
+}
+.conta__faixa::-moz-range-track { height: 6px; border-radius: 3px; background: var(--borda-forte); }
+.conta__faixa::-moz-range-progress { height: 6px; border-radius: 3px; background: currentColor; }
+.conta__faixa::-moz-range-thumb {
+  width: var(--botao);
+  height: var(--botao);
+  border: 0;
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 0 var(--botao-brilho), 0 3px 10px var(--desenho-sombra);
+  transition: box-shadow 0.3s ease, transform 0.3s var(--ease-saida);
+}
+/* Apertado: o botão cresce um pouco e ganha o halo roxo */
+.conta__faixa:active::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 9px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+.conta__faixa:active::-moz-range-thumb { transform: scale(1.12); box-shadow: 0 0 0 9px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+/* Foco pelo teclado: o anel vai no botão, e não na caixa de 44 px */
+.conta__faixa:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+.conta__faixa:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) {
+  .conta__faixa:hover::-webkit-slider-thumb { box-shadow: 0 0 0 7px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+  .conta__faixa:hover::-moz-range-thumb { box-shadow: 0 0 0 7px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+}
+
+/* As duas vias, uma embaixo da outra, na mesma régua: o nome à esquerda, os
+   valores à direita e a barra de lado a lado */
+.conta__vias { display: grid; }
+.conta__via {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nome valores" "barra barra";
+  align-items: end;
+  gap: clamp(12px, 1.2vw, 16px) 32px;
+  padding-block: clamp(20px, 2.2vw, 30px);
+  border-top: 1px solid var(--borda);
+}
+.conta__via:last-child { border-bottom: 1px solid var(--borda); }
+.conta .conta__nome {
+  grid-area: nome;
+  margin: 0;
+  font-size: clamp(1.125rem, 0.4vw + 1.03rem, 1.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--texto);
+}
+.conta__nome span { display: block; margin-top: 4px; font-size: 0.875rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--texto-suave); }
+
+/* O trilho é a régua: vai até R$ 2.000, com um risco a cada R$ 500 */
+.conta__barra {
+  grid-area: barra;
+  position: relative;
+  height: clamp(22px, 1.6vw + 8px, 30px);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 8px;
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), var(--borda) 0) 0 0 / 25% 100%,
+    var(--superficie);
+}
+.conta__parte {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 8px 8px 0;
+  transform: translateX(calc((var(--tamanho) * var(--entrada) - 1) * 100%));
+}
+.conta__parte--voce {
+  border-radius: 0;
+  background: var(--destaque);
+  transform: translateX(calc((var(--tamanho) * var(--entrada) * (1 - var(--taxa)) - 1) * 100%));
+}
+/* A fatia da OTA: riscada e apagada, dinheiro que saiu */
+.conta__parte--ota { background: repeating-linear-gradient(135deg, var(--desenho-linha) 0 2px, var(--desenho-folha) 2px 7px); }
+/* A mesma fatia, no site próprio: fica, e é o único verde do cartão */
+.conta__parte--ganho { background: var(--ok); }
+
+/* Os valores, em duas colunas de largura fixa e alinhados à direita: o número
+   cresce para a esquerda e nada em volta sai do lugar. "Para você" fica sempre
+   na coluna de fora, um embaixo do outro: R$ 425 e R$ 500 se comparam num olhar */
+.conta__valores {
+  grid-area: valores;
+  display: grid;
+  grid-template-columns: 10rem 13.5rem;
+  column-gap: 16px;
+  align-items: end;
+  margin: 0;
+  text-align: right;
+}
+.conta__valores > div { grid-row: 1; grid-column: 2; min-width: 0; }
+.conta__valores > div + div { grid-column: 1; }
+.conta__valores dt {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--texto-suave);
+}
+/* A legenda: o quadradinho tem a cor da parte da barra */
+.conta__valores dt::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--destaque); }
+.conta__valores div + div dt::before { background: repeating-linear-gradient(135deg, var(--desenho-linha) 0 2px, var(--desenho-folha) 2px 4px); }
+.conta__via--direta dt::before { width: 18px; background: linear-gradient(to right, var(--destaque) 50%, var(--ok) 0); }
+.conta__valores dd {
+  margin: 2px 0 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--texto-medio);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.conta__valores .conta__voce { font-size: clamp(1.75rem, 1vw + 1.4rem, 2.25rem); color: var(--texto); }
+/* O que fica com o dono pelo site próprio: o valor em destaque do cartão */
+.conta__valores .conta__direta { font-size: clamp(2.25rem, 1.6vw + 1.7rem, 3rem); color: var(--ok); }
+.conta__taxa { font-size: 0.875rem; font-weight: 600; letter-spacing: 0; color: var(--texto-suave); }
+
+.conta .conta__fecho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--texto-medio);
+}
+/* O link é branco, com o fio e a seta em roxo: o roxo sozinho, sobre o cartão,
+   não chega aos 4,5:1 de contraste */
+.conta__fecho a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--texto);
+  text-decoration: underline 1px var(--destaque);
+  text-underline-offset: 6px;
+}
+.conta__fecho a::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--destaque);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+  transition: transform 0.45s var(--ease-saida);
+}
+.conta__fecho a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (hover: hover) {
+  .conta__fecho a:hover { text-decoration-thickness: 2px; }
+  .conta__fecho a:hover::after { transform: translate(3px, -3px); } /* a seta está girada: isto é "para a direita" */
+}
+
+/* ─── As fileiras de baixo ─── */
+.difs { --vao-difs: clamp(12px, 1.2vw, 18px); display: grid; gap: var(--vao-difs); }
+.difs--lado {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(32px, 4.4vw, 72px);
+  margin-bottom: clamp(48px, 5vw + 12px, 88px);
+}
+/* Seis cartões iguais: três por fileira */
+.difs--grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.dif-aberto { max-width: 560px; }
+.dif-aberto p { margin: 16px 0 20px; font-size: 1.0625rem; line-height: 1.65; color: var(--texto-medio); }
+.dif-aberto .tarja { margin: 0 0 20px; font-size: 0.75rem; line-height: 1.6; color: var(--destaque); }
+.dif-aberto .chips { margin: 0; }
+
+.dif {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 1.9vw, 30px);
+  border-radius: var(--raio-xl);
+  background: var(--desenho-fundo-1);
+}
+.dif h3 {
+  margin: 0 0 10px;
+  font-size: clamp(1.1875rem, 0.4vw + 1.06rem, 1.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.dif p { margin: 0; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; color: var(--texto-medio); }
+
+/* O sinal de cima de cada cartão. Nos seis, todos da mesma altura: os títulos
+   ficam alinhados */
+.dif__sinal { flex: none; display: block; margin-bottom: clamp(18px, 1.5vw, 24px); }
+.difs--grade .dif__sinal { width: auto; max-width: 100%; height: 64px; margin-right: auto; }
+
+/* "+40" e "48 h": contam do zero ao aparecer (data-contar, no interface/revelar.js) */
+.dif .dif__numero {
+  display: flex;
+  align-items: center;
+  margin: 0 0 clamp(18px, 1.5vw, 24px);
+  font-size: clamp(3.25rem, 1.2vw + 2.7rem, 4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--texto);
+  font-variant-numeric: lining-nums tabular-nums; /* o número contando não "pula" de largura */
+}
+
+/* ─── Os quatro sinais desenhados ───
+   Traço fino e claro, com um ponto de roxo em cada um. O traço é definido aqui,
+   e não no HTML. As peças entram em sequência quando o cartão aparece. */
+.sinal {
+  display: block;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--desenho-tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sinal__velho { stroke: var(--desenho-linha); }
+rect.sinal__velho { stroke-dasharray: 5 5; }
+.sinal__novo { fill: var(--homio-roxo2); stroke: none; }
+.sinal__dados { stroke: var(--sobre-roxo); }
+.sinal__ponto { fill: var(--desenho-tinta); stroke: none; }
+
+/* Migração: a seta se escreve e os dados chegam no bloco roxo */
+.sinal__seta { stroke: var(--destaque); stroke-dasharray: 1; transition: stroke-dashoffset 0.7s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s); }
+.sinal--migracao .sinal__novo,
+.sinal--migracao .sinal__dados { transition: opacity 0.6s ease calc(var(--atraso, 0ms) + 0.8s); }
+.js .dif:not(.visivel) .sinal__seta { stroke-dashoffset: 1; }
+.js .dif:not(.visivel) .sinal--migracao :is(.sinal__novo, .sinal__dados) { opacity: 0; }
+
+/* Suporte: a pergunta e, por cima dela, a resposta. O contorno na cor do
+   cartão recorta um balão do outro */
+.sinal--suporte .sinal__novo { stroke: var(--desenho-fundo-1); stroke-width: 3; paint-order: stroke; }
+.sinal__resposta { transform-box: fill-box; transform-origin: 80% 100%; transition: transform 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.55s), opacity 0.3s ease calc(var(--atraso, 0ms) + 0.55s); }
+.js .dif:not(.visivel) .sinal__resposta { opacity: 0; transform: scale(0.4); }
+
+/* Sem fidelidade: o cadeado, que abre */
+.sinal--livre rect { fill: var(--homio-roxo2); stroke: none; }
+.sinal__arco { stroke: var(--desenho-tinta); stroke-width: 2.5; transition: transform 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.5s); }
+.js .dif:not(.visivel) .sinal__arco { transform: translateY(8px); }
+
+/* Site próprio: uma janela de navegador com o botão de reservar */
+.difs--grade .sinal-site {
+  display: flex;
+  flex-direction: column;
+  width: 116px;
+  overflow: hidden;
+  border: 2px solid var(--desenho-linha);
+  border-radius: 9px;
+  background: var(--desenho-fundo-2);
+}
+.sinal-site__barra { display: flex; align-items: center; gap: 4px; flex: none; height: 15px; padding: 0 7px; border-bottom: 2px solid var(--desenho-linha); }
+.sinal-site__barra i { width: 5px; height: 5px; border-radius: 50%; background: var(--desenho-linha); }
+.sinal-site__corpo { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 5px 8px; padding: 0 8px; }
+.sinal-site__corpo i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--desenho-linha); }
+.sinal-site__corpo i + i { grid-column: 1; }
+.sinal-site__corpo b {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--homio-roxo2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--sobre-roxo);
+  transition: scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.5s);
+}
+.js .dif:not(.visivel) .sinal-site__corpo b { scale: 0; }
+
+/* ─── Extranet do proprietário: a tela em miniatura ───
+   O sistema por dentro é creme, com barra lateral carvão e verde-floresta, e
+   letra serifada no título da tela. As cores do desenho são as do produto, fixas:
+   não mudam com a cena escura em volta. */
+.dif--roxo { padding: clamp(18px, 2.4vw, 36px); background: linear-gradient(160deg, var(--homio-roxo1), var(--desenho-fundo-2)); }
+.dif--roxo .dif__sinal { margin: 0; }
+.extranet {
+  display: grid;
+  grid-template-columns: clamp(30px, 3.2vw, 42px) minmax(0, 1fr);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 12px;
+  background: var(--stay-nevoa);
+  box-shadow: 0 28px 50px -24px var(--desenho-sombra);
+  color: var(--stay-carvao);
+  line-height: 1.3;
+}
+.extranet span,
+.extranet b { display: block; min-width: 0; }
+/* A barra lateral: a marca e os itens do menu, um deles aceso */
+.extranet .extranet__lado { display: grid; align-content: start; justify-items: center; gap: 11px; padding: 16px 0; background: var(--stay-carvao); }
+.extranet__lado i { width: 44%; height: 4px; border-radius: 2px; background: var(--stay-linho); opacity: 0.3; }
+.extranet__lado i:first-child { width: 16px; height: 16px; margin-bottom: 6px; border-radius: 5px; background: var(--stay-musgo); opacity: 1; }
+.extranet__lado i:nth-child(3) { background: var(--stay-nevoa); opacity: 1; }
+.extranet .extranet__tela { display: grid; gap: clamp(12px, 1.4vw, 18px); padding: clamp(14px, 1.8vw, 24px); }
+.extranet .extranet__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.extranet__titulo {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 0.8vw + 1.25rem, 1.875rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+/* "Atualizado agora": o ponto verde pulsa devagar (a única animação sem fim da faixa) */
+.extranet .extranet__vivo { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; color: var(--stay-floresta); }
+.extranet__vivo i { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--stay-floresta); }
+.extranet__vivo i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--stay-musgo); opacity: 0; animation: extranet-pulso 2.8s ease-out infinite; }
+@keyframes extranet-pulso {
+  0% { opacity: 0.6; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(3.2); }
+}
+
+/* A ocupação à esquerda, na altura das duas de dinheiro, que vão à direita */
+.extranet .extranet__quadros { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); gap: clamp(8px, 0.9vw, 12px); }
+/* O rótulo em cima, o valor e o enfeite dele embaixo, um em cada ponta: se o
+   quadro for estreito para os dois, o enfeite desce para a linha seguinte */
+.extranet .extranet__quadro {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: clamp(11px, 1.2vw, 16px);
+  border: 1px solid var(--stay-linho);
+  border-radius: 10px;
+  background: var(--desenho-luz);
+}
+.extranet .extranet__quadro--ocupacao { grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; text-align: center; }
+.extranet__rotulo { flex: 0 0 100%; font-size: 0.6875rem; font-weight: 700; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stay-floresta); }
+.extranet__valor { font-size: clamp(1.125rem, 0.6vw + 0.95rem, 1.4375rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.extranet__nota { font-size: 0.75rem; font-weight: 600; color: var(--stay-floresta-escura); }
+
+/* O anel: 80 de 100 partes preenchidas, começando do alto */
+.extranet .extranet__anel { position: relative; width: clamp(76px, 7.4vw, 104px); margin-bottom: 6px; aspect-ratio: 1; }
+.extranet__anel svg { display: block; width: 100%; height: 100%; rotate: -90deg; fill: none; }
+.extranet__trilho { stroke: var(--stay-linho); stroke-width: 8; }
+.extranet__arco { stroke: var(--stay-floresta); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 80 100; transition: stroke-dashoffset 1.4s var(--ease-saida) calc(var(--atraso, 0ms) + 0.4s); }
+.js .dif:not(.visivel) .extranet__arco { stroke-dashoffset: 80; }
+.extranet .extranet__anel b { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(1.125rem, 0.6vw + 0.95rem, 1.4375rem); font-weight: 800; letter-spacing: -0.03em; }
+
+/* Receita: três barrinhas subindo. Repasse: o selo de pago */
+.extranet .extranet__barras { flex: none; display: flex; align-items: flex-end; gap: 4px; height: 26px; }
+.extranet__barras i { width: 7px; height: 46%; border-radius: 2px; background: var(--stay-salvia); transform-origin: 50% 100%; transition: scale 0.8s var(--ease-saida) calc(var(--atraso, 0ms) + 0.5s + var(--n, 0) * 120ms); }
+.extranet__barras i:nth-child(2) { --n: 1; height: 72%; }
+.extranet__barras i:nth-child(3) { --n: 2; height: 100%; background: var(--stay-floresta); }
+.js .dif:not(.visivel) .extranet__barras i { scale: 1 0; }
+.extranet .extranet__pago {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: var(--stay-salvia);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--stay-floresta-escura);
+  transition: scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.9s);
+}
+/* O visto: dois lados de um quadradinho, girado */
+.extranet__pago::before { content: ''; width: 4px; height: 8px; margin: -2px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.js .dif:not(.visivel) .extranet__pago { scale: 0; }
+
+/* ─── O problema e quem já saiu dele ───
+   De um lado, as cinco situações do improviso, numeradas; do outro, três falas de
+   quem já opera com o sistema. No computador os dois lados têm a mesma altura: o
+   que sobra no lado das dores se divide por igual entre as cinco linhas, e o fecho
+   termina na altura do último depoimento. No celular, um embaixo do outro. */
+.ouvimos .secao__topo { margin-bottom: clamp(32px, 2.6vw + 14px, 56px); }
+.ouvimos h2 { margin: 0; }
+.ouvimos__fim { display: block; }
+.ouvimos__lados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 5vw, 80px);
+}
+
+/* As dores: frase grande, de ler de uma vez. Cada uma começa logo abaixo do seu
+   fio; a sobra de altura fica no pé da linha, e não em volta do texto */
+.dores { display: flex; flex-direction: column; }
+.dores__lista { flex: 1; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+.dores__lista li {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: baseline;
+  column-gap: clamp(14px, 1vw + 8px, 22px);
+  padding: clamp(18px, 1vw + 12px, 28px) 0;
+  border-top: 1px solid var(--borda-forte);
+  font-size: clamp(1.125rem, 0.7vw + 0.95rem, 1.4375rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  color: var(--texto);
+}
+.dores__n {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--destaque);
+}
+/* O fecho: a virada da seção. A segunda frase, a da Homio Stay, em linha própria */
+.dores__fecho {
+  margin: 0;
+  padding-top: clamp(20px, 1vw + 12px, 26px);
+  border-top: 1px solid var(--borda-forte);
+  font-size: clamp(1rem, 0.3vw + 0.94rem, 1.125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.dores__fecho strong { display: block; margin-top: 6px; font-weight: 700; color: var(--texto); }
+
+/* Os depoimentos: três cartões, um embaixo do outro, sem carrossel. Letra de
+   leitura (17 px), reta: quem lê tem 35 anos ou mais */
+.respostas { display: flex; flex-direction: column; }
+/* A tarja deste lado tem duas linhas no celular: o losango fica na primeira */
+.respostas .tarja { align-items: flex-start; margin-bottom: 18px; line-height: 1.5; }
+.respostas .tarja::before { margin-top: 0.5em; }
+.depoimentos { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(14px, 0.8vw + 8px, 20px); }
+.depoimento {
+  margin: 0;
+  padding: clamp(22px, 1.2vw + 12px, 30px);
+  border-radius: 20px;
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+}
+.depoimento__aspas { display: block; width: 28px; height: 21px; margin-bottom: 14px; fill: var(--destaque); }
+.depoimento__fala { margin: 0; }
+.depoimento__fala p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; color: var(--texto); }
+.depoimento__quem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--borda);
+}
+/* Sem foto: a inicial, num círculo com as duas cores do símbolo da Homio */
+.depoimento__foto {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--marca-a), var(--marca-b));
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sobre-roxo);
+}
+.depoimento__nome { font-size: 1rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--texto); }
+.depoimento__nome span { display: block; margin-top: 3px; font-size: 0.875rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--texto-suave); }
+.depoimento__nome .depoimento__empresa { margin-top: 1px; font-size: 0.875rem; }
+.depoimentos__nota { margin: 16px 0 0; font-size: 0.875rem; line-height: 1.5; }
+
+/* ─── Para quem é: três perfis e, no fecho, os tipos de hospedagem ───
+   A seção vem colada na de cima (secao--fecho tira o respiro de cima): é a
+   continuação do mesmo assunto. */
+.secao--fecho { padding-top: 0; }
+/* Sem respiro em cima, quem chega por um link cairia com a tarja colada no cabeçalho */
+.quem { scroll-margin-top: calc(var(--cabecalho) + 28px); }
+.perfis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(14px, 1.2vw + 6px, 24px);
+}
+.perfil {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(22px, 1.4vw + 12px, 32px);
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+  transition: transform 0.45s var(--ease-saida), border-color 0.3s ease, box-shadow 0.45s var(--ease-saida);
+}
+/* A situação, o título e o texto começam na mesma altura nos três cartões, mesmo
+   quando um título tem duas linhas e o vizinho, uma (subgrid). Onde o navegador
+   não tem subgrid, cada cartão empilha as suas partes por conta própria */
+@supports (grid-template-rows: subgrid) {
+  .perfil { display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: start; align-content: start; }
+}
+.perfil__quando {
+  margin: 0 0 16px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--cartao-borda-ativa);
+  background: var(--toque-fundo);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--destaque);
+}
+.perfil h3 { margin: 0 0 10px; font-size: clamp(1.1875rem, 0.4vw + 1.08rem, 1.375rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; }
+.perfil > p:last-child { margin: 0; font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+/* Quem tem data-revelar recebe do interface/interface.css a transição da entrada, que
+   venceria a do hover (o cartão pularia em vez de subir). Aqui as duas, numa lista só */
+.js .perfis .perfil {
+  transition:
+    opacity 0.9s var(--ease-saida) var(--atraso, 0ms),
+    translate 0.9s var(--ease-saida) var(--atraso, 0ms),
+    scale 0.9s var(--ease-saida) var(--atraso, 0ms),
+    filter 0.9s var(--ease-saida) var(--atraso, 0ms),
+    transform 0.45s var(--ease-saida),
+    border-color 0.3s ease,
+    box-shadow 0.45s var(--ease-saida);
+}
+@media (hover: hover) {
+  .perfil:hover { transform: translateY(-3px); border-color: var(--cartao-borda-ativa); box-shadow: var(--cartao-sombra-ativa); }
+}
+
+/* O fecho, em frase curta e pílulas: fecha o grupo dos três perfis */
+.fecho {
+  padding: clamp(28px, 3vw + 12px, 56px);
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--cartao-borda);
+  background: linear-gradient(135deg, var(--brilho-1), var(--brilho-2)), var(--cartao-fundo);
+}
+.quem .fecho { margin-top: clamp(14px, 1.2vw + 6px, 24px); }
+.fecho .fecho__lead {
+  margin: 0 0 clamp(20px, 2vw + 8px, 32px);
+  font-size: clamp(1.375rem, 1.8vw + 1rem, 2.125rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--texto);
+}
+.fecho__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.fecho__lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--borda-forte);
+  background: var(--cartao-fundo);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--texto);
+}
+.fecho__lista .marca { margin-top: 0; }
+/* Com o mouse em cima: a pílula sobe um pouco e o visto se escreve de novo, já
+   em roxo cheio. Ela não é um botão: o cursor continua o comum */
+@media (hover: hover) {
+  .fecho__lista li { transition: transform 0.45s var(--ease-saida), border-color 0.3s ease, box-shadow 0.45s var(--ease-saida); }
+  .fecho__lista .marca { transition: background-color 0.3s ease, stroke 0.3s ease, transform 0.5s var(--ease-mola); }
+  .fecho__lista li:hover { transform: translateY(-3px); border-color: var(--cartao-borda-ativa); box-shadow: 0 10px 22px -14px var(--sombra-roxa); }
+  .fecho__lista li:hover .marca { background: var(--system); stroke: var(--sobre-roxo); transform: scale(1.1); }
+  .fecho__lista li:hover .marca path { stroke-dasharray: 20; animation: fecho-visto 0.55s var(--ease-saida) 0.08s backwards; }
+}
+@keyframes fecho-visto {
+  from { stroke-dashoffset: 20; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ─── Ferramentas: doze fichas passando de lado, como um carrossel ───
+   A fileira vai de borda a borda da janela, mas as fichas começam e terminam no
+   alinhamento da página (--canto); o que passa dali some em degradê. Cada ficha
+   é um cartão branco com uma linha em volta, e o desenho
+   fica dentro dele; letra grande e três fichas por vez.
+   Sem JavaScript, ou com "reduzir movimento", é uma rolagem comum do navegador.
+   Com JavaScript (interface/vitrine.js), a classe "passa" liga o carrossel: a
+   janela deixa de rolar e o JavaScript desliza a fileira devagar, em ciclo: a
+   ficha que some no degradê da esquerda volta a entrar pela direita, sem cópias.
+   Para com o mouse em cima, com o foco ou enquanto alguém a segura. */
+.vitrine {
+  position: relative;
+  --fileira: 100cqw;
+  --canto: max(var(--margem), calc((var(--fileira) - var(--container)) / 2 + var(--margem)));
+  --vao-fichas: clamp(20px, 2.4vw, 36px);
+  --ficha: calc((var(--fileira) - 2 * var(--canto) - 2 * var(--vao-fichas)) / 3); /* três fichas por vez */
+  /* A folga de dentro do cartão: o desenho e o texto ficam a essa distância da linha */
+  --ficha-moldura: clamp(12px, calc(var(--ficha) * 0.04 - 1px), 14px);
+  /* A largura da fileira (cqw) é a da própria seção, sem a barra de rolagem da página */
+  container-type: inline-size;
+}
+.fichas-janela {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--canto);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--canto), #000 calc(100% - var(--canto)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--canto), #000 calc(100% - var(--canto)), transparent);
+}
+.fichas-janela:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.fichas {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--canto);
+  width: max-content;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--ficha);
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: var(--vao-fichas);
+}
+/* Carrossel ligado: sem barra nem encaixe; o dedo arrasta de lado e a página ainda rola para baixo.
+   São doze fichas, e a fileira nunca mostra mais de dez: numa janela larga
+   demais (o navegador com zoom de 25%), ela fica no meio e o degradê das pontas
+   anda junto, em vez de sobrar um buraco onde faltariam fichas */
+.vitrine.passa { --fileira: min(100cqw, calc((var(--container) - 2 * var(--margem) + var(--vao-fichas)) / 3 * 10)); }
+.passa .fichas-janela { width: var(--fileira); margin-inline: auto; overflow: hidden; scroll-snap-type: none; touch-action: pan-y; }
+.passa .fichas { will-change: transform; }
+/* As quatro linhas (desenho, título, texto, plano) são as mesmas em todas
+   as fichas: os títulos e os pés ficam na mesma altura */
+.ficha {
+  position: relative;
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  scroll-snap-align: start;
+  min-width: 0;
+  padding: var(--ficha-moldura) var(--ficha-moldura) calc(var(--ficha-moldura) + 6px);
+  border: 1px solid transparent;
+  border-radius: calc(var(--raio-xl) + var(--ficha-moldura)); /* a mesma curva do desenho, de fora */
+  background:
+    linear-gradient(var(--cartao-fundo), var(--cartao-fundo)) padding-box,
+    linear-gradient(145deg, var(--ficha-linha-roxa), var(--ficha-linha) 24%, var(--ficha-linha) 76%, var(--ficha-linha-azul)) border-box;
+}
+/* Com o mouse em cima, a linha inteira fica roxa, devagar. A ficha não sobe: quem
+   a move é o carrossel */
+.ficha::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--cartao-borda-ativa);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+@media (hover: hover) {
+  .ficha:hover::after { opacity: 1; }
+}
+.ficha h3 {
+  margin: 24px 0 12px;
+  font-size: clamp(1.3125rem, 0.7vw + 1.08rem, 1.5625rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--texto);
+}
+.ficha__texto { margin: 0 0 22px; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; color: var(--texto-medio); }
+/* O pé diz em qual plano a ferramenta entra ("Plano Start", "Adicional Core e
+   Max"): uma etiqueta pequena, presa ao fundo do cartão, para os pés ficarem na
+   mesma altura em todas as fichas. É informação de apoio: quem manda é o título */
+.ficha__ferramenta {
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.38em;
+  margin: 0;
+  padding: 7px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--destaque);
+}
+.ficha__ferramenta span { font-weight: 600; color: var(--texto-suave); }
+
+/* Com o mouse, a fileira também se arrasta */
+@media (hover: hover) and (pointer: fine) {
+  .passa .fichas-janela { cursor: grab; -webkit-user-select: none; user-select: none; }
+  .passa.arrastando .fichas-janela { cursor: grabbing; }
+}
+
+/* As setas (interface/vitrine.js): na altura do meio dos desenhos, perto dos
+   cantos da janela. Pousam na parte da fileira que some em
+   degradê, sem cobrir a ficha que se lê; numa janela mais estreita, que não tem
+   essa margem, pisam só na beirada dela. Até 860 px, descem para baixo da fileira.
+   Sem JavaScript não fazem nada, e não aparecem. */
+.setas { --seta: 56px; display: none; }
+.js .setas {
+  position: absolute;
+  top: calc(var(--ficha) * 0.3 + (var(--ficha-moldura) + 1px) * 0.4); /* o desenho é 5 por 3, dentro da linha e da folga: aqui é o meio dele */
+  left: 50%;
+  translate: -50% -50%;
+  width: var(--fileira);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none; /* só os botões recebem o mouse: entre eles está a fileira */
+}
+.seta {
+  --beirada: max(8px, calc(var(--canto) * 0.25 - 12px));
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--seta);
+  height: var(--seta);
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: var(--system);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--fundo), 0 14px 28px -8px var(--sombra-roxa);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* dois toques seguidos passam duas fichas, e não dão zoom */
+  transition: background-color 0.3s ease, transform 0.4s var(--ease-saida), box-shadow 0.4s var(--ease-saida);
+}
+.seta--volta { margin-left: var(--beirada); }
+.seta--avanca { margin-right: var(--beirada); }
+.seta svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ease-saida); }
+.seta:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.seta:active { transform: scale(0.93); transition-duration: 0.1s; }
+@media (hover: hover) {
+  .seta:hover { background: var(--homio-roxo3); transform: scale(1.06); }
+  .seta:active { transform: scale(0.93); }
+  .seta--volta:hover svg { transform: translateX(-3px); }
+  .seta--avanca:hover svg { transform: translateX(3px); }
+}
+/* Quando a fileira aparece, a seta de avançar dá dois toques para o lado: mostra
+   que ela existe, e para */
+.vitrine.visivel .seta--avanca svg { animation: seta-chama 1.1s var(--ease-suave) 1.6s 2; }
+@keyframes seta-chama { 0%, 100% { translate: 0 0; } 45% { translate: 6px 0; } }
+
+/* ─── Os desenhos das ferramentas ───
+   Cada um é um pedaço da tela do sistema em miniatura, escrito por
+   scripts/desenhos/ (não se edita o <svg> à mão). As cores são as do sistema de
+   verdade: fundo creme, cartões brancos, barra lateral cor de carvão e
+   verde-floresta (--stay-*, em tema/tema.css). O roxo da Homio (--desenho-cor)
+   aparece uma vez por desenho, no que a ficha destaca. Não há imagem: só forma e
+   letra, e a cor de cada peça vem destas classes. */
+.desenho {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3;
+  border-radius: var(--raio-xl);
+  background: linear-gradient(155deg, var(--desenho-fundo-1), var(--desenho-fundo-2));
+}
+/* O palco das fichas é o fundo da tela do sistema: a névoa, com uma luz no canto
+   de cima e um fio em volta, que a solta do branco do cartão. O que passa da
+   curva dos cantos (a barra lateral) é cortado */
+.ficha .desenho {
+  overflow: hidden;
+  overflow: clip;
+  background:
+    radial-gradient(120% 110% at 0% 0%, var(--desenho-luz), transparent 60%),
+    linear-gradient(160deg, var(--stay-nevoa), var(--stay-palco));
+  box-shadow: inset 0 0 0 1px var(--stay-risco);
+}
+.d-folha  { fill: var(--desenho-folha); }
+.d-nevoa  { fill: var(--stay-nevoa); }
+.d-linho  { fill: var(--stay-linho); }
+.d-risco  { fill: var(--stay-risco); }
+.d-carvao { fill: var(--stay-carvao); }
+.d-floresta { fill: var(--stay-floresta); }
+.d-musgo  { fill: var(--stay-musgo); }
+.d-salvia { fill: var(--stay-salvia); }
+.d-salvia-suave { fill: var(--stay-salvia-suave); }
+.d-dourado { fill: var(--stay-dourado); }
+.d-dourado-suave { fill: var(--stay-dourado-suave); }
+.d-madeira { fill: var(--stay-madeira); }
+.d-cor    { fill: var(--desenho-cor); }
+.d-suave  { fill: var(--desenho-suave); }
+.d-branca { fill: var(--sobre-roxo); }
+.d-lateral { fill: var(--stay-nevoa); opacity: 0.34; }   /* os itens apagados da barra lateral */
+.d-borda  { stroke: var(--stay-risco); stroke-width: 1; }
+.d-anel   { stroke: var(--desenho-folha); stroke-width: 2.5; }
+.d-campo  { fill: var(--desenho-folha); stroke: var(--stay-linho); stroke-width: 1.25; }
+.d-vaga   { fill: none; stroke: var(--stay-linho); stroke-width: 1.5; stroke-dasharray: 5 4; }   /* o horário livre */
+.d-previsto { fill: var(--desenho-suave); stroke: var(--desenho-cor); stroke-width: 1.5; stroke-dasharray: 4 3; }   /* o que ainda vai entrar no caixa */
+.d-contorno-cor { stroke: var(--desenho-cor); stroke-width: 1.5; }   /* o mesmo, no quadradinho da legenda: pequeno demais para o tracejado */
+.d-trilho { fill: none; stroke: var(--stay-salvia-suave); stroke-width: 10; }   /* a volta inteira, por baixo do arco da ocupação */
+.d-branco,
+.d-fio { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.d-branco { stroke: var(--sobre-roxo); }
+.d-fio { stroke: var(--desenho-cor); }
+.d-fio--neutro { stroke: var(--stay-linho); }
+.d-fio--verde { stroke: var(--stay-floresta); }
+.d-fio--grosso { stroke-width: 10; }
+.d-fio--fino { stroke-width: 1.8; }
+/* Ícones de linha, numa grade de 16 por 16 */
+.d-ic { fill: none; stroke: var(--stay-carvao); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.d-ic--cor { stroke: var(--desenho-cor); }
+.d-ic--verde { stroke: var(--stay-floresta); }
+.d-ic--suave { stroke: var(--stay-texto); }
+.d-ic--claro { stroke: var(--sobre-roxo); }
+.d-ic--grosso { stroke-width: 1.9; }
+.d-seta { fill: var(--stay-carvao); stroke: var(--desenho-folha); stroke-width: 1.6; stroke-linejoin: round; }   /* o ponteiro do mouse */
+.d-sombra { filter: drop-shadow(0 3px 5px var(--stay-sombra)); }
+.d-sombra--alta { filter: drop-shadow(0 7px 10px var(--stay-sombra-alta)); }
+/* As letras: Montserrat, como na página, em unidades do desenho (ele tem 360 de
+   largura e uns 345 px na tela do computador). A menor tem 12, que dão 11,5 px.
+   Quem escreve é scripts/desenhos/, que mede cada rótulo antes de pôr */
+.d-t { font-size: 13px; font-weight: 700; fill: var(--stay-carvao); }
+.d-t--p { font-size: 12px; }
+.d-t--m { font-size: 15px; }
+.d-t--g { font-size: 18px; }
+.d-t--600 { font-weight: 600; }
+.d-t--800 { font-weight: 800; }
+.d-t--suave { fill: var(--stay-texto); }
+.d-t--cor { fill: var(--desenho-cor); }
+.d-t--verde { fill: var(--stay-floresta); }
+.d-t--ouro { fill: var(--stay-dourado-tinta); }
+.d-t--claro { fill: var(--sobre-roxo); }
+.d-t--meio { text-anchor: middle; }
+.d-t--fim { text-anchor: end; }
+
+/* Quando a ficha aparece (interface/vitrine.js põe "vista" e a vez dela, --vez),
+   o desenho se monta: as peças sobem e os fios se traçam, uma depois da outra
+   (--k), uma vez só. Nada fica se mexendo depois */
+.d-entra,
+.d-traca { --quando: calc(0.12s + var(--vez, 0) * 0.12s + var(--k, 0) * 0.1s); }
+.d-entra { transition: opacity 0.7s var(--ease-saida) var(--quando), translate 0.9s var(--ease-saida) var(--quando); }
+.d-traca { stroke-dasharray: 1; transition: stroke-dashoffset 1.1s var(--ease-suave) var(--quando), opacity 0.2s ease var(--quando); }
+.js .ficha:not(.vista) .d-entra { opacity: 0; translate: 0 12px; }
+.js .ficha:not(.vista) .d-traca { stroke-dashoffset: 1; opacity: 0; }
+
+/* Sem JavaScript fica a barra de rolagem do navegador */
+html:not(.js) .fichas-janela { padding-bottom: 20px; }
+
+/* ─── Planos e preços ───
+   Três cartões no modelo dos planos do site da Homio: branco, canto de 24 px, fio
+   fino. Cada plano traz tudo do anterior, e o do meio (Core) é o recomendado:
+   borda roxa, sombra roxa e o selo preso no alto.
+   Os três são linhas de uma grade só (subgrid): o nome, o preço, o botão e a lista
+   de um começam na mesma altura dos vizinhos, mesmo quando a frase de um ocupa
+   mais linhas que a do outro. */
+.planos__lista {
+  --plano-respiro: clamp(22px, 1.4vw + 10px, 32px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(14px, 1.2vw + 6px, 24px);
+}
+.plano {
+  position: relative;
+  /* Reserva, para o navegador sem subgrid: cada cartão empilha as suas partes */
+  display: flex;
+  flex-direction: column;
+  padding: var(--plano-respiro);
+  border-radius: 24px;
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+  transition: transform 0.45s var(--ease-saida), border-color 0.3s ease, box-shadow 0.45s var(--ease-saida);
+}
+/* Sete partes por cartão: nome, para quem, preço, anual, botão, "Incluído:" e a
+   lista. O selo fica fora da conta (é preso no alto, fora do fluxo) */
+@supports (grid-template-rows: subgrid) {
+  .plano { display: grid; grid-row: span 7; grid-template-rows: subgrid; align-content: start; }
+}
+/* O recomendado: o segundo fio, por dentro da sombra, engrossa a borda sem
+   mexer no tamanho do cartão */
+.plano--destaque {
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 1px var(--destaque), 0 20px 60px -24px var(--plano-sombra);
+}
+.plano__selo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--destaque);
+  box-shadow: 0 8px 18px -10px var(--plano-sombra);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sobre-roxo);
+  transition: scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.45s), opacity 0.4s ease calc(var(--atraso, 0ms) + 0.45s);
+}
+/* O selo salta para o lugar logo depois de o cartão chegar */
+.js .plano:not(.visivel) .plano__selo { scale: 0.6; opacity: 0; }
+
+.plano .plano__nome { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.plano__para { margin: 8px 0 0; font-size: 0.875rem; line-height: 1.55; text-wrap: pretty; }
+/* O preço: "R$" pequeno, o número grande e "por mês" pequeno, na mesma linha de base */
+.plano__preco { display: flex; align-items: baseline; gap: 6px; margin: clamp(18px, 1vw + 10px, 24px) 0 0; line-height: 1; color: var(--texto); }
+.plano__moeda { font-size: 1rem; font-weight: 600; color: var(--texto-medio); }
+.plano__valor { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.plano__ciclo { margin-left: 2px; font-size: 0.875rem; font-weight: 500; color: var(--texto-suave); }
+/* A economia do anual em verde escuro: 6,1:1 no cartão branco */
+.plano__anual { margin: 10px 0 0; font-size: 0.875rem; line-height: 1.5; }
+.plano__anual strong { font-weight: 700; white-space: nowrap; color: var(--desenho-ok-tinta); } /* "economia de R$ 194" desce inteira para a linha de baixo */
+.plano__botao { width: 100%; margin-top: clamp(18px, 1vw + 10px, 24px); padding: 15px 12px; white-space: normal; text-align: center; }
+.plano__inclui {
+  margin: clamp(22px, 1vw + 14px, 28px) 0 0;
+  padding-top: clamp(18px, 1vw + 10px, 24px);
+  border-top: 1px solid var(--borda);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--texto);
+}
+.plano__itens { list-style: none; margin: 14px 0 0; padding: 0; display: grid; align-content: start; gap: 12px; }
+/* O visto fica preso à esquerda, fora do fluxo: o texto e a etiqueta "+ R$ 97"
+   correm juntos, como uma frase só, e quebram de linha juntos */
+.plano__itens li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--texto-medio);
+}
+.plano__itens .marca { position: absolute; left: 0; top: -1px; width: 22px; height: 22px; margin: 0; }
+/* "Tudo do plano …": é o item que diz que o plano soma ao anterior. Em negrito,
+   numa faixa leve, com o visto em roxo cheio */
+.plano__itens .plano__tudo {
+  margin: 0 -12px 2px;
+  padding: 9px 12px 9px 46px;
+  border-radius: var(--raio-lg);
+  background: var(--toque-fundo);
+  font-weight: 700;
+  color: var(--texto);
+}
+.plano__tudo .marca { left: 12px; top: 8px; background: var(--destaque); stroke: var(--sobre-roxo); }
+/* O que se paga à parte: etiqueta pequena, que não se parte no meio */
+.plano__mais {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cartao-borda-ativa);
+  background: var(--toque-fundo);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--destaque);
+}
+/* Quem tem data-revelar recebe do interface/interface.css a transição da entrada, que
+   venceria a do hover (o cartão pularia em vez de subir). Aqui as duas, numa lista só */
+.js .planos__lista .plano {
+  transition:
+    opacity 0.9s var(--ease-saida) var(--atraso, 0ms),
+    translate 0.9s var(--ease-saida) var(--atraso, 0ms),
+    scale 0.9s var(--ease-saida) var(--atraso, 0ms),
+    filter 0.9s var(--ease-saida) var(--atraso, 0ms),
+    transform 0.45s var(--ease-saida),
+    border-color 0.3s ease,
+    box-shadow 0.45s var(--ease-saida);
+}
+@media (hover: hover) {
+  .plano:hover { transform: translateY(-3px); border-color: var(--cartao-borda-ativa); box-shadow: var(--cartao-sombra-ativa); }
+  .plano--destaque:hover { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque), 0 26px 64px -22px var(--plano-sombra); }
+}
+
+/* ─── Abaixo dos planos: o onboarding (à parte, opcional) e a nota ─── */
+.planos__pe { display: grid; gap: clamp(18px, 1vw + 10px, 26px); margin-top: clamp(14px, 1.2vw + 6px, 24px); }
+.onboarding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(22px, 1.4vw + 10px, 32px);
+  border-radius: 24px;
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+}
+.onboarding h3 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+.onboarding h3 span {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--toque-fundo);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0;
+  vertical-align: 0.14em;
+  white-space: nowrap;
+  color: var(--destaque);
+}
+.onboarding__texto p { max-width: 62ch; margin: 8px 0 0; font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+/* O valor, grande, à direita de um fio que tem a altura da caixa */
+.onboarding__preco {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding-left: clamp(24px, 4vw, 56px);
+  border-left: 1px solid var(--borda);
+  font-size: clamp(1.75rem, 1vw + 1.4rem, 2.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--texto);
+}
+.planos__nota { max-width: 78ch; margin: 0 auto; font-size: 0.9375rem; line-height: 1.6; text-align: center; text-wrap: balance; }
+.planos__nota strong { font-weight: 700; color: var(--texto); }
+
+/* ─── Dúvidas antes de começar ───
+   Título à esquerda, parado enquanto as perguntas passam; perguntas à direita.
+   Com a classe "duvidas--centro" (modelo 1, mais abaixo, o que a página usa), o
+   título vai para cima e as perguntas ocupam a largura toda.
+   Cada pergunta é um <details> do navegador: funciona sem JavaScript.
+   A caixa ".pergunta" não tem respiro vertical próprio, de propósito: o
+   interface/duvidas.js mede a altura fechada pelo <summary>. O respiro fica no
+   <summary> e na resposta. */
+.duvidas {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5.6vw, 80px);
+}
+.duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--cabecalho) + 32px); }
+/* O cabeçalho é só o título, em negrito: Montserrat 800, como os títulos do site
+   da Homio, com o espaço entre letras fechado. Grande, sem enfeite. */
+.duvidas .secao__topo h2 {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.2vw + 1rem, 5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* Modelo 1 (16/12/2026), só de 861 px para cima: o título vai para cima das
+   perguntas, e as perguntas ocupam a largura toda,
+   de margem a margem. Para voltar ao modelo de duas colunas (título preso à
+   esquerda, perguntas à direita), tire "duvidas--centro" do index.html.
+   Até 860 px os dois modelos são iguais. */
+@media (min-width: 861px) {
+  .duvidas--centro { display: block; }
+  .duvidas--centro .secao__topo {
+    position: static;
+    max-width: none;
+    margin-bottom: clamp(32px, 3vw + 14px, 64px);
+  }
+}
+.perguntas { border-top: 1px solid var(--borda-forte); }
+.pergunta { border-bottom: 1px solid var(--borda-forte); }
+.pergunta summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--texto);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pergunta summary::-webkit-details-marker { display: none; }
+.pergunta summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* O "+": dois traços num círculo. Aberta a pergunta, gira e vira "×" */
+.pergunta summary::after {
+  content: '';
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--borda-forte);
+  color: var(--destaque);
+  background:
+    linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+  transition: rotate 0.5s var(--ease-mola), background-color 0.3s ease, border-color 0.3s ease;
+}
+/* "fechando" (interface/duvidas.js): o sinal volta no começo do movimento */
+.pergunta[open]:not(.fechando) summary::after { rotate: 45deg; border-color: var(--destaque); }
+@media (hover: hover) {
+  .pergunta summary:hover { color: var(--destaque); }
+  .pergunta summary:hover::after { background-color: var(--toque-fundo); border-color: var(--destaque); }
+}
+.pergunta__resposta { max-width: 64ch; padding: 0 0 26px; }
+.pergunta__resposta p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.65; color: var(--texto-medio); }
+
+/* ─── Agendar ───
+   O cartão escuro do fim, no modelo da chamada do fim da home da Homio. Tudo no
+   meio: o brilho roxo, a frase, os dois caminhos (agendar, em destaque, e ver os
+   planos, de contorno) e, embaixo, para quem prefere conversar antes, a frase e o
+   link do WhatsApp, discreto. */
+.agende {
+  padding: clamp(40px, 4vw + 24px, 96px) 0 clamp(56px, 4vw + 40px, 112px);
+  scroll-margin-top: var(--cabecalho);
+}
+.agende__cartao {
+  --agende-respiro-v: clamp(44px, 4.4vw + 26px, 88px);
+  --agende-respiro-h: clamp(22px, 6.4vw - 4px, 80px);
+  position: relative;
+  isolation: isolate;
+  /* "clip", e não só "hidden": o brilho de fundo é maior que o cartão, e com
+     "hidden" o cartão rola por dentro quando o navegador leva um trecho dele
+     para o meio da tela (a busca na página faz isso), e o conteúdo sobe */
+  overflow: hidden;
+  overflow: clip;
+  padding: var(--agende-respiro-v) var(--agende-respiro-h);
+  border-radius: clamp(28px, 2.4vw + 18px, 40px);
+  background: var(--cena-agende);
+  color: var(--texto);
+  text-align: center;
+}
+/* Brilho de fundo: fica atrás de tudo e respira devagar */
+.agende__cartao::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -9%;
+  top: -60%;
+  width: 118%;
+  height: 200%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--agende-brilho-1), var(--agende-brilho-2) 48%, transparent);
+  rotate: 12deg;
+  animation: respirar 11s steps(11) infinite alternate;
+  pointer-events: none;
+}
+.agende h2 {
+  max-width: 21em;
+  margin: 0 auto;
+  font-size: clamp(1.75rem, 2.4vw + 1.15rem, 3rem);
+  letter-spacing: -0.025em;
+}
+/* O fim do título vai do roxo claro ao branco, como na home da Homio. É um
+   bloco: a linha quebra entre as duas partes, e não no meio da parte roxa.
+   A cor é um fundo recortado na forma da letra, e o fundo acaba na linha: sem a
+   folga de baixo, a perna do "p" some. A margem negativa devolve o lugar */
+.agende__destaque { display: block; width: fit-content; margin-inline: auto; color: var(--titulo-a); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .agende__destaque {
+    background: linear-gradient(90deg, var(--titulo-a), var(--titulo-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+}
+/* Os dois caminhos, lado a lado e da mesma altura. O de agendar é o maior
+   destaque do cartão: cheio, com letra maior e uma luz atrás. A luz mora na mesma
+   casa da grade que ele, por baixo, e por isso tem o tamanho dele */
+.agende__acao {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px clamp(12px, 1vw + 6px, 18px);
+  margin-top: clamp(30px, 2vw + 20px, 48px);
+}
+.agende__acao .btn--primary {
+  grid-area: 1 / 1;
+  padding: clamp(19px, 0.5vw + 16px, 23px) clamp(36px, 2vw + 20px, 52px);
+  font-size: clamp(1.125rem, 0.4vw + 0.96rem, 1.3125rem);
+}
+.agende__acao .btn--contorno { grid-area: 1 / 2; padding-inline: clamp(26px, 1.6vw + 12px, 36px); font-size: clamp(1rem, 0.2vw + 0.94rem, 1.0625rem); }
+/* A luz roxa atrás do botão de agendar respira devagar. Só muda de tamanho e de
+   força, que a placa de vídeo resolve */
+.agende__acao::before {
+  content: '';
+  grid-area: 1 / 1;
+  z-index: -1;
+  border-radius: var(--raio-lg);
+  background: var(--homio-roxo4);
+  filter: blur(26px);
+  opacity: 0.34;
+  animation: agende-halo 3.8s var(--ease-suave) infinite alternate;
+  pointer-events: none;
+}
+@keyframes agende-halo {
+  from { opacity: 0.34; transform: scale(0.92, 0.8); }
+  to   { opacity: 0.62; transform: scale(1.03, 1.12); }
+}
+/* Quando o cartão aparece, o reflexo atravessa o botão uma vez, e para */
+.js .agende__acao.visivel .btn--primary::before { animation: agende-reflexo 1.4s var(--ease-saida) 1.1s backwards; }
+@keyframes agende-reflexo {
+  from { transform: translateX(-130%) skewX(-15deg); }
+  to   { transform: translateX(230%) skewX(-15deg); }
+}
+/* Para quem prefere conversar antes: a frase, em letra de leitura, e logo abaixo
+   o link do WhatsApp. Um fio curto separa este caminho dos dois botões */
+.agende__como {
+  max-width: 54ch;
+  margin: clamp(30px, 2vw + 20px, 48px) auto 0;
+  padding-top: clamp(24px, 1.6vw + 14px, 36px);
+  border-top: 1px solid var(--borda);
+  font-size: clamp(1rem, 0.3vw + 0.94rem, 1.125rem);
+  line-height: 1.6;
+  text-wrap: balance;
+  color: var(--texto-medio);
+}
+.agende__duvida { display: flex; justify-content: center; margin-top: clamp(6px, 0.6vw + 2px, 12px); }
+.agende__duvida .btn--discreto { white-space: normal; text-wrap: balance; }
+
+/* ─── Rodapé: de quem é o produto e o caminho de volta ───
+   Alinhado à esquerda, com folga à direita: o botão de voltar ao topo flutua
+   naquele canto. */
+.rodape { position: relative; z-index: 1; padding: 0 0 clamp(28px, 2vw + 20px, 44px); }
+.rodape__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding-right: calc(var(--margem) + 64px);
+  font-size: 0.8125rem;
+}
+.rodape p { margin: 0; }
+.rodape a {
+  padding: 10px 0;
+  font-weight: 700;
+  color: var(--texto);
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition: color 0.3s ease, text-decoration-color 0.3s ease;
+}
+.rodape a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (hover: hover) {
+  .rodape a:hover { color: var(--destaque); text-decoration-color: currentColor; }
+}
+
+/* ─── Voltar ao topo (aparece depois do hero) ─── */
+.topo {
+  position: fixed;
+  right: clamp(16px, 1.9vw, 24px);
+  bottom: clamp(16px, 1.9vw, 24px);
+  z-index: 40;
+  width: clamp(44px, 0.95vw + 35.8px, 48px);
+  height: clamp(44px, 0.95vw + 35.8px, 48px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--borda);
+  background: var(--topo-fundo);
+  color: var(--texto);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 12px 30px -14px var(--topo-sombra);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.9);
+  transition:
+    opacity 0.4s var(--ease-saida),
+    transform 0.5s var(--ease-saida),
+    border-color 0.3s ease,
+    visibility 0s linear 0.5s;
+}
+.topo.mostrar {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.4s var(--ease-saida),
+    transform 0.6s var(--ease-mola),
+    border-color 0.3s ease,
+    visibility 0s;
+}
+/* Até 1360 px de largura não sobra margem para ele, e ele fica por cima do texto: some
+   enquanto se desce lendo, e volta ao subir um pouco ou no fim da página (classe
+   "descendo", do interface/cena.js) */
+@media (max-width: 1360px) {
+  .topo.descendo {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px) scale(0.9);
+    transition:
+      opacity 0.3s var(--ease-saida),
+      transform 0.4s var(--ease-saida),
+      visibility 0s linear 0.4s;
+  }
+}
+.topo__seta {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--ease-saida);
+}
+/* Anel por cima da borda: enche conforme a página é lida (--lido, do interface/cena.js) */
+.topo__anel {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  rotate: -90deg;
+  pointer-events: none;
+}
+.topo__anel circle {
+  fill: none;
+  stroke: var(--destaque);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  /* A conta leva "* 1px": sem unidade, o Firefox recusa o calc() nesta propriedade */
+  stroke-dashoffset: calc((1 - var(--lido, 0)) * 1px);
+}
+.topo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) {
+  .topo:hover { border-color: var(--destaque); }
+  .topo:hover .topo__seta { transform: translateY(-3px); }
+}
+
+/* ═══ RESPONSIVO ═══
+   Os espaçamentos já acompanham a janela (clamp). Aqui ficam só as trocas de
+   arrumação: colunas que viram linhas. Quando elas acontecem com a página
+   aberta, o interface/adaptacao.js faz os blocos deslizarem até o lugar novo.
+   Primeiro o bloco geral (a página toda e o que várias seções dividem); depois
+   de "IMPRESSÃO", os ajustes de cada seção, na ordem da página. Dentro de cada
+   um a ordem é sempre: 960, 860, 640, 520 e 380 px, celular deitado, menos
+   movimento, alto contraste e impressão. */
+
+/* Tablet e celular (mesmo valor do interface/nucleo.js) */
+@media (max-width: 960px) {
+  /* Topo: uma coluna, com o texto em cima e o mapa de reservas embaixo (as
+     medidas do mapa estão no bloco do topo, mais abaixo) */
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
+
+  /* Plataforma: o número vai para a esquerda, com o fio ao lado, e o desenho
+     desce para baixo do texto */
+  .frentes { --vao: clamp(48px, 7vw, 72px); }
+  .frente { grid-template-columns: 44px minmax(0, 1fr); column-gap: clamp(14px, 3vw, 24px); row-gap: 24px; }
+  .frente > .frente__n { grid-column: 1; grid-row: 1 / span 2; width: 44px; height: 44px; font-size: 0.8125rem; }
+  .frente:nth-child(n) > .frente__texto { grid-column: 2; grid-row: 1; justify-self: stretch; padding: 0; max-width: 580px; }
+  .frente:nth-child(n) > .frente__arte { grid-column: 2; grid-row: 2; max-width: 580px; }
+  .frente::before { left: 22px; top: 52px; }
+
+  /* Ferramentas: duas fichas por vez */
+  .vitrine { --ficha: calc((var(--fileira) - 2 * var(--canto) - var(--vao-fichas)) / 2); }
+
+  /* Reservas diretas: a tela da extranet desce para baixo do texto, e os seis
+     cartões vão de dois em dois */
+  .difs--lado { grid-template-columns: minmax(0, 1fr); }
+  .difs--grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Tablet retrato e celular: colunas viram linhas */
+@media (max-width: 860px) {
+  .ouvimos__lados { grid-template-columns: minmax(0, 1fr); gap: clamp(36px, 6vw, 48px); }
+  /* Ferramentas: a ficha nunca fica mais estreita que 300 px (ou que 88% da
+     fileira, em tela mais estreita que isso), e a seguinte aparece na borda. O
+     desenho tem letra: com a ficha menor, o rótulo pequeno teria menos de 8 px */
+  .vitrine { --ficha: min(calc((var(--fileira) - 2 * var(--canto)) * 0.88), max(300px, calc((var(--fileira) - 2 * var(--canto) - var(--vao-fichas)) / 2))); }
+  /* As setas descem para baixo da fileira: dos lados, cobririam a ficha, e aqui o polegar alcança */
+  .js .setas { position: static; translate: none; width: auto; justify-content: center; gap: 20px; margin-top: 30px; }
+  .seta { margin: 0; }
+  .duvidas { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 40px); }
+  .duvidas .secao__topo { position: static; }
+  .duvidas .secao__topo h2 { font-size: clamp(2.25rem, 7.4vw, 3.5rem); }
+}
+
+/* Celular grande para baixo */
+@media (max-width: 640px) {
+  /* ── Celular: tudo um pouco menor (pedido de 22/12/2026: "tá muito grande") ──
+     Cada medida vai, em linha reta, do valor de antes em 640 px até o do celular
+     em 360 px. --cel é quanto a tela andou nesse caminho: 0 em 360 px e 1px em
+     640 px (abaixo de 360, um pouco menos que zero, até 320 px). Então
+     "a + var(--cel) * b" dá a em 360 px e a + b em 640 px, que é o valor da regra
+     de cima: na virada para o tablet nada pula, e o computador não muda.
+     Texto corrido fica em 15 px e título de seção em 24 px, a ponta de baixo da
+     escala do site da Homio no celular (30 a 36 px de título, 15 a 18 de texto). */
+  :root { --cel: clamp(-0.143px, (100vw - 360px) / 280, 1px); }
+
+  /* Topo */
+  .hero {
+    padding-top: calc(var(--cabecalho) + clamp(20px, min(calc(20px + var(--cel) * 37.6), 10vh), 84px));
+    padding-bottom: calc(40px + var(--cel) * 23.6);
+  }
+  .hero__sub { margin-top: calc(16px + var(--cel) * 8); }
+  .hero__sub,
+  .secao__intro,
+  .frente__lead { font-size: calc(15px + var(--cel) * 2.28); }
+  .hero__acoes { gap: calc(10px + var(--cel) * 4); margin-top: calc(22px + var(--cel) * 6); }
+  .hero__acoes .btn { padding-block: calc(13px + var(--cel) * 3); font-size: calc(15px + var(--cel) * 1); }
+  .hero__prova { margin-top: calc(22px + var(--cel) * 6); padding-top: calc(16px + var(--cel) * 8); font-size: calc(13px + var(--cel) * 1); }
+
+  /* Seções */
+  .secao { padding-block: calc(48px + var(--cel) * 38.4); }
+  .secao--fecho { padding-top: 0; }
+  .secao__topo { margin-bottom: calc(28px + var(--cel) * 12); }
+  .secao h2 { font-size: calc(23px + var(--cel) * 10.28); }
+  .tarja { margin-bottom: calc(14px + var(--cel) * 6); }
+
+  /* Plataforma */
+  .plataforma .secao__topo { margin-bottom: calc(20px + var(--cel) * 8); }
+  .jornada { margin-bottom: calc(32px + var(--cel) * 24); }
+  .frentes { --vao: calc(36px + var(--cel) * 12); }
+  .frente { row-gap: calc(18px + var(--cel) * 6); }
+  .frente .tarja { margin-bottom: calc(10px + var(--cel) * 4); }
+  .frente h3 { margin-bottom: calc(12px + var(--cel) * 4); font-size: calc(19.5px + var(--cel) * 6.9); }
+  .frente__lead { margin-bottom: calc(14px + var(--cel) * 4); }
+  .frente__nota { font-size: calc(15px + var(--cel) * 1); }
+  .frente__nota { padding: calc(13px + var(--cel) * 3) calc(14px + var(--cel) * 4); }
+  .chips li { padding: 7px 12px; font-size: calc(13px + var(--cel) * 1); }
+
+  /* Reservas diretas */
+  .diferenciais .secao__topo { margin-bottom: calc(28px + var(--cel) * 16); }
+  .diferenciais .secao__topo .diferenciais__frase { font-size: calc(16.5px + var(--cel) * 4.3); }
+  .difs--lado { gap: calc(24px + var(--cel) * 8); margin-bottom: calc(32px + var(--cel) * 16); }
+  .secao .diferenciais__frase { font-size: calc(18.5px + var(--cel) * 4.06); }
+  .dif-aberto p { margin: calc(12px + var(--cel) * 4) 0 calc(14px + var(--cel) * 6); font-size: calc(15px + var(--cel) * 2); }
+  .dif { padding: calc(17px + var(--cel) * 3); }
+  .dif--roxo { gap: calc(16px + var(--cel) * 4); padding: calc(16px + var(--cel) * 2); }
+  .dif h3 { margin-bottom: 8px; font-size: calc(17px + var(--cel) * 2.52); }
+  .dif p { font-size: calc(15px + var(--cel) * 2); }
+  .dif__sinal { margin-bottom: calc(14px + var(--cel) * 4); }
+  .dif .dif__numero { margin-bottom: calc(14px + var(--cel) * 4); }
+  .difs--grade .dif__sinal:not(.desenho) { height: calc(50px + var(--cel) * 14); }
+
+  /* O problema e a solução */
+  .ouvimos__lados { gap: calc(28px + var(--cel) * 10.4); }
+
+  /* Para quem é: o fecho */
+  .fecho { padding: calc(20px + var(--cel) * 11.2); }
+  .fecho .fecho__lead { margin-bottom: calc(16px + var(--cel) * 4.8); font-size: calc(20px + var(--cel) * 7.52); }
+  .fecho__lista { gap: 8px 10px; }
+  .fecho__lista li { padding: 8px 14px 8px 8px; }
+
+  /* Ferramentas: os textos da ficha e as setas */
+  .ficha h3 { margin: calc(16px + var(--cel) * 8) 0 calc(8px + var(--cel) * 4); font-size: calc(17.5px + var(--cel) * 4.26); }
+  .ficha__texto { margin-bottom: calc(16px + var(--cel) * 6); font-size: calc(15px + var(--cel) * 2); }
+  .setas { --seta: calc(48px + var(--cel) * 8); }
+  .js .setas { gap: 16px; margin-top: calc(20px + var(--cel) * 10); }
+  .seta svg { width: 22px; height: 22px; }
+
+  /* Dúvidas: o título continua maior que os outros (pedido de 15/12), mas menor */
+  .duvidas { gap: calc(20px + var(--cel) * 8); }
+  .duvidas .secao__topo h2 { font-size: calc(28px + var(--cel) * 19.36); }
+  .pergunta summary { padding-block: calc(16px + var(--cel) * 6); font-size: calc(15.5px + var(--cel) * 1.5); }
+  .pergunta summary::after { width: 28px; height: 28px; }
+  .pergunta__resposta { padding-bottom: calc(18px + var(--cel) * 8); }
+  .pergunta__resposta p { font-size: calc(15px + var(--cel) * 2); }
+
+  /* Agendar: o botão continua o maior da página */
+  .agende { padding: calc(28px + var(--cel) * 21.6) 0 calc(40px + var(--cel) * 25.6); }
+  .agende__cartao {
+    --agende-respiro-h: calc(18px + var(--cel) * 18.96);
+    border-radius: calc(22px + var(--cel) * 11.36);
+  }
+  .agende h2 { font-size: calc(23.5px + var(--cel) * 10.26); }
+  .agende__acao { margin-top: calc(24px + var(--cel) * 8.8); }
+
+  /* Rodapé: o link com 44 px de altura, para o dedo */
+  .rodape a { padding-block: 12px; }
+}
+
+/* Celular */
+@media (max-width: 520px) {
+  /* Os botões ocupam a largura toda e o texto fica no meio: o respiro dos lados
+     pode ser pequeno, e o texto cabe também nas telas mais estreitas (se nem
+     assim couber, quebra em duas linhas em vez de sair do botão) */
+  .hero__acoes .btn,
+  .agende__acao .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
+  .agende__acao .btn { text-wrap: balance; }
+  .jornada { gap: 10px; font-size: 0.6875rem; letter-spacing: 0.1em; }
+  .jornada span { gap: 8px; }
+  .frente { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
+  .frente > .frente__n { width: 34px; height: 34px; font-size: 0.75rem; box-shadow: 0 0 0 4px var(--toque-fundo), var(--cartao-sombra); }
+  .frente::before { left: 17px; top: 42px; }
+  .arte__corpo { padding: 14px; }
+  /* Pílula de duas linhas ou mais: canto de cartão, e não de cápsula */
+  .fecho__lista li { border-radius: 20px; font-size: 0.875rem; }
+  .difs--grade { grid-template-columns: minmax(0, 1fr); }
+  .pergunta summary { gap: 16px; }
+}
+
+/* Telas muito estreitas: o que ficaria apertado afina. Este bloco vem depois do
+   de 520 px de propósito: com o mesmo peso, vale a regra que vem depois */
+@media (max-width: 380px) {
+  /* Plataforma: o número e o fio mais finos, para o texto e o desenho ganharem largura */
+  .frente { grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; }
+  .frente > .frente__n { width: 30px; height: 30px; font-size: 0.6875rem; box-shadow: 0 0 0 3px var(--toque-fundo), var(--cartao-sombra); }
+  .frente::before { left: 15px; top: 38px; }
+  .arte__corpo { padding: 12px; }
+  .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
+}
+
+/* ═══ CELULAR DEITADO ═══
+   Tela larga e baixa (até 500 px de altura, até 960 de largura): o que no
+   tablet vai um embaixo do outro volta a ficar lado a lado, como no
+   computador, e os respiros e os títulos encolhem. Assim cada tela mostra um
+   pedaço inteiro: no topo, o título, o texto e os botões cabem na primeira.
+   São duas regras: esta vale para toda tela baixa; a de baixo, só de 641 px
+   para cima, porque abaixo disso duas colunas ficam estreitas demais para os
+   desenhos. Pedido de 22/12/2026: "selecione todos os modos de celular". */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  /* Topo: só o texto. O mapa de reservas some aqui (bloco do topo, mais abaixo) */
+  .hero { padding: calc(var(--cabecalho) + 8px) 0 32px; }
+  .titulo { font-size: clamp(1.625rem, 5.9cqw, 2rem); }
+  .hero__sub { margin-top: 10px; font-size: 0.9375rem; line-height: 1.55; }
+  .hero__acoes { gap: 10px; margin-top: 14px; }
+  /* Os dois botões numa fileira (de uns 800 px de tela para cima) */
+  .hero__acoes .btn { padding: 11px 22px; font-size: 0.9375rem; }
+  .hero__prova { margin-top: 16px; padding-top: 12px; font-size: 0.8125rem; }
+
+  /* Seções */
+  .secao { padding-block: 52px; }
+  .secao--fecho { padding-top: 0; }
+  .secao__topo { margin-bottom: 28px; }
+  .secao h2,
+  .agende h2 { font-size: 1.875rem; }
+  .tarja { margin-bottom: 12px; }
+  .secao__intro { font-size: 1rem; }
+
+  /* Plataforma */
+  .jornada { margin-bottom: 36px; }
+  .frentes { --vao: 48px; }
+  .frente h3 { font-size: 1.375rem; }
+
+  /* Dúvidas e Agendar */
+  .duvidas .secao__topo h2 { font-size: 2rem; }
+  .agende { padding: 32px 0 48px; }
+  .agende__cartao { --agende-respiro-v: 36px; --agende-respiro-h: 32px; }
+  .agende__acao { margin-top: 28px; }
+
+  /* Rodapé: o link com 44 px de altura, para o dedo */
+  .rodape a { padding-block: 12px; }
+}
+
+/* Celular deitado com mais de 640 px de tela: o que dá, lado a lado */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 641px) and (max-width: 960px) {
+  /* Plataforma: o texto e o desenho lado a lado, com o número e o fio à esquerda */
+  .frente { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
+  .frente > .frente__n { grid-row: 1; width: 40px; height: 40px; }
+  .frente:nth-child(n) > .frente__texto { grid-column: 2; grid-row: 1; max-width: none; }
+  .frente:nth-child(n) > .frente__arte { grid-column: 3; grid-row: 1; max-width: none; }
+  .frente::before { left: 20px; top: 48px; }
+
+  /* Reservas diretas: o texto e a tela da extranet lado a lado */
+  .difs--lado { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-bottom: 32px; }
+
+  /* O problema e a solução: lado a lado */
+  .ouvimos__lados { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; }
+
+  /* Ferramentas: três fichas por vez, nunca mais estreitas que 240 px */
+  .vitrine { --ficha: max(240px, calc((var(--fileira) - 2 * var(--canto) - 2 * var(--vao-fichas)) / 3)); }
+
+  /* Dúvidas: o título à esquerda, parado enquanto as perguntas passam */
+  .duvidas { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr); gap: 28px; }
+  .duvidas .secao__topo { position: sticky; top: calc(var(--cabecalho) + 16px); }
+}
+
+/* ═══ MENOS MOVIMENTO ═══
+   Quem ativou "reduzir movimento" no sistema vê tudo no lugar, sem animação.
+   Transição em 0s, e não "quase zero": sem transição definida, todo elemento
+   transiciona "all", então até os espaçamentos fluidos (clamp) ficariam um
+   quadro atrasados ao redimensionar e a leitura sairia do lugar. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+  .fecho__lista li:hover,
+  .arte:hover { transform: none; }
+}
+
+/* ═══ ALTO CONTRASTE (cores forçadas do Windows) ═══
+   O modo apaga os fundos e troca as cores do texto pelas do sistema. O que é
+   desenhado com fundo (losango da tarja, "+" das dúvidas, fios) ganha a cor do
+   texto do sistema; o texto em degradê volta a ser texto comum; os
+   desenhos ficam com as cores deles. */
+@media (forced-colors: active) {
+  .tarja::before { forced-color-adjust: none; background: CanvasText; }
+  .pergunta summary::after { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
+  .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
+  .dif { border: 1px solid CanvasText; }
+  .dif__sinal { forced-color-adjust: none; }
+  /* O número é branco, para o fundo escuro: aqui, a cor do texto */
+  .dif__numero { color: CanvasText; }
+  .hero__fundo,
+  .agende__acao::before { display: none; }
+  /* O fio e a linha da jornada também são fundo; os desenhos ficam com as cores deles */
+  .frente::before,
+  .jornada i { forced-color-adjust: none; background: CanvasText; opacity: 1; }
+  .frente__arte,
+  .desenho { forced-color-adjust: none; }
+  .agende__cartao { border: 1px solid CanvasText; }
+}
+
+/* ═══ IMPRESSÃO ═══
+   No papel as cenas escuras saem claras (as cores delas só existem na tela: ver
+   tema/tema.css). */
+@media print {
+  /* ".js .setas", e não só ".setas": com JavaScript as setas do carrossel têm
+     "display: flex" numa regra de mais peso, que vencia a daqui, e saíam no papel */
+  .fundo-brilho,
+  .hero__fundo,
+  .diferenciais::before,
+  .agende__cartao::before,
+  .agende__acao::before,
+  .js .setas,
+  .topo { display: none; }
+  .hero { padding-top: 24px; padding-bottom: 40px; background: none; }
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
+  .diferenciais,
+  .agende__cartao { background: none; }
+  .agende__cartao { border: 1px solid var(--borda-forte); }
+  /* A folha tem a largura de um tablet, mas o cartão fica deitado: em pé, o
+     rodapé ia sozinho para uma folha a mais */
+  .agende__acao .btn { padding-inline: 20px; }
+  /* Quem imprime sem mexer em nada imprime sem os fundos. O botão roxo
+     tem cor de fundo que precisa ir junto para o papel, senão
+     o texto claro some; os desenhos pequenos (o losango da tarja e os fios)
+     também são fundo, e vão junto */
+  .btn--primary,
+  .tarja::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Texto pintado com degradê é um fundo recortado na forma da letra: sem os
+     fundos, a letra some. O fim do título do cartão
+     volta a ser texto comum, na cor da marca */
+  .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
+  /* Os desenhos são enfeite: no papel ficam os textos (e o "+40", que é texto) */
+  .dif .dif__sinal,
+  .depoimento__aspas { display: none; }
+  .dif .dif__numero { display: block; height: auto; margin: 0 0 10px; }
+  .difs--lado,
+  .difs--grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .difs--lado { margin-bottom: 14px; }
+  .dif,
+  .dif--roxo { padding: 16px; background: none; border: 1px solid var(--borda-forte); }
+  /* Um embaixo do outro: lado a lado, a fala ficava alta demais e ia sozinha para
+     outra folha, deixando mais de meia em branco */
+  .ouvimos__lados { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .depoimento { padding: 20px; box-shadow: none; }
+
+  /* O papel não rola nem espera: tudo sai como se a página já tivesse sido
+     lida até o fim. Sem transição nem animação, para nada sair pela metade. */
+  *,
+  *::before,
+  *::after { transition: none !important; animation: none !important; }
+  .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { opacity: 1 !important; }
+  .tarja::before { scale: none !important; }
+  /* As dúvidas fechadas saem abertas (onde o navegador deixa), sem o "+" de abrir */
+  .pergunta summary::after { display: none; }
+  .pergunta::details-content { content-visibility: visible !important; block-size: auto !important; opacity: 1 !important; }
+  .secao { padding: 32px 0; }
+  /* Na plataforma, os desenhos são enfeite: ficam fora do papel, com o fio e a
+     jornada; o número volta a aparecer inteiro */
+  .frente__arte,
+  .jornada,
+  .frente::before { display: none; }
+  .frentes { gap: 40px; }
+  .frente__n { scale: none !important; box-shadow: none !important; } /* o halo aparecia no pé da folha anterior */
+  /* O papel não passa de lado: as doze ferramentas saem em grade, só o texto */
+  .desenho { display: none; }
+  .fichas-janela { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .fichas {
+    width: auto;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 22px 24px;
+    padding: 0 var(--margem);
+    transform: none !important;
+  }
+  .ficha { display: block; grid-row: auto; padding: 0; border: 0; border-radius: 0; background: none; transform: none !important; }
+  .ficha::after { display: none; }
+  .ficha h3 { margin: 0 0 6px; font-size: 1rem; }
+  .ficha__texto { margin-bottom: 8px; font-size: 0.875rem; }
+  /* Quebra de folha: a seção inteira pode quebrar (presa, cada uma ia para uma
+     folha nova e sobrava meia folha em branco). O que não se parte é cada
+     cartão, cada dúvida, o desenho da tela e o cartão de agendar; e o título
+     de uma seção não fica sozinho no pé da folha. */
+  .pergunta, .agende__cartao, .dif, .depoimento, .secao__topo, .frente, .fecho, .ficha { break-inside: avoid; }
+  .secao__topo, .tarja, h2 { break-after: avoid; }
+}
+
+/* ─── Topo, por largura: o mapa de reservas ─── */
+
+/* Tablet e celular: o topo vira uma coluna (bloco geral, mais acima) e o mapa vai
+   para baixo do texto, menor, centrado e de frente: sem a inclinação, que numa
+   tela estreita só roubava largura e deixava a letra menos nítida. A etiqueta
+   deixa de ficar à frente no eixo Z, porque sem inclinação isso só a aumentaria */
+@media (max-width: 960px) {
+  .mapa {
+    justify-self: center;
+    width: min(100%, 520px);
+    margin-top: clamp(4px, 2vw - 4px, 12px);
+  }
+  .mapa__cena { perspective: none; }
+  .mapa__inclina,
+  .mapa__etiqueta { transform: none; }
+  .mapa__etiqueta { right: -8px; }
+}
+
+/* Celular: cabem dez dias. O nome da tela e a legenda vão em duas linhas. A
+   etiqueta aqui é quase da largura do painel: em vez de cobrir a última linha,
+   ela desce e pega só a faixa vazia do pé do painel */
+@media (max-width: 520px) {
+  .mapa { --dias: 10; --nome: 84px; --lado: 12px; --sobra: 62px; aspect-ratio: 100 / 109; max-height: 380px; }
+  .mapa__barra { padding-block: 10px; }
+  .mapa__legenda { flex-basis: 100%; margin-left: 0; }
+  .mapa__grade { padding-bottom: 20px; }
+  .mapa__linha--dias { height: 36px; }
+  .mapa__unidade { font-size: 0.6875rem; }
+  /* O nome some das barras que ficam cortadas na borda direita */
+  .mapa__reserva--fim em { display: none; }
+  .mapa__etiqueta { right: -6px; padding: 10px 14px; }
+}
+
+/* Celular pequeno: oito dias, para o número e o nome continuarem legíveis */
+@media (max-width: 380px) {
+  .mapa { --dias: 8; --lado: 10px; aspect-ratio: 100 / 116; }
+  .mapa__legenda { gap: 10px; }
+  .mapa__reserva { padding: 0 4px 0 8px; }
+  .mapa__reserva--tarde em { display: none; }
+}
+
+/* Celular deitado: a primeira tela é do título, do texto e dos botões. O mapa
+   não cabe ao lado deles num tamanho que se leia, e some */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .mapa { display: none; }
+}
+
+/* Menos movimento: o mapa não acompanha a rolagem (o interface/cena.js também
+   não escreve a variável) nem o mouse (interface/mapa.js) */
+@media (prefers-reduced-motion: reduce) {
+  .mapa,
+  .mapa__etiqueta { translate: none; }
+}
+
+/* Alto contraste: o mapa é enfeite e depende de cor de fundo para dizer alguma
+   coisa (as barras, a coluna de hoje). Some, e o texto ocupa a largura toda */
+@media (forced-colors: active) {
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
+  .mapa { display: none; }
+}
+
+/* Impressão: o mapa é enfeite; no papel fica o texto */
+@media print {
+  .mapa { display: none; }
+}
+
+/* ─── Plataforma, por largura ───
+   O que o bloco geral, mais acima, já faz aqui e continua valendo: até 960 px o
+   número vai para a esquerda, com o fio ao lado, e o desenho desce para baixo do
+   texto; de 640 px para baixo os textos e os respiros encolhem com --cel; em 520
+   e em 380 px a coluna do número afina e o miolo das janelas (.arte__corpo) aperta. */
+
+@media (max-width: 640px) {
+  /* 01 · A tela do financeiro, de perto. No celular a tela inteira ficaria com
+     letra de 2 px. A foto passa a ter uns 570 px de largura, maior que a janela,
+     e sobe e vai para a esquerda até sair a barra lateral: aparece só o fluxo
+     de caixa (os cartões e o gráfico). Até 560 px de tela o recorte é esse; daí
+     até 640 px a foto volta, em linha reta, à tela inteira (--t vai de 0 a 1px),
+     e na virada para o tablet nada pula. A altura da janela cresce com --cel, mas
+     nunca passa do pé da foto (a segunda conta do min). */
+  .tela {
+    --t: clamp(0px, (100vw - 560px) / 80, 1px);
+    --tela-largura: max(100%, calc(571px - var(--t) * 42));
+    --tela-x: calc(-91px + var(--t) * 91);
+    --tela-y: calc(-68px + var(--t) * 68);
+    aspect-ratio: auto;
+    height: min(calc(190px + var(--cel) * 107), calc(253px + var(--t) * 44));
+  }
+}
+
+@media (max-width: 520px) {
+  /* As janelas ficam com uns 300 px: tudo um ponto mais justo, sem perder a letra */
+  .arte__barra { gap: 8px; padding: 10px 12px; }
+  .arte__titulo { letter-spacing: 0.03em; }
+  .arte--stay .arte__corpo { gap: 12px; }
+  .msgs { padding-left: 22px; gap: 6px; }
+  .msgs::before { left: 5px; }
+  .msgs li { gap: 6px 8px; padding: 10px 12px; }
+  .msgs li::before { left: -23px; }
+  .quartos .arte__ctx { padding: 10px 12px 9px; }
+  .quartos li { padding-inline: 12px; }
+  /* O chamado: o "Aberto" desce para baixo do texto, e o título cabe numa linha */
+  .chamado { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 12px; }
+  .chamado__foto { grid-row: 1 / span 2; align-self: start; }
+  .chamado .est { grid-column: 2; justify-self: start; }
+  .chamado__texto small { letter-spacing: 0; text-transform: none; } /* em caixa alta, "Manutenção · Chalé 02" não cabe numa linha */
+  /* O calendário: sete colunas de uns 34 px */
+  .regras li { padding: 5px 10px 5px 8px; }
+  .tarifas { gap: 4px; }
+  .tarifas__dia { letter-spacing: 0; }
+  .tarifa { padding: 5px 2px 7px; border-radius: 7px; }
+  .tarifa::before { padding-left: 2px; font-size: 0.625rem; }
+  .tarifa b { font-size: calc(12px + var(--cel) * 3); letter-spacing: -0.03em; }
+}
+
+@media (max-width: 380px) {
+  /* A barra da janela numa linha só até em 320 px: os pontos menores e o título
+     um pouco menor abaixo de 360 px (12 px em 360, 10,5 px em 320) */
+  .arte__pontos { gap: 3px; }
+  .arte__pontos i { width: 5px; height: 5px; }
+  .arte__titulo { letter-spacing: 0; font-size: clamp(10.5px, (100vw - 320px) * 0.0375 + 10.5px, 12px); }
+  /* "Lembrete de check-in" e o "Enviada" na mesma linha, sem partir no hífen */
+  .msgs { padding-left: 20px; }
+  .msgs li { gap: 6px; padding: 9px 10px; }
+  .msgs li::before { left: -22px; }
+  .msgs b { font-size: 0.78125rem; letter-spacing: -0.02em; }
+  .enviada { gap: 3px; }
+  .regras { gap: 6px; }
+  .tarifas { gap: 3px; }
+}
+
+/* Celular deitado, com o texto e o desenho lado a lado (de 641 px para cima): a
+   janela tem a largura de um celular em pé, então vale o mesmo aperto de lá */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 641px) and (max-width: 960px) {
+  .tela {
+    --tela-largura: max(100%, 571px);
+    --tela-x: -91px;
+    --tela-y: -68px;
+    aspect-ratio: 5 / 3;
+  }
+  .arte__barra { gap: 8px; padding: 10px 12px; }
+  .arte__corpo { padding: 14px; }
+  .arte--stay .arte__corpo { gap: 12px; }
+  .msgs { padding-left: 22px; gap: 6px; }
+  .msgs::before { left: 5px; }
+  .msgs li { gap: 6px 8px; padding: 9px 10px; }
+  .msgs li::before { left: -23px; }
+  .quartos .arte__ctx { padding: 10px 12px 9px; }
+  .quartos li { padding-inline: 12px; }
+  .chamado { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 12px; }
+  .chamado__foto { grid-row: 1 / span 2; align-self: start; }
+  .chamado .est { grid-column: 2; justify-self: start; }
+  .chamado__texto small { letter-spacing: 0; text-transform: none; } /* em caixa alta, "Manutenção · Chalé 02" não cabe numa linha */
+  .regras li { padding: 5px 10px 5px 8px; }
+  .tarifas { gap: 4px; }
+  .tarifas__dia { letter-spacing: 0; }
+  .tarifa { padding: 5px 2px 7px; border-radius: 7px; }
+  .tarifa::before { padding-left: 2px; font-size: 0.625rem; }
+  .tarifa b { font-size: 0.8125rem; letter-spacing: -0.03em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* O bloco geral já zera as durações. Os pontos que pulsam ficam só com o
+     ponto parado: o halo nem aparece */
+  .arte__estado::after,
+  .est--limpando::after { animation: none; }
+}
+
+@media (forced-colors: active) {
+  /* Os desenhos ficam com as cores deles (.frente__arte, no bloco geral);
+     a janela ganha moldura, porque a sombra some */
+  .arte { border-color: CanvasText; }
+}
+
+/* ─── Reservas diretas, por largura ─── */
+
+/* Tablet e celular */
+@media (max-width: 960px) {
+  /* A coluna dos valores mais justa: o nome da via não fica espremido */
+  .conta__valores { grid-template-columns: 9rem 11.5rem; column-gap: 12px; }
+}
+
+/* Celular grande para baixo */
+@media (max-width: 640px) {
+  /* A conta numa coluna: a pergunta, o controle e, em cada via, o nome, a
+     barra e os valores (o que fica com você à esquerda, o da OTA à direita) */
+  .conta {
+    gap: calc(18px + var(--cel) * 6);
+    margin-bottom: calc(40px + var(--cel) * 24);
+    padding: calc(18px + var(--cel) * 6);
+    border-radius: calc(18px + var(--cel) * 6);
+  }
+  .conta__topo { grid-template-columns: minmax(0, 1fr); gap: calc(12px + var(--cel) * 8); }
+  .conta .conta__pergunta { font-size: calc(15px + var(--cel) * 2); }
+  .conta__diaria { margin-top: 6px; font-size: calc(40px + var(--cel) * 6); }
+  .conta__via {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "nome" "barra" "valores";
+    gap: calc(10px + var(--cel) * 2);
+    padding-block: calc(16px + var(--cel) * 4);
+  }
+  .conta .conta__nome { font-size: calc(17px + var(--cel) * 1); }
+  .conta__nome span { display: inline; margin: 0 0 0 6px; font-size: calc(13px + var(--cel) * 1); }
+  .conta__barra { height: calc(20px + var(--cel) * 2); }
+  .conta__valores { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .conta__valores > div { grid-column: 1; text-align: left; }
+  .conta__valores > div dt { justify-content: flex-start; }
+  .conta__valores > div + div { grid-column: 2; text-align: right; }
+  .conta__valores > div + div dt { justify-content: flex-end; }
+  .conta__valores dd { font-size: calc(19px + var(--cel) * 3); }
+  .conta .conta__fecho { font-size: calc(15px + var(--cel) * 2); }
+
+  .dif-aberto .tarja { margin-bottom: calc(14px + var(--cel) * 6); }
+  /* O número e os sinais, na mesma altura (a dos sinais está no bloco geral) */
+  .dif .dif__numero { font-size: calc(44px + var(--cel) * 8); }
+  .difs--grade .sinal-site { width: calc(100px + var(--cel) * 16); }
+  .sinal-site__corpo { gap: 4px 6px; }
+}
+
+/* Celular */
+@media (max-width: 520px) {
+  /* A tela da extranet é estreita para três quadros lado a lado: a ocupação
+     deita em cima, na largura toda, e os dois de dinheiro ficam embaixo */
+  .extranet .extranet__quadros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .extranet .extranet__quadro { gap: 6px 8px; }
+  .extranet .extranet__quadro--ocupacao {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 2px 14px;
+    text-align: left;
+  }
+  .extranet .extranet__anel { grid-row: 1 / span 2; width: 68px; margin: 0; }
+  .extranet__quadro--ocupacao .extranet__rotulo { grid-column: 2; align-self: end; }
+  .extranet__quadro--ocupacao .extranet__nota { grid-column: 2; align-self: start; }
+  .extranet .extranet__anel b { font-size: 1.0625rem; }
+  .extranet .extranet__barras { height: 20px; }
+}
+
+/* Telas muito estreitas */
+@media (max-width: 380px) {
+  /* "R$ 2.000" e "R$ 300 (15%)" lado a lado também em 320 px */
+  .conta__valores .conta__voce { font-size: clamp(24px, (100vw - 280px) * 0.05 + 24px, 28px); }
+  .conta__valores .conta__direta { font-size: clamp(30px, (100vw - 280px) * 0.075 + 30px, 36px); }
+  .extranet .extranet__tela { padding: 12px; }
+  .extranet .extranet__quadro { padding: 10px; }
+  .extranet__valor { font-size: 1.0625rem; }
+}
+
+/* Celular deitado: a conta cabe em menos altura */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .conta { gap: 20px; margin-bottom: 48px; padding: 24px; }
+  .conta__via { padding-block: 16px; }
+  .conta__diaria { font-size: 2.75rem; }
+}
+
+/* Menos movimento: as barras e os números trocam direto (o interface/conta.js
+   não anima) e os sinais já chegam prontos. O ponto da extranet não pulsa */
+@media (prefers-reduced-motion: reduce) {
+  .extranet__vivo i::after { animation: none; }
+}
+
+/* Alto contraste: o cartão ganha moldura, e as barras e o controle, as cores do sistema */
+@media (forced-colors: active) {
+  .conta { border-color: CanvasText; }
+  .conta__barra,
+  .conta__valores dt::before { forced-color-adjust: none; }
+  .conta__barra { border: 1px solid CanvasText; background: Canvas; }
+  .conta__parte--voce,
+  .conta__valores dt::before { background: CanvasText; }
+  .conta__parte--ota,
+  .conta__valores div + div dt::before { background: GrayText; }
+  .conta__parte--ganho { background: Highlight; }
+  .conta__via--direta dt::before { background: linear-gradient(to right, CanvasText 50%, Highlight 0); }
+  .conta__valores .conta__direta { color: CanvasText; }
+  .conta__faixa { forced-color-adjust: none; color: Highlight; }
+  .conta__faixa::-webkit-slider-runnable-track { background: linear-gradient(to right, Highlight calc(var(--botao) / 2 + (100% - var(--botao)) * var(--preenchido)), GrayText 0); }
+  .conta__faixa::-webkit-slider-thumb { background: CanvasText; box-shadow: 0 0 0 2px Canvas; }
+  .conta__faixa::-moz-range-track { background: GrayText; }
+  .conta__faixa::-moz-range-thumb { background: CanvasText; box-shadow: 0 0 0 2px Canvas; }
+  .conta__faixa:focus-visible::-webkit-slider-thumb { outline-color: Highlight; }
+  .conta__faixa:focus-visible::-moz-range-thumb { outline-color: Highlight; }
+  .conta__fecho a::after { border-color: LinkText; }
+  /* Os sinais têm traço claro, para o fundo escuro: aqui, a cor do texto */
+  .sinal { stroke: CanvasText; }
+  .sinal__ponto { fill: CanvasText; }
+  .difs--grade .sinal-site { border-color: CanvasText; }
+}
+
+/* Impressão: a conta de R$ 500 sai escrita, sem o controle e sem as barras
+   (que são fundo, e o papel não leva fundo). A tela da extranet é enfeite */
+@media print {
+  .conta { margin-bottom: 24px; padding: 16px; border-color: var(--borda-forte); background: none; box-shadow: none; }
+  .conta__controle,
+  .conta__barra,
+  .conta__valores dt::before,
+  .dif--roxo { display: none; }
+  .conta__topo { grid-template-columns: minmax(0, 1fr); }
+  .conta__valores .conta__direta { color: var(--texto); }
+  .conta__fecho a { text-decoration-color: currentColor; }
+  .difs--lado { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ─── O problema, os depoimentos e para quem é, por largura ─── */
+
+/* Tablet retrato e celular: os perfis, um embaixo do outro (as dores e os
+   depoimentos já viram uma coluna no bloco geral, mais acima) */
+@media (max-width: 860px) {
+  .perfis { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .perfil { grid-row: auto; display: flex; }
+}
+
+@media (max-width: 640px) {
+  .ouvimos .secao__topo { margin-bottom: calc(24px + var(--cel) * 12); }
+  .ouvimos .tarja { margin-bottom: calc(14px + var(--cel) * 4); }
+  .dores__lista li { column-gap: calc(12px + var(--cel) * 6); padding-block: calc(16px + var(--cel) * 4); font-size: calc(17px + var(--cel) * 2); }
+  .dores__fecho { padding-top: calc(18px + var(--cel) * 4); font-size: calc(16px + var(--cel) * 1); }
+  .depoimentos { gap: calc(12px + var(--cel) * 4); }
+  .depoimento { padding: calc(20px + var(--cel) * 6); border-radius: calc(18px + var(--cel) * 2); }
+  .depoimento__aspas { width: 26px; height: 19.5px; margin-bottom: 12px; }
+  .depoimento__fala p { font-size: calc(15px + var(--cel) * 3); } /* a letra de texto corrido do celular: 15 px em 360 */
+  .depoimento__quem { margin-top: calc(16px + var(--cel) * 2); padding-top: calc(16px + var(--cel) * 2); }
+
+  .perfis { row-gap: 12px; }
+  .perfil { padding: calc(20px + var(--cel) * 6); }
+  .perfil__quando { margin-bottom: 14px; }
+  .perfil h3 { font-size: calc(18.5px + var(--cel) * 1.5); }
+  .perfil > p:last-child { font-size: calc(15px + var(--cel) * 1); }
+  .quem .fecho { margin-top: 12px; }
+}
+
+/* Celular deitado: os cartões mais justos, para caber mais de um por tela */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .depoimento { padding: 20px; }
+  .perfil { padding: 20px; }
+  .perfil h3 { font-size: 1.125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perfil:hover { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .depoimento,
+  .perfil,
+  .fecho { border-color: CanvasText; }
+  .depoimento__foto { forced-color-adjust: none; }
+}
+
+@media print {
+  .depoimento__foto { width: 40px; }
+  .depoimento__quem { margin-top: 12px; padding-top: 12px; }
+  .dores__lista li { flex: none; padding-block: 10px; break-inside: avoid; }
+  .perfil { break-inside: avoid; box-shadow: none; }
+}
+
+/* ─── Ferramentas, por largura ─── */
+
+@media (max-width: 640px) {
+  /* O pé é uma etiqueta pequena */
+  .ficha__ferramenta { padding: 6px 12px; font-size: 0.8125rem; }
+}
+
+@media print {
+  /* No papel o pé volta a ser texto corrido, sem a etiqueta em volta */
+  .ficha__ferramenta { display: block; padding: 0; border: 0; border-radius: 0; background: none; }
+}
+
+/* ─── Planos, por largura ─── */
+
+/* Tablet: três colunas ficariam estreitas demais para a lista. Cada plano vira um
+   cartão deitado: à esquerda, o nome, o preço e o botão; à direita, o que inclui.
+   A sobra de altura vai para a última linha da esquerda (1fr), embaixo do botão */
+@media (max-width: 960px) {
+  .planos__lista { grid-template-columns: minmax(0, 1fr); row-gap: 28px; } /* 28 px: o selo do Core sai 14 px para cima do cartão */
+  .plano {
+    display: grid;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: clamp(28px, 5vw, 48px);
+    align-content: start;
+  }
+  .plano > :is(.plano__nome, .plano__para, .plano__preco, .plano__anual, .plano__botao) { grid-column: 1; }
+  .plano__botao { align-self: start; }
+  .plano__inclui { grid-area: 1 / 2; margin-top: 0; padding-top: 0; border-top: 0; align-self: end; }
+  .plano__itens { grid-area: 2 / 2 / -1 / 3; }
+  /* O selo à esquerda, na linha do nome */
+  .plano__selo { left: var(--plano-respiro); translate: 0 -50%; }
+}
+
+/* Celular: um cartão embaixo do outro, cada um com as suas partes empilhadas.
+   O Core continua em destaque, com a borda, a sombra e o selo */
+@media (max-width: 640px) {
+  .planos__lista { --plano-respiro: calc(20px + var(--cel) * 6); row-gap: calc(26px + var(--cel) * 2); }
+  .plano { display: flex; border-radius: calc(20px + var(--cel) * 4); }
+  .plano__botao { align-self: stretch; }
+  .plano__inclui { margin-top: calc(22px + var(--cel) * 4); padding-top: calc(18px + var(--cel) * 4); border-top: 1px solid var(--borda); align-self: auto; }
+  .plano__valor { font-size: calc(36px + var(--cel) * 4); }
+  .planos__pe { gap: calc(16px + var(--cel) * 6); margin-top: calc(18px + var(--cel) * 2); }
+  /* O onboarding: o texto em cima e o valor embaixo, sob um fio */
+  .onboarding { flex-direction: column; align-items: stretch; gap: calc(16px + var(--cel) * 4); padding: calc(20px + var(--cel) * 6); border-radius: calc(20px + var(--cel) * 4); }
+  .onboarding h3 { font-size: calc(18.5px + var(--cel) * 1.5); }
+  .onboarding h3 span { display: table; margin: 8px 0 0; } /* a etiqueta desce para a linha de baixo, do tamanho do texto dela */
+  .onboarding__texto p { font-size: calc(15px + var(--cel) * 1); }
+  .onboarding__preco { place-items: start; padding: calc(16px + var(--cel) * 4) 0 0; border-left: 0; border-top: 1px solid var(--borda); font-size: calc(28px + var(--cel) * 4); }
+  .planos__nota { font-size: calc(14.5px + var(--cel) * 0.5); text-align: left; text-wrap: pretty; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plano:hover { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .plano,
+  .onboarding { border-color: CanvasText; }
+  .plano--destaque { outline: 2px solid Highlight; outline-offset: -1px; }
+  .plano__selo { border: 1px solid CanvasText; }
+}
+
+@media print {
+  .plano,
+  .onboarding { box-shadow: none; break-inside: avoid; }
+  .plano--destaque { border-color: var(--destaque); }
+  /* O selo é letra branca sobre roxo: o fundo vai junto para o papel */
+  .plano__selo { scale: none !important; opacity: 1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .plano__tudo .marca { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ─── Agendar, por largura ─── */
+
+/* Celular grande para baixo: lado a lado os dois botões não cabem. Um embaixo do
+   outro, da largura do maior */
+@media (max-width: 640px) {
+  .agende__cartao { --agende-respiro-v: calc(36px + var(--cel) * 18.2); }
+  .agende__acao { grid-template-columns: minmax(0, max-content); }
+  .agende__acao .btn--primary { padding-block: calc(16px + var(--cel) * 3.2); }
+  .agende__acao .btn--contorno { grid-area: 2 / 1; padding-block: 14px; }
+  .agende__como { margin-top: calc(24px + var(--cel) * 8.8); padding-top: calc(20px + var(--cel) * 4.3); font-size: calc(15.5px + var(--cel) * 1.46); }
+  .agende__duvida { margin-top: 6px; }
+}
+
+/* Celular: os dois botões na largura do cartão (o bloco geral já tira o respiro
+   dos lados e deixa o texto quebrar) */
+@media (max-width: 520px) {
+  .agende__acao { grid-template-columns: minmax(0, 1fr); }
+  /* A letra do botão de agendar: de 16,5 px, em 360, a 18 px, em 520 */
+  .agende__acao .btn--primary { font-size: calc(16.5px + var(--cel) * 2.6); }
+  .agende__acao .btn--contorno { font-size: 1rem; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .agende__como { margin-top: 24px; padding-top: 20px; }
+}
+
+@media (forced-colors: active) {
+  .agende__como { border-top-color: CanvasText; }
+}

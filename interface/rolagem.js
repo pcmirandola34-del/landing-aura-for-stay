@@ -1,4 +1,4 @@
-// Homio Stay — sistema de interface: rolagem
+// Homio Stay, sistema de interface: rolagem
 //
 // Links para #seções rolam com curva própria, mais macia que a do navegador.
 // Mexer na roda, na tela ou nas setas interrompe e devolve o controle. (Recarregar

@@ -1,4 +1,4 @@
-// Homio Stay — sistema de interface: mapa
+// Homio Stay, sistema de interface: mapa
 //
 // O mapa de reservas em 3D do topo. Só com mouse (no celular e no tablet o
 // painel fica de frente e só respira): o ponteiro sobre o topo inclina o painel

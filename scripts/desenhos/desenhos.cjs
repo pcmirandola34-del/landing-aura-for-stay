@@ -33,14 +33,11 @@ const fs = require('fs');
 const path = require('path');
 const { abrir, servir, esperar, RAIZ } = require('../chrome.cjs');
 
-// Onde moram as fichas. Enquanto a página é montada em partes (scripts/montar.cjs),
-// é a parte da seção; NA INTEGRAÇÃO, quando o index.html voltar a ser a fonte,
-// esta constante vira 'index.html' (e o lembrete de rodar o montar.cjs sai).
-const ALVO = 'html/50-resultados.html';
+// Onde moram as fichas: na própria página
+const ALVO = 'index.html';
 
 const ARQUIVO = path.join(RAIZ, ALVO);
 const SAIDA = path.join(RAIZ, '.tmp', 'desenhos');
-const MONTADA = ALVO !== 'index.html'; // a página é montada a partir de partes
 
 // A pasta fica no OneDrive, que às vezes segura o arquivo por um instante
 async function gravar(arquivo, texto) {
@@ -60,7 +57,8 @@ const DESENHO = /(<li class="ficha">\s*)<svg class="desenho"[^\n]*<\/svg>/g;
 
 const quantos = () => require('./fichas.cjs').desenhos().length;
 
-function montar() {
+// A página como está e como fica com os desenhos de fichas.cjs
+function redesenhar() {
   const { desenhos } = require('./fichas.cjs');
   const antes = fs.readFileSync(ARQUIVO, 'utf8');
   let n = 0;
@@ -84,16 +82,8 @@ function emIngles(svg) {
   });
 }
 
-// As folhas de estilo da página, na ordem dela: as mesmas que scripts/montar.cjs
-// liga enquanto o css está em partes; depois da integração, o css/style.css
-function folhas() {
-  const pasta = path.join(RAIZ, 'css');
-  if (fs.existsSync(path.join(pasta, 'style.css'))) return ['tema/tema.css', 'css/style.css', 'interface/interface.css'];
-  const partes = fs.readdirSync(pasta).filter((f) => /^\d\d-.*\.css$/.test(f)).sort();
-  const principais = partes.filter((f) => !f.endsWith('.resp.css') && f !== '95-responsivo.css');
-  const ajustes = partes.filter((f) => f.endsWith('.resp.css'));
-  return ['tema/tema.css', ...[...principais, '95-responsivo.css', ...ajustes].map((f) => `css/${f}`), 'interface/interface.css'];
-}
+// As folhas de estilo da página, na ordem em que o index.html as liga
+const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css'];
 
 function paginaDaGaleria(largura, quais, soDesenhos) {
   const { desenhos } = require('./fichas.cjs');
@@ -112,7 +102,7 @@ function paginaDaGaleria(largura, quais, soDesenhos) {
 <!-- Sem ícone: o navegador não pede o /favicon.ico, que aqui não existe -->
 <link rel="icon" href="data:," />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-${folhas().map((f) => `<link rel="stylesheet" href="${f}" />`).join('\n')}
+${FOLHAS.map((f) => `<link rel="stylesheet" href="${f}" />`).join('\n')}
 <style>
   html, body { min-height: 0; height: auto; }
   body { display: block; padding: 32px; }
@@ -120,7 +110,7 @@ ${folhas().map((f) => `<link rel="stylesheet" href="${f}" />`).join('\n')}
   /* As medidas que a ficha recebe da .vitrine, para a moldura e o desenho saírem do tamanho da página */
   .galeria { --ficha: ${largura}px; --ficha-moldura: clamp(12px, calc(var(--ficha) * 0.04 - 1px), 14px); }
   .galeria .ficha { display: block; grid-row: auto; }
-  /* Tudo já montado, sem esperar a entrada */
+  /* Tudo já à vista, sem esperar a entrada */
   .galeria * { transition: none !important; }
 </style>
 </head>
@@ -211,16 +201,15 @@ async function medir() {
       const quais = Array.from({ length: ate - de + 1 }, (_, i) => de + i);
       await fotografar(`tira-${de}-${ate}${en}`, paginaDaGaleria(largura, quais, true), Number(b) || 2, largura * 3 + 24 * 2 + 64);
     } else if (modo === '--conferir') {
-      const { antes, depois } = montar();
+      const { antes, depois } = redesenhar();
       if (antes !== depois) { console.log(`Os desenhos de ${ALVO} não estão em dia. Rodar: node scripts/desenhos/desenhos.cjs`); process.exitCode = 1; }
       else console.log('Desenhos em dia.');
     } else if (!modo) {
-      const { antes, depois } = montar();
+      const { antes, depois } = redesenhar();
       if (antes === depois) console.log(`Nada a gravar: os desenhos de ${ALVO} já estão em dia.`);
       else {
         await gravar(ARQUIVO, depois);
         console.log(`Desenhos gravados em ${ALVO}.`);
-        if (MONTADA) console.log('Agora rodar: node scripts/montar.cjs  (o index.html é montado a partir de html/)');
       }
     } else {
       throw new Error('Modo desconhecido: ' + modo + '. Ver o começo deste arquivo.');

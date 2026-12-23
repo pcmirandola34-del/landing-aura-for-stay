@@ -1,28 +1,34 @@
-// Homio Stay — sistema de interface: descanso
+// Homio Stay, sistema de interface: descanso
 //
-// As animações sem fim (o mapa de reservas flutuando, os pontos verdes, o botão
-// que reserva sozinho, os fios do catálogo único, os desenhos dos diferenciais e o
-// brilho do cartão de agendar) só andam enquanto o bloco delas está na tela. Fora
-// dela o bloco ganha a classe "em-descanso" (interface/interface.css), que pausa
-// tudo dentro dele; na volta, cada uma continua de onde estava. Antes disto, 9 das
-// 11 animações rodavam sem ninguém ver e a página trabalhava 60 vezes por segundo
-// até parada nas dúvidas.
+// As animações sem fim (o brilho do fundo das cenas escuras, o mapa de reservas
+// flutuando, os pontos que pulsam no mapa, nos desenhos da Plataforma e na
+// extranet, e o halo do cartão de agendar) só andam enquanto o bloco delas está
+// na tela. Fora dela o bloco ganha a classe "em-descanso"
+// (interface/interface.css), que pausa tudo dentro dele; na volta, cada uma
+// continua de onde estava. Sem isto, elas rodariam sem ninguém ver e a página
+// trabalharia 60 vezes por segundo até parada nas dúvidas.
+//
+// O bloco é o menor que contém a animação, e não a seção inteira: o mapa do topo
+// descansa quando ELE sai da tela, mesmo com um resto do topo ainda à vista. Por
+// isso há bloco dentro de bloco (.mapa dentro de .hero): basta um dos dois estar
+// fora para a animação parar.
 //
 // Animação sem fim nova: pôr o bloco dela em BLOCOS. Para conferir se alguma
-// ficou de fora: node scripts/sonda/peso.cjs (coluna "anim").
+// ficou de fora: node scripts/sonda/peso.cjs (coluna "anim"), que usa a mesma
+// folga de 50 px.
 
 (() => {
   'use strict';
 
   const H = window.Homio;
-  const BLOCOS = '.hero, .frente, .conta, .dif, .plano, .agende__cartao';
+  const BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .extranet__vivo, .plano, .agende__cartao';
   if (!('IntersectionObserver' in window)) return; // sem ele, tudo anda sempre
 
-  // A folga de 100 px acorda o bloco pouco antes de ele aparecer
+  // A folga de 50 px acorda o bloco pouco antes de ele aparecer
   const blocos = H.acharTodos(BLOCOS);
   const observador = H.observar(new IntersectionObserver((entradas) => {
     entradas.forEach((e) => e.target.classList.toggle('em-descanso', !e.isIntersecting));
-  }, { rootMargin: '100px 0px' }));
+  }, { rootMargin: '50px 0px' }));
   blocos.forEach((b) => observador.observe(b));
 
   H.aoSair(() => blocos.forEach((b) => b.classList.remove('em-descanso')));

@@ -1,4 +1,4 @@
-// Homio Stay — sistema de interface: principais dúvidas
+// Homio Stay, sistema de interface: principais dúvidas
 //
 // Abrir e fechar cada pergunta com mola (interface/fisica.js): a caixa cresce
 // até a altura da resposta, que desce e acende junto. Clicar de novo no meio do

@@ -102,7 +102,8 @@ function unidades(c) {
     c.entra(4, [
       c.ret('d-cor', DIR - wBotao, 14, wBotao, 26, 13),
       c.icone('mais', DIR - wBotao + 10, 20.5, { tam: 13, cor: 'claro', grosso: true }),
-      c.tc(DIR - 13 - c.larg(nova, 12, 700) / 2, 27, nova, { tam: 12, cor: 'claro', ancora: 'meio' }),
+      // Começa logo depois do "+": centrado, o rótulo mais curto (o inglês) ficava longe dele
+      c.tc(DIR - 13 - c.larg(nova, 12, 700), 27, nova, { tam: 12, cor: 'claro' }),
     ]),
     c.cartao(COM_LATERAL, 46, DIR - COM_LATERAL, 158),
     linhas.map(([nome, tipo, cabem, icone], i) => {
