@@ -15,6 +15,7 @@
 //   assets/ em uso    → public/homio-stay/             (a letra do grifo, as imagens)
 //   moldes/           → a página e o que liga os módulos, escritos à mão
 // Mudou a landing: rodar de novo. Mudou um texto: mudar também em textos.cjs.
+// A fonte é o index.html e o css/style.css, editados direto (não há mais partes).
 //
 // Não editar site-novo/arquivos/ à mão: a próxima rodada desfaz. O instalador e
 // o LEIA-ME de site-novo/ são escritos à mão e este programa não mexe neles.
@@ -64,38 +65,25 @@ const ACOMPANHA = {
   'assets/fontes/cormorant-garamond-italico.woff2': ['assets/fontes/OFL-cormorant-garamond.txt'],
 };
 
-/* ── A página e as folhas de estilo de onde tudo sai ─────────────── */
+/* ── As folhas de estilo de onde o estilo.css sai ────────────────── */
 
-// As folhas de css/, na ordem do scripts/montar.cjs: as "NN-nome.css", depois a
-// 95-responsivo.css, depois as "NN-nome.resp.css"
-function folhasDaConstrucao() {
-  const folhas = fs.readdirSync(path.join(RAIZ, 'css')).filter((f) => /^\d\d-.*\.css$/.test(f)).sort();
-  const principais = folhas.filter((f) => !f.endsWith('.resp.css') && f !== '95-responsivo.css');
-  const ajustes = folhas.filter((f) => f.endsWith('.resp.css'));
-  const meio = folhas.includes('95-responsivo.css') ? ['95-responsivo.css'] : [];
-  return [...principais, ...meio, ...ajustes].map((f) => `css/${f}`);
-}
+// Na ordem em que a página as carrega (os <link> do index.html): o tema, a folha
+// da página e a do sistema de interface
+const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css'];
 
-// Na ordem em que a página carrega: o tema, as folhas dela e as do sistema de
-// interface. Enquanto a página é construída, as folhas dela são as partes de css/;
-// quando fecha, é o css/style.css, e ele ganha
-function folhasDeEstilo() {
-  const partes = folhasDaConstrucao();
-  const unica = existe('css/style.css');
-  if (unica && partes.length) console.log(`Aviso: css/ tem o style.css e ${partes.length} partes "NN-nome.css". Só o style.css entra no pacote.`);
-  if (!unica && !partes.length) throw new Error('Não achei as folhas de estilo: nem css/style.css, nem as partes "NN-nome.css".');
-  return ['tema/tema.css', ...(unica ? ['css/style.css'] : partes), 'interface/interface.css'];
-}
+// Só da página avulsa: a prévia do menu da Homio (no site, o menu é o dele)
+const FOLHAS_SO_DAQUI = ['cabecalho-homio/cabecalho.css'];
 
-// Durante a construção, o index.html é montado das partes de html/ pelo
-// scripts/montar.cjs. Editaram uma parte e não montaram: o pacote sairia da
-// página velha. (Quando html/ sumir do repositório, isto não confere mais nada.)
-function paginaEmDia(pagina) {
-  if (!existe('html') || !existe('scripts/montar.cjs')) return;
-  const partes = fs.readdirSync(path.join(RAIZ, 'html')).filter((f) => f.endsWith('.html')).sort();
-  const links = folhasDaConstrucao().map((f) => `  <link rel="stylesheet" href="${f}" />`).join('\n');
-  const montada = partes.map((f) => ler(`html/${f}`)).join('').replace('<!--CSS-->', links);
-  if (montada !== pagina) throw new Error('O index.html não está em dia com as partes de html/ e de css/. Rodar antes:\n  node scripts/montar.cjs');
+// A página tem de pedir estas folhas, nesta ordem, e nenhuma outra daqui: uma
+// folha nova no index.html que não entrasse no pacote sumiria no site sem aviso
+function folhasDeEstilo(pagina) {
+  const pedidas = [...pagina.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)]
+    .map((m) => (m[0].match(/\bhref="([^"]+)"/) || [])[1])
+    .filter((href) => href && !/^(https?:)?\/\//.test(href) && !FOLHAS_SO_DAQUI.includes(href));
+  if (pedidas.join() !== FOLHAS.join()) {
+    throw new Error(`O index.html pede as folhas ${pedidas.join(', ')}; o pacote leva ${FOLHAS.join(', ')}. Acertar FOLHAS (gerar.cjs).`);
+  }
+  return FOLHAS;
 }
 
 /* ── Os arquivos de assets/ que a página usa ─────────────────────── */
@@ -221,7 +209,6 @@ export const ${DICIONARIO}: Dicionario<typeof pt> = { pt, en };
 function montar() {
   const pacote = new Map();
   const pagina = ler('index.html');
-  paginaEmDia(pagina);
   const achar = html.abrir(pagina);
   const { enderecos, publico } = arquivosPublicos();
 
@@ -250,7 +237,7 @@ function montar() {
   if (!ancoraDoMenu || !ids.has(ancoraDoMenu)) throw new Error(`moldes/${PAGINA}.tsx: o botão de agendar do menu leva a #${ancoraDoMenu}, que não existe na página.`);
 
   pacote.set(`${I18N}.ts`, textos());
-  pacote.set(`${PASTA}/estilo.css`, css.converter(folhasDeEstilo().map((nome) => ({ nome, texto: ler(nome) })), { publico }));
+  pacote.set(`${PASTA}/estilo.css`, css.converter(folhasDeEstilo(pagina).map((nome) => ({ nome, texto: ler(nome) })), { publico }));
   for (const nome of PARTES) pacote.set(`${PASTA}/interface/${nome}.js`, js.converter(nome, ler(`interface/${nome}.js`)));
   pacote.set(`${PASTA}/interface/index.js`, ler('scripts/site-novo/moldes/index.js'));
   pacote.set(`pages/${PAGINA}.tsx`, moldeDaPagina);
@@ -262,7 +249,9 @@ function montar() {
   }
 
   // Arquivo novo em interface/ que ninguém pôs na lista (o chegada.js é só daqui),
-  // e a lista igual, e na mesma ordem, no molde que liga tudo
+  // e a lista igual, e na mesma ordem, na página e no molde que liga tudo
+  const naPagina = [...pagina.matchAll(/<script src="interface\/([\w-]+)\.js"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'chegada');
+  if (naPagina.join() !== PARTES.join()) throw new Error(`O index.html liga ${naPagina.join(', ')}; PARTES (gerar.cjs) diz ${PARTES.join(', ')}. Deixar os dois iguais.`);
   const daqui = fs.readdirSync(path.join(RAIZ, 'interface')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
   const faltam = daqui.filter((f) => f !== 'chegada' && !PARTES.includes(f));
   if (faltam.length) throw new Error(`Arquivo de interface/ fora do pacote: ${faltam.join(', ')}. Pôr em PARTES (gerar.cjs) e em moldes/index.js.`);

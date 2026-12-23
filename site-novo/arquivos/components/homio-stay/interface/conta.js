@@ -1,6 +1,6 @@
 // Gerado de interface/conta.js do repositório landing-aura-for-stay (scripts/site-novo/gerar.cjs).
 //
-// Homio Stay — sistema de interface: conta
+// Homio Stay, sistema de interface: conta
 //
 // A conta da comissão, na faixa das reservas diretas. O HTML traz a conta de uma
 // diária de R$ 500 escrita por extenso (R$ 425 para o dono e R$ 75 para a OTA;

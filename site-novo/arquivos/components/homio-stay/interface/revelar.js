@@ -1,6 +1,6 @@
 // Gerado de interface/revelar.js do repositório landing-aura-for-stay (scripts/site-novo/gerar.cjs).
 //
-// Homio Stay — sistema de interface: revelar
+// Homio Stay, sistema de interface: revelar
 //
 //   - data-revelar: o elemento aparece ao entrar na tela. Valores: (vazio) sobe;
 //     "esquerda" vem da esquerda; "zoom" cresce; "desfoque" sai do borrado.

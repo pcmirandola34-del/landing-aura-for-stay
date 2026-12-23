@@ -1,9 +1,9 @@
 // Gerado de interface/vitrine.js do repositório landing-aura-for-stay (scripts/site-novo/gerar.cjs).
 //
-// Homio Stay — sistema de interface: vitrine
+// Homio Stay, sistema de interface: vitrine
 //
 // A fileira de ferramentas da seção "O que sua empresa pode alcançar"
-// (#resultados): quinze fichas que passam de lado sozinhas, como um carrossel, em
+// (#resultados): doze fichas que passam de lado sozinhas, como um carrossel, em
 // laço, devagar o bastante para ler (SEGUNDOS_POR_FICHA, abaixo). Quem quer ler
 // com calma põe o mouse em cima, e ela para; quem quer passar usa as duas setas
 // (as duas coisas: pedido de 17/12/2026).
@@ -19,7 +19,7 @@
 //     foco na fileira, fazem o mesmo.
 //   - Arrasta com o mouse ou com o dedo, com impulso. A página ainda rola para
 //     baixo normalmente (touch-action: pan-y).
-//   - O ciclo, sem cópias: são sempre as mesmas quinze fichas. A que some no
+//   - O ciclo, sem cópias: são sempre as mesmas doze fichas. A que some no
 //     degradê da esquerda vai para o fim da fila, do lado direito, e volta a
 //     entrar por lá. (Até 16/12/2026 a fileira era copiada ao fim: o dobro de
 //     elementos e de desenhos, e o site pesava.)
@@ -89,7 +89,7 @@ export default function vitrine(H) {
 
   let x = 0;           // quanto a fileira já andou, em px, de 0 até um jogo inteiro
   let v = 0;           // velocidade atual, px/s (muda suave até a velocidade alvo)
-  let jogo = 1;        // a largura de um jogo de quinze fichas
+  let jogo = 1;        // a largura de um jogo de doze fichas
   let passo = 1;       // a largura de uma ficha mais o vão
   let canto = 0;       // o recuo da primeira ficha até a borda esquerda da janela
   let largura = 0;     // a largura da janela da fileira

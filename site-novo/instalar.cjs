@@ -99,7 +99,7 @@ function mudarApp(linhas) {
 
 /* ── scripts/rotas.js: o mapa do site, o título e a descrição ────── */
 
-// O título e a descrição são os do <head> da página avulsa (html/00-cabeca.html).
+// O título e a descrição são os do <head> da página avulsa (index.html).
 // Regras do site: sem travessão, e o título em português diferente do em inglês
 const NO_MAPA = `  {
     /* Homio Stay, o sistema de gestão para pousadas, hotéis boutique e aluguel

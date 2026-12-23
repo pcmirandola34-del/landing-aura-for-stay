@@ -1,6 +1,6 @@
 // Gerado de interface/adaptacao.js do repositório landing-aura-for-stay (scripts/site-novo/gerar.cjs).
 //
-// Homio Stay — sistema de interface: adaptação ao tamanho da janela
+// Homio Stay, sistema de interface: adaptação ao tamanho da janela
 //
 // Ao arrastar a borda da janela, maximizar ou girar o celular, o conteúdo se
 // reorganiza: colunas viram linhas, títulos ganham linhas, desenhos mudam de lugar.

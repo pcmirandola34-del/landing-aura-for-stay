@@ -1,6 +1,6 @@
 // Gerado de interface/nucleo.js do repositório landing-aura-for-stay (scripts/site-novo/gerar.cjs).
 //
-// Homio Stay — sistema de interface: núcleo
+// Homio Stay, sistema de interface: núcleo
 //
 // Base comum aos arquivos desta pasta. A ordem de carregamento importa:
 //

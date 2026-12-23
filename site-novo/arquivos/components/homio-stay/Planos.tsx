@@ -26,7 +26,7 @@ const Planos: React.FC = () => {
           <li className="plano" data-revelar="">
             <h3 className="plano__nome">{t.start.nome}</h3>
             <p className="plano__para">{t.start.para}</p>
-            <p className="plano__preco"><span className="plano__moeda">{t.moeda}</span><span className="plano__valor">147</span><span className="plano__ciclo">{t.ciclo}</span></p>
+            <p className="plano__preco"><span className="plano__moeda">{t.moeda}</span> <span className="plano__valor">147</span> <span className="plano__ciclo">{t.ciclo}</span></p>
             <p className="plano__anual">{t.start.anual} <strong>{t.start.economia}</strong></p>
             <a href="https://www.auraforstay.com.br/checkout?plano=start" className="btn btn--contorno plano__botao" target="_blank" rel="noopener">{t.start.botao}<span className="visualmente-oculto">{t.noCheckout}</span></a>
             <p className="plano__inclui">{t.inclui}</p>
@@ -45,7 +45,7 @@ const Planos: React.FC = () => {
             <p className="plano__selo">{t.selo}</p>
             <h3 className="plano__nome">{t.core.nome}</h3>
             <p className="plano__para">{t.core.para}</p>
-            <p className="plano__preco"><span className="plano__moeda">{t.moeda}</span><span className="plano__valor">247</span><span className="plano__ciclo">{t.ciclo}</span></p>
+            <p className="plano__preco"><span className="plano__moeda">{t.moeda}</span> <span className="plano__valor">247</span> <span className="plano__ciclo">{t.ciclo}</span></p>
             <p className="plano__anual">{t.core.anual} <strong>{t.core.economia}</strong></p>
             <a href="https://www.auraforstay.com.br/checkout?plano=core" className="btn btn--primary plano__botao" target="_blank" rel="noopener">{t.core.botao}<span className="visualmente-oculto">{t.noCheckout}</span></a>
             <p className="plano__inclui">{t.inclui}</p>
@@ -60,7 +60,7 @@ const Planos: React.FC = () => {
           <li className="plano" data-revelar="">
             <h3 className="plano__nome">{t.max.nome}</h3>
             <p className="plano__para">{t.max.para}</p>
-            <p className="plano__preco"><span className="plano__moeda">{t.moeda}</span><span className="plano__valor">397</span><span className="plano__ciclo">{t.ciclo}</span></p>
+            <p className="plano__preco"><span className="plano__moeda">{t.moeda}</span> <span className="plano__valor">397</span> <span className="plano__ciclo">{t.ciclo}</span></p>
             <p className="plano__anual">{t.max.anual} <strong>{t.max.economia}</strong></p>
             <a href="https://www.auraforstay.com.br/checkout?plano=max" className="btn btn--contorno plano__botao" target="_blank" rel="noopener">{t.max.botao}<span className="visualmente-oculto">{t.noCheckout}</span></a>
             <p className="plano__inclui">{t.inclui}</p>

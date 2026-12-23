@@ -29,7 +29,7 @@ const Ferramentas: React.FC = () => {
           <ul className="fichas" role="list">
             <li className="ficha">
               <svg className="desenho" viewBox="0 0 360 216" aria-hidden="true">
-                <defs><clipPath id="rec-1-1"><path d="M140 46H338a10 10 0 0 1 10 10V194a10 10 0 0 1 -10 10H140V46z" /></clipPath></defs>
+                <defs><clipPath id="ficha-1-recorte-1"><path d="M140 46H338a10 10 0 0 1 10 10V194a10 10 0 0 1 -10 10H140V46z" /></clipPath></defs>
                 <rect className="d-carvao" x="0" y="0" width="30" height="216" />
                 <rect className="d-salvia" x="8" y="10" width="14" height="14" rx="4.5" />
                 <circle className="d-lateral" cx="15" cy="46" r="2.6" />
@@ -41,7 +41,7 @@ const Ferramentas: React.FC = () => {
                 <circle className="d-lateral" cx="15" cy="166" r="2.6" />
                 <circle className="d-lateral" cx="15" cy="190" r="2.6" />
                 <text className="d-t d-t--m d-t--800" x="42" y="32">{t.desenhos[3]}</text>
-                <rect className="d-folha d-borda" x="173.47" y="14" width="174.53" height="26" rx="13" />
+                <rect className="d-folha d-borda" x="173.46" y="14" width="174.54" height="26" rx="13" />
                 <text className="d-t d-t--p d-t--suave d-t--meio" x="196.71" y="31.26">{t.desenhos[0]}</text>
                 <rect className="d-cor" x="217.96" y="16" width="68.92" height="22" rx="11" />
                 <text className="d-t d-t--p d-t--claro d-t--meio" x="252.42" y="31.26">{t.desenhos[1]}</text>
@@ -64,7 +64,7 @@ const Ferramentas: React.FC = () => {
                 <rect className="d-risco" x="42" y="170" width="306" height="1" />
                 <text className="d-t d-t--p d-t--600" x="52" y="191.26">{t.desenhos[14]}</text>
                 <rect className="d-risco" x="140" y="46.5" width="1" height="157" rx="0" />
-                <g clipPath="url(#rec-1-1)"><g className="d-entra" style={{ '--k': 0 } as React.CSSProperties}><rect className="d-floresta" x="156.86" y="74" width="85.14" height="22" rx="7" /><text className="d-t d-t--p d-t--claro" x="165.86" y="89.26">{t.desenhos[15]}</text></g><g className="d-entra" style={{ '--k': 0.5 } as React.CSSProperties}><rect className="d-salvia" x="275.71" y="74" width="85.14" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 1 } as React.CSSProperties}><rect className="d-salvia" x="127.14" y="108" width="55.43" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 1.5 } as React.CSSProperties}><rect className="d-dourado" x="216.29" y="108" width="85.14" height="22" rx="7" /><text className="d-t d-t--p" x="225.29" y="123.26">{t.desenhos[16]}</text></g><g className="d-entra" style={{ '--k': 2 } as React.CSSProperties}><rect className="d-floresta" x="186.57" y="142" width="85.14" height="22" rx="7" /><text className="d-t d-t--p d-t--claro" x="195.57" y="157.26">{t.desenhos[17]}</text></g><g className="d-entra" style={{ '--k': 2.5 } as React.CSSProperties}><rect className="d-dourado" x="305.43" y="142" width="55.43" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 3 } as React.CSSProperties}><rect className="d-dourado" x="156.86" y="176" width="55.43" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 3.5 } as React.CSSProperties}><rect className="d-musgo" x="246" y="176" width="85.14" height="22" rx="7" /><text className="d-t d-t--p d-t--claro" x="255" y="191.26">{t.desenhos[18]}</text></g></g>
+                <g clipPath="url(#ficha-1-recorte-1)"><g className="d-entra" style={{ '--k': 0 } as React.CSSProperties}><rect className="d-floresta" x="156.86" y="74" width="85.14" height="22" rx="7" /><text className="d-t d-t--p d-t--claro" x="165.86" y="89.26">{t.desenhos[15]}</text></g><g className="d-entra" style={{ '--k': 0.5 } as React.CSSProperties}><rect className="d-salvia" x="275.71" y="74" width="85.14" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 1 } as React.CSSProperties}><rect className="d-salvia" x="127.14" y="108" width="55.43" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 1.5 } as React.CSSProperties}><rect className="d-dourado" x="216.29" y="108" width="85.14" height="22" rx="7" /><text className="d-t d-t--p" x="225.29" y="123.26">{t.desenhos[16]}</text></g><g className="d-entra" style={{ '--k': 2 } as React.CSSProperties}><rect className="d-floresta" x="186.57" y="142" width="85.14" height="22" rx="7" /><text className="d-t d-t--p d-t--claro" x="195.57" y="157.26">{t.desenhos[17]}</text></g><g className="d-entra" style={{ '--k': 2.5 } as React.CSSProperties}><rect className="d-dourado" x="305.43" y="142" width="55.43" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 3 } as React.CSSProperties}><rect className="d-dourado" x="156.86" y="176" width="55.43" height="22" rx="7" /></g><g className="d-entra" style={{ '--k': 3.5 } as React.CSSProperties}><rect className="d-musgo" x="246" y="176" width="85.14" height="22" rx="7" /><text className="d-t d-t--p d-t--claro" x="255" y="191.26">{t.desenhos[18]}</text></g></g>
               </svg>
               <h3>{t.fichas[0].titulo}</h3>
               <p className="ficha__texto">{t.fichas[0].texto}</p>
@@ -83,7 +83,7 @@ const Ferramentas: React.FC = () => {
                 <circle className="d-lateral" cx="15" cy="166" r="2.6" />
                 <circle className="d-lateral" cx="15" cy="190" r="2.6" />
                 <text className="d-t d-t--m d-t--800" x="42" y="32">{t.desenhos[19]}</text>
-                <g className="d-entra" style={{ '--k': 4 } as React.CSSProperties}><rect className="d-cor" x="222" y="14" width="126" height="26" rx="13" /><path className="d-ic d-ic--claro d-ic--grosso" transform="translate(232 20.5) scale(0.81)" d="M8 3.4v9.2M3.4 8h9.2" /><text className="d-t d-t--p d-t--claro d-t--meio" x="291.37" y="31.26">{t.desenhos[20]}</text></g>
+                <g className="d-entra" style={{ '--k': 4 } as React.CSSProperties}><rect className="d-cor" x="222" y="14" width="126" height="26" rx="13" /><path className="d-ic d-ic--claro d-ic--grosso" transform="translate(232 20.5) scale(0.81)" d="M8 3.4v9.2M3.4 8h9.2" /><text className="d-t d-t--p d-t--claro" x="247.71" y="31.26">{t.desenhos[20]}</text></g>
                 <g className="d-sombra"><rect className="d-folha d-borda" x="42" y="46" width="306" height="158" rx="10" /></g>
                 <g className="d-entra" style={{ '--k': 0 } as React.CSSProperties}><rect className="d-nevoa" x="52" y="56" width="33" height="33" rx="9" /><path className="d-ic d-ic--verde" transform="translate(60 64) scale(1.06)" d="M2.2 13V3.6M2.2 10.6h11.6V13M13.8 10.6V8.4a2 2 0 0 0-2-2H7.4v4.2M4.8 6.3a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 0 0 0-2.2z" /><text className="d-t" x="96" y="70">{t.desenhos[13]}</text><path className="d-ic d-ic--suave" transform="translate(95 76.5) scale(0.81)" d="M8 2.8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5zM3.3 13.4a4.7 4.3 0 0 1 9.4 0" /><text className="d-t d-t--p d-t--600 d-t--suave" x="112" y="88">{t.desenhos[21]}</text><rect className="d-salvia-suave" x="273" y="61" width="65" height="22" rx="11" /><text className="d-t d-t--p d-t--verde d-t--meio" x="305.5" y="76.26">{t.desenhos[22]}</text></g>
                 <rect className="d-risco" x="42" y="98.67" width="306" height="1" />
@@ -162,8 +162,8 @@ const Ferramentas: React.FC = () => {
                 <text className="d-t d-t--m d-t--800" x="42" y="32">{t.desenhos[46]}</text>
                 <circle className="d-floresta" cx="200.48" cy="27" r="4" />
                 <text className="d-t d-t--p d-t--600 d-t--suave" x="208.48" y="31.26">{t.desenhos[47]}</text>
-                <rect className="d-previsto" x="282.09" y="22.5" width="9" height="9" rx="3" />
-                <text className="d-t d-t--p d-t--600 d-t--suave" x="294.59" y="31.26">{t.desenhos[48]}</text>
+                <rect className="d-suave d-contorno-cor" x="282.1" y="22.5" width="9" height="9" rx="3" />
+                <text className="d-t d-t--p d-t--600 d-t--suave" x="294.6" y="31.26">{t.desenhos[48]}</text>
                 <g className="d-sombra"><rect className="d-folha d-borda" x="42" y="46" width="306" height="158" rx="10" /></g>
                 <rect className="d-risco" x="52" y="92" width="286" height="1" />
                 <rect className="d-risco" x="52" y="120" width="286" height="1" />
@@ -189,7 +189,7 @@ const Ferramentas: React.FC = () => {
             </li>
             <li className="ficha">
               <svg className="desenho" viewBox="0 0 360 216" aria-hidden="true">
-                <defs><clipPath id="rec-6-1"><path d="M204 12.5H338a9.5 9.5 0 0 1 9.5 9.5V108.5H194.5V22a9.5 9.5 0 0 1 9.5 -9.5z" /></clipPath></defs>
+                <defs><clipPath id="ficha-6-recorte-1"><path d="M204 12.5H338a9.5 9.5 0 0 1 9.5 9.5V108.5H194.5V22a9.5 9.5 0 0 1 9.5 -9.5z" /></clipPath></defs>
                 <g className="d-sombra"><rect className="d-folha d-borda" x="12" y="12" width="172" height="192" rx="10" /></g>
                 <text className="d-t d-t--800" x="26" y="36">{t.desenhos[56]}</text>
                 <rect className="d-risco" x="12" y="50" width="172" height="1" />
@@ -197,8 +197,8 @@ const Ferramentas: React.FC = () => {
                 <rect className="d-risco" x="12" y="99" width="172" height="1" />
                 <g className="d-entra" style={{ '--k': 0.7 } as React.CSSProperties}><text className="d-t d-t--600" x="26" y="128.12">{t.desenhos[12]}</text><rect className="d-dourado-suave" x="103" y="112.5" width="71" height="22" rx="11" /><text className="d-t d-t--p d-t--ouro d-t--meio" x="138.5" y="127.76">{t.desenhos[57]}</text></g>
                 <rect className="d-risco" x="12" y="148" width="172" height="1" />
-                <g className="d-entra" style={{ '--k': 1.4 } as React.CSSProperties}><text className="d-t d-t--600" x="26" y="177.12">{t.desenhos[58]}</text><rect className="d-salvia-suave" x="99" y="161.5" width="75" height="22" rx="11" /><path className="d-ic d-ic--verde" transform="translate(108.21 166) scale(0.81)" d="M3.4 8.5l3 3 6.2-6.8" /><text className="d-t d-t--p d-t--verde d-t--meio" x="145" y="176.76">{t.desenhos[59]}</text></g>
-                <g className="d-entra" style={{ '--k': 1.6 } as React.CSSProperties}><g className="d-sombra"><rect className="d-folha d-borda" x="194" y="12" width="154" height="192" rx="10" /></g><g clipPath="url(#rec-6-1)"><rect className="d-salvia-suave" x="194" y="12" width="154" height="96" rx="0" /><rect className="d-folha" x="233" y="12" width="1.5" height="96" rx="0" /><rect className="d-folha" x="273" y="12" width="1.5" height="96" rx="0" /><rect className="d-folha" x="313" y="12" width="1.5" height="96" rx="0" /><rect className="d-folha" x="194" y="46" width="154" height="1.5" rx="0" /><rect className="d-folha" x="194" y="80" width="154" height="1.5" rx="0" /><circle className="d-salvia" cx="286" cy="62" r="11" /><rect className="d-musgo" x="250" y="56" width="40" height="12" rx="6" /><rect className="d-musgo" x="246" y="56" width="13" height="24" rx="6" /><rect className="d-floresta" x="268" y="42" width="5" height="16" rx="2.5" /><rect className="d-floresta" x="258" y="39" width="25" height="7" rx="3.5" /><path className="d-musgo" d="M252.5 86c2.6 3.4 4 5.4 4 7.4a4 4 0 0 1-8 0c0-2 1.4-4 4-7.4z" /></g></g>
+                <g className="d-entra" style={{ '--k': 1.4 } as React.CSSProperties}><text className="d-t d-t--600" x="26" y="177.12">{t.desenhos[58]}</text><rect className="d-salvia-suave" x="99" y="161.5" width="75" height="22" rx="11" /><path className="d-ic d-ic--verde" transform="translate(108.2 166) scale(0.81)" d="M3.4 8.5l3 3 6.2-6.8" /><text className="d-t d-t--p d-t--verde d-t--meio" x="145" y="176.76">{t.desenhos[59]}</text></g>
+                <g className="d-entra" style={{ '--k': 1.6 } as React.CSSProperties}><g className="d-sombra"><rect className="d-folha d-borda" x="194" y="12" width="154" height="192" rx="10" /></g><g clipPath="url(#ficha-6-recorte-1)"><rect className="d-salvia-suave" x="194" y="12" width="154" height="96" rx="0" /><rect className="d-folha" x="233" y="12" width="1.5" height="96" rx="0" /><rect className="d-folha" x="273" y="12" width="1.5" height="96" rx="0" /><rect className="d-folha" x="313" y="12" width="1.5" height="96" rx="0" /><rect className="d-folha" x="194" y="46" width="154" height="1.5" rx="0" /><rect className="d-folha" x="194" y="80" width="154" height="1.5" rx="0" /><circle className="d-salvia" cx="286" cy="62" r="11" /><rect className="d-musgo" x="250" y="56" width="40" height="12" rx="6" /><rect className="d-musgo" x="246" y="56" width="13" height="24" rx="6" /><rect className="d-floresta" x="268" y="42" width="5" height="16" rx="2.5" /><rect className="d-floresta" x="258" y="39" width="25" height="7" rx="3.5" /><path className="d-musgo" d="M252.5 86c2.6 3.4 4 5.4 4 7.4a4 4 0 0 1-8 0c0-2 1.4-4 4-7.4z" /></g></g>
                 <g className="d-entra" style={{ '--k': 2.4 } as React.CSSProperties}><text className="d-t" x="206" y="131">{t.desenhos[60]}</text><text className="d-t d-t--p d-t--600 d-t--suave" x="206" y="149">{t.desenhos[12]}</text><rect className="d-nevoa" x="206" y="166" width="101" height="22" rx="11" /><text className="d-t d-t--p d-t--suave d-t--meio" x="256.5" y="181.26">{t.desenhos[61]}</text></g>
                 <g className="d-entra" style={{ '--k': 3.2 } as React.CSSProperties}><g className="d-sombra d-sombra--alta"><circle className="d-cor" cx="326" cy="34" r="14" /></g><path className="d-ic d-ic--claro" transform="translate(317.5 25.5) scale(1.06)" d="M2.6 5h2.3l1.1-1.6h4L11.1 5h2.3v7.6H2.6zM8 6.6a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 0 0 0-4.6z" /></g>
               </svg>
@@ -237,7 +237,7 @@ const Ferramentas: React.FC = () => {
                 <path className="d-ic d-ic--verde" transform="translate(18.5 18.5) scale(0.94)" d="M2.4 7.6L8 2.8l5.6 4.8M4 6.4v6.6h8V6.4M6.7 13V9.6h2.6V13" />
                 <text className="d-t d-t--m d-t--800" x="49" y="31">{t.desenhos[12]}</text>
                 <rect className="d-salvia-suave" x="269" y="15" width="79" height="22" rx="11" />
-                <circle className="d-floresta" cx="282.86" cy="26" r="3.5" />
+                <circle className="d-floresta" cx="282.85" cy="26" r="3.5" />
                 <text className="d-t d-t--p d-t--verde d-t--meio" x="314.5" y="30.26">{t.desenhos[71]}</text>
                 <g className="d-sombra"><rect className="d-folha d-borda" x="12" y="48" width="138" height="156" rx="10" /></g>
                 <circle className="d-trilho" cx="81" cy="111" r="35" />
@@ -275,7 +275,7 @@ const Ferramentas: React.FC = () => {
             </li>
             <li className="ficha">
               <svg className="desenho" viewBox="0 0 360 216" aria-hidden="true">
-                <defs><clipPath id="rec-10-1"><path d="M12.5 42H347.5V134H12.5V42z" /></clipPath></defs>
+                <defs><clipPath id="ficha-10-recorte-1"><path d="M12.5 42H347.5V134H12.5V42z" /></clipPath></defs>
                 <g className="d-sombra"><rect className="d-folha d-borda" x="12" y="12" width="336" height="192" rx="12" /></g>
                 <circle className="d-linho" cx="27" cy="27" r="3" />
                 <circle className="d-linho" cx="37" cy="27" r="3" />
@@ -283,7 +283,7 @@ const Ferramentas: React.FC = () => {
                 <rect className="d-nevoa" x="58" y="17" width="158" height="20" rx="10" />
                 <path className="d-ic d-ic--verde" transform="translate(65 20.5) scale(0.81)" d="M4.3 7.4h7.4v5.8H4.3zM5.9 7.4V5.6a2.1 2.1 0 0 1 4.2 0v1.8" />
                 <text className="d-t d-t--p d-t--600" x="83" y="31.26">{t.desenhos[83]}</text>
-                <g clipPath="url(#rec-10-1)"><rect className="d-salvia-suave" x="12" y="42" width="336" height="92" rx="0" /><circle className="d-dourado" cx="296" cy="72" r="13" /><path className="d-salvia" d="M12 134V112C60 92 104 96 150 108S250 124 348 86V134z" /><path className="d-musgo" d="M12 134v-8c70-20 130-10 190-2s100-2 146-18v28z" /></g>
+                <g clipPath="url(#ficha-10-recorte-1)"><rect className="d-salvia-suave" x="12" y="42" width="336" height="92" rx="0" /><circle className="d-dourado" cx="296" cy="72" r="13" /><path className="d-salvia" d="M12 134V112C60 92 104 96 150 108S250 124 348 86V134z" /><path className="d-musgo" d="M12 134v-8c70-20 130-10 190-2s100-2 146-18v28z" /></g>
                 <text className="d-t d-t--m d-t--800" x="28" y="70">{t.desenhos[64]}</text>
                 <g className="d-entra" style={{ '--k': 1 } as React.CSSProperties}><rect className="d-campo" x="22" y="146" width="98" height="46" rx="9" /><text className="d-t d-t--p d-t--600 d-t--suave" x="33" y="164">{t.desenhos[84]}</text><text className="d-t" x="33" y="182">{t.desenhos[85]}</text></g>
                 <g className="d-entra" style={{ '--k': 1.6 } as React.CSSProperties}><rect className="d-campo" x="126" y="146" width="98" height="46" rx="9" /><text className="d-t d-t--p d-t--600 d-t--suave" x="137" y="164">{t.desenhos[86]}</text><text className="d-t" x="137" y="182">{t.desenhos[87]}</text></g>
@@ -300,7 +300,7 @@ const Ferramentas: React.FC = () => {
                 <g className="d-entra" style={{ '--k': 0.4 } as React.CSSProperties}><circle className="d-cor" cx="24" cy="43" r="7" /><circle className="d-branca" cx="24" cy="43" r="2.6" /></g>
                 <g className="d-entra" style={{ '--k': 0.8 } as React.CSSProperties}><g className="d-sombra"><rect className="d-folha d-borda" x="44" y="14" width="304" height="58" rx="10" /></g><text className="d-t" x="58" y="40">{t.desenhos[89]}</text><text className="d-t d-t--p d-t--600 d-t--suave" x="58" y="58">{t.desenhos[90]}</text><rect className="d-nevoa" x="269" y="23" width="69" height="22" rx="11" /><path className="d-ic d-ic--suave" transform="translate(277.37 27.5) scale(0.81)" d="M2.4 3.8h11.2v8.4H2.4zM2.6 4.4L8 8.6l5.4-4.2" /><text className="d-t d-t--p d-t--suave d-t--meio" x="312" y="38.26">{t.desenhos[91]}</text></g>
                 <g className="d-entra" style={{ '--k': 1.4 } as React.CSSProperties}><circle className="d-cor" cx="24" cy="107" r="7" /><circle className="d-branca" cx="24" cy="107" r="2.6" /></g>
-                <g className="d-entra" style={{ '--k': 1.8 } as React.CSSProperties}><g className="d-sombra"><rect className="d-folha d-borda" x="44" y="78" width="304" height="58" rx="10" /></g><text className="d-t" x="58" y="104">{t.desenhos[92]}</text><text className="d-t d-t--p d-t--600 d-t--suave" x="58" y="122">{t.desenhos[93]}</text><rect className="d-salvia-suave" x="238" y="87" width="100" height="22" rx="11" /><path className="d-ic d-ic--verde" transform="translate(246 91.5) scale(0.81)" d="M8 2.4a5.6 5.6 0 0 0-4.8 8.5l-.8 2.7 2.8-.8A5.6 5.6 0 1 0 8 2.4z" /><text className="d-t d-t--p d-t--verde d-t--meio" x="296.5" y="102.26">{t.desenhos[94]}</text></g>
+                <g className="d-entra" style={{ '--k': 1.8 } as React.CSSProperties}><g className="d-sombra"><rect className="d-folha d-borda" x="44" y="78" width="304" height="58" rx="10" /></g><text className="d-t" x="58" y="104">{t.desenhos[92]}</text><text className="d-t d-t--p d-t--600 d-t--suave" x="58" y="122">{t.desenhos[93]}</text><rect className="d-salvia-suave" x="238" y="87" width="100" height="22" rx="11" /><path className="d-ic d-ic--verde" transform="translate(246.01 91.5) scale(0.81)" d="M8 2.4a5.6 5.6 0 0 0-4.8 8.5l-.8 2.7 2.8-.8A5.6 5.6 0 1 0 8 2.4z" /><text className="d-t d-t--p d-t--verde d-t--meio" x="296.5" y="102.26">{t.desenhos[94]}</text></g>
                 <g className="d-entra" style={{ '--k': 2.4 } as React.CSSProperties}><circle className="d-cor" cx="24" cy="171" r="7" /><circle className="d-branca" cx="24" cy="171" r="2.6" /></g>
                 <g className="d-entra" style={{ '--k': 2.8 } as React.CSSProperties}><g className="d-sombra"><rect className="d-folha d-borda" x="44" y="142" width="304" height="58" rx="10" /></g><text className="d-t" x="58" y="168">{t.desenhos[95]}</text><text className="d-t d-t--p d-t--600 d-t--suave" x="58" y="186">{t.desenhos[96]}</text><rect className="d-nevoa" x="269" y="151" width="69" height="22" rx="11" /><path className="d-ic d-ic--suave" transform="translate(277.37 155.5) scale(0.81)" d="M2.4 3.8h11.2v8.4H2.4zM2.6 4.4L8 8.6l5.4-4.2" /><text className="d-t d-t--p d-t--suave d-t--meio" x="312" y="166.26">{t.desenhos[91]}</text></g>
               </svg>

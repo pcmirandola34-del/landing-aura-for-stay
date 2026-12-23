@@ -205,6 +205,10 @@ const COLHER = (animado, prefixo) => {
     // topo e as setas do carrossel não têm texto, então a letra deles não aparece
     const noDesenho = !!el.ownerSVGElement;
     const semTexto = !!el.closest('button.topo, button.seta');
+    // O controle da diária também não tem texto. O site manda todo campo herdar a
+    // letra da página (o preflight do Tailwind); avulso, o navegador lhe dá a letra
+    // de formulário. Nada se desenha com ela: a medida e o resto são comparados
+    const semLetra = el.matches('input[type="range"]');
     // Com "reduzir movimento", a animação acaba assim que começa. Fora da tela ela
     // fica em pausa (interface/descanso.js), no primeiro quadro ou já terminada,
     // conforme a hora em que a pausa chegou. Na tela, as duas páginas ficam iguais
@@ -213,6 +217,7 @@ const COLHER = (animado, prefixo) => {
       if (FORA.test(p) || (animado && ANDANDO.test(p)) || (emPausa && POSE.test(p))) continue;
       if (noDesenho && /^(display|vertical-align)$/.test(p)) continue;
       if (semTexto && /^(font-|line-height$|appearance$|top$|right$|bottom$|left$)/.test(p)) continue;
+      if (semLetra && /^(font-|line-height$)/.test(p)) continue;
       o[p] = c.getPropertyValue(p).replace(/url\((["'])[^"']*\/([^"'/]+)\1\)/g, 'url($2)').replace(new RegExp(`\\b${prefixo}`, 'g'), '');
       // Margem automática: o navegador ora devolve a medida, ora zero
       if (!pseudo && /^margin-/.test(p) && String(el.computedStyleMap().get(p)) === 'auto') o[p] = 'auto';
@@ -486,6 +491,19 @@ async function menu(browser) {
   conferir('"Pular para o conteúdo" leva à landing, sem contorno em volta de tudo', await page.evaluate(() => document.activeElement.id === 'conteudo' && getComputedStyle(document.activeElement).outlineStyle === 'none'));
   await page.keyboard.press('Tab');
   conferir('o Tab seguinte é o primeiro botão da landing', await page.evaluate(() => document.activeElement.matches('.hero__acoes a')), await page.evaluate(() => document.activeElement.textContent.trim()));
+  // O controle da diária desenha o foco no botão dele. A regra de foco do site
+  // (um contorno em todo :focus-visible, com !important) poria outro em volta
+  await page.evaluate(() => {
+    const alvo = document.querySelector('.conta__faixa');
+    alvo.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const todos = [...document.querySelectorAll('a[href], button, input, summary, [tabindex="0"]')].filter((e) => e.getClientRects().length);
+    todos[todos.indexOf(alvo) - 1].focus({ preventScroll: true });
+  });
+  await page.keyboard.press('Tab');
+  await dormir(400);
+  const faixa = await page.evaluate(() => { const a = document.activeElement; return { nela: a.matches('.conta__faixa:focus-visible'), contorno: getComputedStyle(a).outlineStyle }; });
+  conferir('no controle da diária, o foco do teclado fica só no botão dele', faixa.nela && faixa.contorno === 'none', faixa);
+  await foto(page, 'menu-foco-na-diaria');
   semErros(page, 'menu');
   await page.close();
 
@@ -555,7 +573,9 @@ async function idioma(browser) {
   for (const largura of [1440, 390]) {
     const p = await abrir(browser, `${LA}/en/${ROTA}`, { largura, altura: 900, celular: largura < 800, midias: REDUZIR });
     const cortes = await p.evaluate((s) => [...document.querySelectorAll(`${s} main :is(h1,h2,h3,h4,p,a,span,b,i,em,strong,small,dt,dd,summary,label,output)`)].filter((e) => {
-      if (e.closest('.fichas-janela') || !e.getClientRects().length || e.classList.contains('visualmente-oculto')) return false;
+      // Os desenhos de enfeite cortam de propósito: no mapa do topo, a reserva que
+      // passa do último dia some na borda do calendário, como no sistema
+      if (e.closest('.fichas-janela, [aria-hidden="true"]') || !e.getClientRects().length || e.classList.contains('visualmente-oculto')) return false;
       const c = getComputedStyle(e);
       return (c.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) || e.getBoundingClientRect().right > innerWidth + 1;
     }).map((e) => `${e.className || e.tagName}: ${e.textContent.slice(0, 40)}`), CAIXA);

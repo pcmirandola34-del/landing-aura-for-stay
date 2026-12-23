@@ -45,6 +45,9 @@ ${CAIXA} .fundo-brilho { position: sticky; inset: 0 auto auto; height: 100vh; }
 /* O site desenha o contorno do foco com !important */
 ${CAIXA} [tabindex="-1"]:focus { outline: none !important; }
 ${CAIXA} .fichas-janela:focus-visible { outline-offset: -2px !important; }
+/* O controle da diária mostra o foco no botão dele (::-webkit-slider-thumb). Sem
+   isto, a regra do site desenha outro contorno, em volta do controle inteiro */
+${CAIXA} .conta__faixa:focus-visible { outline: none !important; }
 /* Só no instante em que o JavaScript assume a página pronta (HomioStayPage.tsx) */
 ${CAIXA}.ligando *,
 ${CAIXA}.ligando *::before,

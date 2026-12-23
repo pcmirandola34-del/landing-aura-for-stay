@@ -1,6 +1,6 @@
 // Gerado de interface/cena.js do repositório landing-aura-for-stay (scripts/site-novo/gerar.cjs).
 //
-// Homio Stay — sistema de interface: cena da rolagem
+// Homio Stay, sistema de interface: cena da rolagem
 //
 // O que acompanha a rolagem, tudo no mesmo quadro (leituras antes, escritas depois):
 //   - o botão de voltar ao topo aparece depois do topo, com um anel em volta
