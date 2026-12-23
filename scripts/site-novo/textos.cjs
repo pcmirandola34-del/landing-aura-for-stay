@@ -46,7 +46,7 @@ module.exports = {
       ['botaoComo', 'Ver como funciona', 'See how it works'],
       ['prova',
         'A partir de R$ 147 por mês, sem contrato de fidelidade. Para a sua hospedagem, para os seus hóspedes e para você, gestor.',
-        'From R$ 147 per month, with no lock-in contract. For your property, your guests, and you, the manager.'],
+        'From R$ 147 per month, with no lock\u2011in contract. For your property, your guests, and you, the manager.'],
 
       // O mapa de reservas: nomes, datas e canais de exemplo
       ...exemplos('mapa', [
@@ -120,11 +120,20 @@ module.exports = {
       ['revenue.itens.1', 'Regras automáticas', 'Automated rules'],
       ['revenue.itens.2', 'Calendário visual', 'Visual calendar'],
 
+      // IMAGEM que muda com o idioma. O sistema só existe em português: a tela em
+      // inglês é uma reprodução traduzida da tela real (scripts/marca/tela-em-ingles.cjs).
+      // Vale para o src e para o srcset do <img>, escritos aqui como estão no index.html;
+      // o gerador troca cada endereço de assets/ pelo do site
+      ['telas.financeiro', 'assets/telas/financeiro-720.webp', 'assets/telas/financeiro-en-720.webp'],
+      ['telas.financeiroTamanhos',
+        'assets/telas/financeiro-720.webp 720w, assets/telas/financeiro-1200.webp 1200w',
+        'assets/telas/financeiro-en-720.webp 720w, assets/telas/financeiro-en-1200.webp 1200w'],
+
       // As artes ao lado de cada frente: a tela do financeiro e os três desenhos
       ...exemplos('artes', [
-        // A tela real do financeiro
+        // A tela real do financeiro (no inglês, a reprodução traduzida dela)
         ['Financeiro', 'Finance'],
-        ['Tela real do sistema', 'Actual system screen'],
+        ['Tela real do sistema', 'System screen, translated'],
         ['Tela do financeiro: fluxo de caixa dos próximos 12 meses, com o realizado e o previsto por mês',
           'Finance screen: cash flow for the next 12 months, with actual and forecast amounts per month'],
         // As mensagens, na ordem da estadia
@@ -210,7 +219,7 @@ module.exports = {
       ['suporte.texto',
         'Chat e email em horário comercial para todos os planos. Suporte prioritário via WhatsApp para Core e Max.',
         'Chat and email during business hours for all plans. Priority WhatsApp support for Core and Max.'],
-      ['contrato.titulo', 'Sem contrato de fidelidade', 'No lock-in contract'],
+      ['contrato.titulo', 'Sem contrato de fidelidade', 'No lock\u2011in contract'],
       ['contrato.texto',
         'Você contrata mês a mês e pode cancelar a qualquer momento, sem multa.',
         'Month-to-month subscription, cancel anytime, no penalties.'],
@@ -428,7 +437,7 @@ module.exports = {
         'Full setup with dedicated support. Includes data migration, channel configuration and team training.'],
       ['onboarding.preco', 'R$ 197', 'R$ 197'],
       // "No credit card required to start", do inglês do Aura, não entra: o checkout cobra na hora
-      ['nota1', 'Sem contrato de fidelidade. Cancele quando quiser.', 'No lock-in contract. Cancel anytime.'],
+      ['nota1', 'Sem contrato de fidelidade. Cancele quando quiser.', 'No lock\u2011in contract. Cancel anytime.'],
       ['nota2',
         'A contratação acontece no checkout do Aura for Stay, o nome anterior da Homio Stay.',
         'Sign-up happens at the Aura for Stay checkout, the former name of Homio Stay.'],
@@ -456,7 +465,7 @@ module.exports = {
       ['perguntas.3.r',
         'Sim, a partir do plano Core. Calendários, equipes e finanças de múltiplas propriedades em uma tela única.',
         'Yes, starting from the Core plan. Calendars, teams and finances for multiple properties on a single screen.'],
-      ['perguntas.4.p', 'Existe fidelidade ou contrato mínimo?', 'Is there a minimum contract or lock-in period?'],
+      ['perguntas.4.p', 'Existe fidelidade ou contrato mínimo?', 'Is there a minimum contract or lock\u2011in period?'],
       ['perguntas.4.r',
         'Não. Você contrata mês a mês e pode cancelar a qualquer momento, sem multa.',
         'No. Month-to-month subscription, cancel anytime, no penalties.'],

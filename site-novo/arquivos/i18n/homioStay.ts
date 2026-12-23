@@ -111,6 +111,10 @@ const pt = {
         'Calendário visual',
       ],
     },
+    telas: {
+      financeiro: '/homio-stay/financeiro-720.webp',
+      financeiroTamanhos: '/homio-stay/financeiro-720.webp 720w, /homio-stay/financeiro-1200.webp 1200w',
+    },
     artes: [
       'Financeiro',
       'Tela real do sistema',
@@ -598,7 +602,7 @@ const en: typeof pt = {
     subtitulo: 'Complete PMS, channel manager, your own direct-booking website and financial management. All in one platform, built for every type of accommodation.',
     botao: 'See the plans',
     botaoComo: 'See how it works',
-    prova: 'From R$ 147 per month, with no lock-in contract. For your property, your guests, and you, the manager.',
+    prova: 'From R$ 147 per month, with no lock‑in contract. For your property, your guests, and you, the manager.',
     mapa: [
       'Calendar',
       'Own website',
@@ -690,9 +694,13 @@ const en: typeof pt = {
         'Visual calendar',
       ],
     },
+    telas: {
+      financeiro: '/homio-stay/financeiro-en-720.webp',
+      financeiroTamanhos: '/homio-stay/financeiro-en-720.webp 720w, /homio-stay/financeiro-en-1200.webp 1200w',
+    },
     artes: [
       'Finance',
-      'Actual system screen',
+      'System screen, translated',
       'Finance screen: cash flow for the next 12 months, with actual and forecast amounts per month',
       'Automated messages',
       'Active',
@@ -792,7 +800,7 @@ const en: typeof pt = {
       texto: 'Chat and email during business hours for all plans. Priority WhatsApp support for Core and Max.',
     },
     contrato: {
-      titulo: 'No lock-in contract',
+      titulo: 'No lock‑in contract',
       texto: 'Month-to-month subscription, cancel anytime, no penalties.',
     },
     artes: [
@@ -1110,7 +1118,7 @@ const en: typeof pt = {
       texto: 'Full setup with dedicated support. Includes data migration, channel configuration and team training.',
       preco: 'R$ 197',
     },
-    nota1: 'No lock-in contract. Cancel anytime.',
+    nota1: 'No lock‑in contract. Cancel anytime.',
     nota2: 'Sign-up happens at the Aura for Stay checkout, the former name of Homio Stay.',
   },
   duvidas: {
@@ -1134,7 +1142,7 @@ const en: typeof pt = {
         r: 'Yes, starting from the Core plan. Calendars, teams and finances for multiple properties on a single screen.',
       },
       {
-        p: 'Is there a minimum contract or lock-in period?',
+        p: 'Is there a minimum contract or lock‑in period?',
         r: 'No. Month-to-month subscription, cancel anytime, no penalties.',
       },
       {

@@ -13,6 +13,8 @@
 //
 // DE ONDE VEM O INGLÊS.
 //   - As seções: scripts/site-novo/textos.cjs, o MESMO dicionário do pacote do site.
+//     Vale também para imagem que muda com o idioma (a tela do financeiro): o src e
+//     o srcset dela estão no dicionário, com o arquivo do inglês.
 //     Este arquivo anda a página como o gerador do pacote anda (html.cjs): um texto
 //     com uma linha só no dicionário vale para todas as vezes em que aparece na
 //     seção; com várias linhas (o "S" de segunda, de sexta e de sábado), cada vez
@@ -126,7 +128,9 @@ function gerar() {
     for (const { name, value } of no.attrs || []) {
       const zap = quem !== daAvulsa && name === 'href' && value.startsWith('https://wa.me/'); // a mensagem pronta muda com o idioma
       const meta = no.tagName === 'meta' && name === 'content' && AVULSA.metas.includes(atributo(no, 'name') || atributo(no, 'property'));
-      if (!zap && !meta && !(TRADUZIDOS.has(name) && value)) continue;
+      // Imagem que muda com o idioma: o endereço dela (src ou srcset) está no dicionário
+      const imagem = (name === 'src' || name === 'srcset') && quem.conhece(value);
+      if (!zap && !meta && !imagem && !(TRADUZIDOS.has(name) && value)) continue;
       const ingles = quem.traduzir(value);
       if (ingles === null) { falta(quem, value, lugar.startLine); continue; }
       const onde = lugar.attrs[name];

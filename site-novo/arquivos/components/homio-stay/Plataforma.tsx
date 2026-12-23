@@ -42,7 +42,7 @@ const Plataforma: React.FC = () => {
               <div className="arte arte--tela">
                 <div className="arte__barra" aria-hidden="true"><span className="arte__pontos"><i /><i /><i /></span><span className="arte__titulo">{t.artes[0]}</span><span className="arte__selo">{t.artes[1]}</span></div>
                 <div className="tela">
-                  <img sizes="(max-width: 640px) 570px, (max-width: 960px) min(580px, calc(100vw - 116px)), min(560px, calc(50vw - 60px))" srcSet="/homio-stay/financeiro-720.webp 720w, /homio-stay/financeiro-1200.webp 1200w" src="/homio-stay/financeiro-720.webp" width="1200" height="675" alt={t.artes[2]} loading="lazy" decoding="async" />
+                  <img sizes="(max-width: 640px) 570px, (max-width: 960px) min(580px, calc(100vw - 116px)), min(560px, calc(50vw - 60px))" srcSet={t.telas.financeiroTamanhos} src={t.telas.financeiro} width="1200" height="675" alt={t.artes[2]} loading="lazy" decoding="async" />
                 </div>
               </div>
             </div>

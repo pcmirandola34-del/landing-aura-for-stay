@@ -118,7 +118,7 @@
 .homio-stay .secao__intro { margin: 0; font-size: clamp(16px, 0.4vw + 14.72px, 18px); font-weight: 500; line-height: 1.625; }
 
 /* ─── Grifo: a expressão que carrega o sentido do título ─── */
-.homio-stay .grifo { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 600; font-size: 1.16em; line-height: 1; letter-spacing: -0.01em; color: var(--destaque); }
+.homio-stay .grifo { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 600; font-size: 1.16em; line-height: 0; letter-spacing: -0.01em; color: var(--destaque); }
 
 /* ─── Topo (hero) ─── */
 .homio-stay .hero { position: relative; isolation: isolate; overflow: hidden; overflow: clip; padding: calc(var(--cabecalho) + clamp(32px, min(4vw + 32px, 10vh), 84px)) 0 clamp(56px, 4vw + 38px, 96px); background: var(--cena-hero); color: var(--texto); }
@@ -419,7 +419,7 @@
 .homio-stay .conta__via:last-child { border-bottom: 1px solid var(--borda); }
 .homio-stay .conta .conta__nome { grid-area: nome; margin: 0; font-size: clamp(18px, 0.4vw + 16.48px, 22px); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: var(--texto); }
 .homio-stay .conta__nome span { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--texto-suave); }
-.homio-stay .conta__barra { grid-area: barra; position: relative; height: clamp(22px, 1.6vw + 8px, 30px); overflow: hidden; overflow: clip; border-radius: 8px; background: linear-gradient(to right, transparent calc(100% - 1px), var(--borda) 0) 0 0 / 25% 100%, var(--superficie); }
+.homio-stay .conta__barra { grid-area: barra; position: relative; height: clamp(22px, 1.6vw + 8px, 30px); overflow: hidden; overflow: clip; border-radius: 8px; background: linear-gradient(var(--borda), var(--borda)) 25% 0 / 1px 100% no-repeat, linear-gradient(var(--borda), var(--borda)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--borda), var(--borda)) 75% 0 / 1px 100% no-repeat, var(--superficie); }
 .homio-stay .conta__parte { position: absolute; inset: 0; border-radius: 0 8px 8px 0; transform: translateX(calc((var(--tamanho) * var(--entrada) - 1) * 100%)); }
 .homio-stay .conta__parte--voce { border-radius: 0; background: var(--destaque); transform: translateX(calc((var(--tamanho) * var(--entrada) * (1 - var(--taxa)) - 1) * 100%)); }
 .homio-stay .conta__parte--ota { background: repeating-linear-gradient(135deg, var(--desenho-linha) 0 2px, var(--desenho-folha) 2px 7px); }

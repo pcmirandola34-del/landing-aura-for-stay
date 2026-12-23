@@ -141,7 +141,18 @@ function componente([nome, seletor, doc], achar, publico) {
 
 /* ── Textos ──────────────────────────────────────────────────────── */
 
-function arvore(coluna) {
+// Um valor do dicionário que é endereço de imagem ("assets/a.webp", ou a lista de um
+// srcset, "assets/a-720.webp 720w, assets/a-1200.webp 1200w") vai para o site com os
+// endereços de lá, e os arquivos entram no pacote
+const eImagem = (valor) => /^assets\/[\w./-]+(\s|,|$)/.test(valor);
+function imagemNoSite(valor, publico, quem) {
+  return valor.split(',').map((parte) => parte.trim()).filter(Boolean).map((parte) => {
+    const [endereco, ...medida] = parte.split(/\s+/);
+    return [publico(endereco, quem), ...medida].join(' ');
+  }).join(', ');
+}
+
+function arvore(coluna, publico) {
   const tudo = {};
   for (const { secao, textos } of Object.values(TEXTOS)) {
     if (tudo[secao]) throw new Error(`textos.cjs: dois componentes com a seção "${secao}".`);
@@ -152,7 +163,7 @@ function arvore(coluna) {
       passos.forEach((p, i) => {
         if (i === passos.length - 1) {
           if (no[p] !== undefined) throw new Error(`textos.cjs: ${secao}.${linha[0]} está repetido.`);
-          no[p] = linha[coluna];
+          no[p] = eImagem(linha[coluna]) ? imagemNoSite(linha[coluna], publico, `textos.cjs, ${secao}.${linha[0]}`) : linha[coluna];
         } else {
           no = no[p] = no[p] || (/^\d+$/.test(passos[i + 1]) ? [] : {});
           if (typeof no === 'string') throw new Error(`textos.cjs: ${secao}.${linha[0]} passa por uma chave que já é um texto.`);
@@ -175,11 +186,12 @@ function literal(valor, recuo = '') {
   return `{\n${Object.entries(valor).map(([k, v]) => `${dentro}${k}: ${literal(v, dentro)},\n`).join('')}${recuo}}`;
 }
 
-function textos() {
+function textos(publico) {
   for (const [nome, { textos: linhas }] of Object.entries(TEXTOS)) {
     if (!COMPONENTES.some((c) => c[0] === nome)) throw new Error(`textos.cjs: o bloco ${nome} não é de nenhum componente (COMPONENTES, em gerar.cjs).`);
     for (const [chave, pt, en] of linhas) {
       if (!pt || !en) throw new Error(`textos.cjs: ${nome}.${chave} sem um dos idiomas.`);
+      if (eImagem(pt) !== eImagem(en)) throw new Error(`textos.cjs: ${nome}.${chave} é imagem num idioma e texto no outro.`);
       if (/[—–]/.test(pt + en)) throw new Error(`textos.cjs: ${nome}.${chave} tem travessão.`);
       if (!/^[A-Za-z_]\w*(\.(\d+|[A-Za-z_]\w*))*$/.test(chave)) throw new Error(`textos.cjs: a chave "${chave}", de ${nome}, não serve de nome no TypeScript.`);
     }
@@ -196,9 +208,9 @@ function textos() {
  *
  * Regra de copy da casa: sem travessão. Vírgula ou ponto no lugar.
  */
-const pt = ${literal(arvore(1))};
+const pt = ${literal(arvore(1, publico))};
 
-const en: typeof pt = ${literal(arvore(2))};
+const en: typeof pt = ${literal(arvore(2, publico))};
 
 export const ${DICIONARIO}: Dicionario<typeof pt> = { pt, en };
 `;
@@ -236,7 +248,7 @@ function montar() {
   const ancoraDoMenu = (moldeDaPagina.match(/ANCORA_AGENDA = '([\w-]+)'/) || [])[1];
   if (!ancoraDoMenu || !ids.has(ancoraDoMenu)) throw new Error(`moldes/${PAGINA}.tsx: o botão de agendar do menu leva a #${ancoraDoMenu}, que não existe na página.`);
 
-  pacote.set(`${I18N}.ts`, textos());
+  pacote.set(`${I18N}.ts`, textos(publico));
   pacote.set(`${PASTA}/estilo.css`, css.converter(folhasDeEstilo(pagina).map((nome) => ({ nome, texto: ler(nome) })), { publico }));
   for (const nome of PARTES) pacote.set(`${PASTA}/interface/${nome}.js`, js.converter(nome, ler(`interface/${nome}.js`)));
   pacote.set(`${PASTA}/interface/index.js`, ler('scripts/site-novo/moldes/index.js'));

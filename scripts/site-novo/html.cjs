@@ -176,6 +176,11 @@ function converter(no, { nome, textos, publico }) {
     }
     if (TRADUZIDOS.has(name) && value) return `${name}=${traduzir(value, el.sourceCodeLocation.startLine)}`;
     if (name === 'href') return link(value, el);
+    // Imagem que muda com o idioma: o endereço está em textos.cjs, com o do inglês
+    // (o gerador já pôs no dicionário os endereços do site)
+    if ((name === 'src' || name === 'srcset') && chavesDe.has(value)) {
+      return `${name === 'srcset' ? 'srcSet' : 'src'}=${traduzir(value, el.sourceCodeLocation.startLine)}`;
+    }
     if (name === 'src') {
       if (!value.startsWith('assets/')) throw new Error(`${onde(el)}: imagem ${value}: só de assets/.`);
       return `src="${publico(value, onde(el))}"`;
