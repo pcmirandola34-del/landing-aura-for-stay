@@ -1,0 +1,15 @@
+# O que não sobe para a Vercel. Lá fica só a página: index.html, 404.html, css/, tema/,
+# interface/, cabecalho-homio/ e assets/ (marca, fontes e telas). O resto continua no git.
+# Escrita igual à do .gitignore.
+
+# Documentos do projeto
+*.md
+/decisoes/
+/resumos/
+
+# Ferramentas e o que elas geram
+/scripts/
+/.tmp/
+
+# O pacote da landing para o site da Homio (React): vai para lá, não para esta página
+/site-novo/

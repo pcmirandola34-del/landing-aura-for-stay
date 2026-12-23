@@ -1,0 +1,12 @@
+# O que as ferramentas de scripts/ geram: fotos, relatórios, rascunhos, perfil do Chrome
+.tmp/
+
+# Dependências das sondas com Puppeteer (scripts/sonda/): npm install --prefix scripts/sonda
+scripts/sonda/node_modules/
+
+# Dependências do gerador do pacote para o site da Homio: npm install --prefix scripts/site-novo
+scripts/site-novo/node_modules/
+
+# Arquivos do sistema e do editor
+Thumbs.db
+.DS_Store
