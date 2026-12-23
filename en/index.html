@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<!-- GERADO do index.html por scripts/idioma/ingles.cjs: não editar à mão. -->
+<html lang="en" data-tema="claro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homio Stay | Management system for inns and vacation rentals</title>
+  <meta name="description" content="Complete PMS, channel manager, your own website with direct bookings and financial management on a single platform. For inns, boutique hotels and vacation rentals, from R$ 147 per month." />
+  <!-- A página tem um tema só, o claro, também para quem usa o navegador no escuro -->
+  <meta name="color-scheme" content="only light" />
+  <!-- O topo da página é a cena escura do hero: a barra do navegador acompanha -->
+  <meta name="theme-color" content="#0a0a12" />
+  <!-- Ícone da aba: o símbolo da Homio colorido na aba clara, o branco na escura -->
+  <link rel="icon" type="image/png" href="../assets/marca/favicon.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" href="../assets/marca/favicon-escuro.png" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="../assets/marca/icone-celular.png" />
+  <!-- O que aparece ao compartilhar o link. Só vale para esta página avulsa: no site
+       da Homio, quem escreve estas etiquetas é ele. O endereço e a imagem entram
+       quando a página for para a Vercel (TAREFAS.md) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Homio" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Homio Stay | Management system for inns and vacation rentals" />
+  <meta property="og:description" content="Complete PMS, channel manager, your own website with direct bookings and financial management on a single platform." />
+  <meta name="twitter:card" content="summary" />
+
+  <!--
+    Roda antes de a página aparecer:
+    - a classe "js" liga as animações de entrada (sem JS, tudo aparece parado e visível);
+    - recarregar sempre começa do topo (o navegador não devolve a rolagem antiga;
+      ao voltar pelo navegador, quem devolve é o interface/chegada.js);
+    - um #âncora vindo de link é guardado e tirado do endereço: a página rola até
+      ele com animação, e recarregar depois não pula para lá.
+  -->
+  <script>
+    (function () {
+      var raiz = document.documentElement;
+      raiz.classList.add('js');
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      if (location.hash.length > 1) {
+        window.homioAncora = location.hash;
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+      // Se o sistema de interface falhar (não carregou ou deu erro), mostra tudo sem animação.
+      // O revelar.js conta à parte: sem ele o resto funciona, mas nada apareceria ao rolar.
+      var semEntradas = false;
+      window.addEventListener('error', function (e) {
+        var de = (e.target && e.target.src) || e.filename || '';
+        if (de.indexOf('interface/revelar.js') > -1) semEntradas = true;
+      }, true);
+      // Conta a partir do DOMContentLoaded, que só acontece depois de os scripts rodarem:
+      // uma rede lenta atrasa tudo junto e não dispara isto à toa.
+      document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () { if (!window.homioPronto || semEntradas) raiz.classList.remove('js'); }, 1000);
+      });
+    })();
+  </script>
+  <!-- A letra do grifo do título aparece na primeira tela: vem junto com o HTML -->
+  <link rel="preload" href="../assets/fontes/cormorant-garamond-italico.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Montserrat: a letra do site da Homio, em todos os pesos que a página usa -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tema/tema.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../interface/interface.css" />
+  <!-- Prévia do cabeçalho do site da Homio: não faz parte da landing -->
+  <link rel="stylesheet" href="../cabecalho-homio/cabecalho.css" />
+</head>
+<body>
+
+  <!--
+    Landing page da Homio Stay: o sistema de gestão de hospedagem que até aqui se
+    chamava Aura for Stay (auraforstay.com.br). PMS, channel manager, site próprio
+    com reservas diretas e financeiro numa plataforma só. Os textos, os preços e
+    os números são os que o site do Aura publica (decisoes/landing-homio-stay.md).
+
+    A ordem das seções segue o roteiro das landings de produto da Homio:
+
+      topo  →  plataforma  →  reservas diretas  →  depoimento  →  para quem  →
+      ferramentas  →  planos  →  dúvidas  →  agendar
+
+    Pastas:
+      tema/       as cores da página e das cenas escuras, todas em variáveis
+      interface/  sistema de interface: rolagem, entradas, física,
+                  adaptação ao tamanho da janela, carrossel, dúvidas
+      css/        layout e componentes da página
+      cabecalho-homio/  prévia do cabeçalho do site, que não é da landing
+
+    A landing vai morar dentro do site da Homio (decisoes/site-da-homio.md). Ela
+    vai do <main> ao botão de voltar ao topo; o cabeçalho e o rodapé daqui são os
+    do site, lá. O pacote pronto para ele, em site-novo/, é gerado a partir deste
+    arquivo: mexeu aqui, rodar  node scripts/site-novo/gerar.cjs
+
+    A página é clara, com um tema só. class="cena-escura": o bloco é escuro
+    (topo, reservas diretas e cartão de agendar), como no site da Homio. As cores
+    de dentro dele são as das cenas escuras (tema/tema.css).
+  -->
+
+  <div class="fundo-brilho" aria-hidden="true"></div>
+
+  <!-- ═══ CABEÇALHO DO SITE DA HOMIO (prévia) ═══
+       Réplica do cabeçalho de www.homio.com.br, para ver a landing como ela fica
+       dentro do site. Não é da landing: no site aparece o de verdade, e o pacote
+       (site-novo/) não leva este trecho. Estilos, medidas e comportamento na
+       pasta cabecalho-homio/. O botão de agendar leva ao fim desta página, como
+       nas páginas de segmento do site. -->
+  <a href="#conteudo" class="cabecalho__pular">Skip to content</a>
+  <header class="cabecalho">
+    <div class="cabecalho__miolo">
+      <a href="https://www.homio.com.br/en" class="cabecalho__logo" aria-label="Homio, home page">
+        <img src="../assets/marca/homio-logo-branco.png" alt="" width="331" height="84" />
+        <img src="../assets/marca/homio-logo.png" alt="" width="331" height="84" class="cabecalho__logo-papel" />
+      </a>
+
+      <nav class="cabecalho__menu" aria-label="Homio site menu">
+        <div class="cabecalho__produto">
+          <button type="button" class="cabecalho__item" aria-expanded="false" aria-controls="cabecalho-produto">Product <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <div class="cabecalho__painel" id="cabecalho-produto">
+            <a href="https://www.homio.com.br/en/saiba-mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v11M12 5v6M18 5v14" /></svg>Sales Management</a>
+            <a href="https://www.homio.com.br/en/conversas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg>Conversations Hub</a>
+            <a href="https://www.homio.com.br/en/ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" /></svg>Artificial Intelligence</a>
+            <a href="https://www.homio.com.br/en/dados-analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3" /></svg>Data &amp; Analytics</a>
+          </div>
+        </div>
+        <a href="https://www.homio.com.br/en/saiba-mais" class="cabecalho__item">How it works</a>
+        <a href="https://www.homio.com.br/en/precos" class="cabecalho__item">Pricing</a>
+        <a href="https://www.homio.com.br/en/parceiros" class="cabecalho__item">Partners</a>
+        <a href="https://www.homio.com.br/en/blog" class="cabecalho__item">Blog</a>
+      </nav>
+
+      <div class="cabecalho__acoes">
+        <a href="../index.html" class="cabecalho__idioma" hreflang="pt-BR" aria-label="Change language: Português"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" /></svg>PT</a>
+        <a href="https://app.homio.com.br" class="cabecalho__entrar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>Log in</a>
+        <a href="#agendar" class="cabecalho__agendar">Book a demo</a>
+      </div>
+
+      <button type="button" class="cabecalho__abrir" aria-label="Open menu" aria-expanded="false" aria-controls="cabecalho-gaveta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 6h16M4 18h16" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- O mesmo menu, no celular: um painel de tela cheia -->
+  <div class="gaveta" id="cabecalho-gaveta" role="dialog" aria-modal="true" aria-label="Homio site menu" hidden>
+    <div class="gaveta__topo">
+      <a href="https://www.homio.com.br/en" aria-label="Homio, home page"><img src="../assets/marca/homio-logo.png" alt="" width="331" height="84" /></a>
+      <button type="button" class="gaveta__fechar" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+    </div>
+    <div class="gaveta__itens">
+      <button type="button" class="gaveta__item" aria-expanded="false" aria-controls="gaveta-produto">Product <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+      <div class="gaveta__sub" id="gaveta-produto" hidden>
+        <a href="https://www.homio.com.br/en/saiba-mais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v11M12 5v6M18 5v14" /></svg>Sales Management</a>
+        <a href="https://www.homio.com.br/en/conversas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg>Conversations Hub</a>
+        <a href="https://www.homio.com.br/en/ia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM2 14h2M20 14h2M15 13v2M9 13v2" /></svg>Artificial Intelligence</a>
+        <a href="https://www.homio.com.br/en/dados-analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3" /></svg>Data &amp; Analytics</a>
+      </div>
+      <a href="https://www.homio.com.br/en/saiba-mais" class="gaveta__item">How it works</a>
+      <a href="https://www.homio.com.br/en/precos" class="gaveta__item">Pricing</a>
+      <a href="https://www.homio.com.br/en/parceiros" class="gaveta__item">Partners</a>
+      <a href="https://www.homio.com.br/en/blog" class="gaveta__item">Blog</a>
+      <a href="https://app.homio.com.br" class="gaveta__item gaveta__item--entrar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>Log in</a>
+      <a href="../index.html" class="gaveta__idioma" hreflang="pt-BR" aria-label="Change language: Português"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" /></svg>PT</a>
+    </div>
+    <div class="gaveta__pe"><a href="#agendar" class="gaveta__agendar">Book a demo</a></div>
+  </div>
+
+  <!-- o id e o tabindex do main: o alvo do "pular para o conteúdo" em toda página do site -->
+  <main id="conteudo" tabindex="-1">
+    <!--
+      TEXTO. Regra do site da Homio: sem travessão (vírgula ou ponto no lugar).
+      Os textos são os do site do Aura for Stay, com "Aura" trocado por "Homio Stay"
+      no topo e nas partes principais (decisoes/landing-homio-stay.md). Os
+      depoimentos ficam como foram ditos.
+
+      class="grifo": a expressão que carrega o sentido do título, na letra do Aura
+      (Cormorant Garamond itálica). No máximo uma por título.
+
+      data-revelar: o elemento aparece com animação ao entrar na tela (interface/revelar.js).
+      Valores: (vazio) sobe; "esquerda" vem da esquerda; "zoom" cresce; "desfoque" sai do borrado.
+      data-adaptar: o bloco desliza até o lugar novo quando a janela muda de tamanho e
+      ele troca de lugar (interface/adaptacao.js). Todo data-revelar também faz isso.
+    -->
+
+    <!-- ═══ TOPO ═══
+         Título, a frase que diz o que é a Homio Stay e os dois caminhos: os planos,
+         com o preço à vista, e como funciona. Cena escura, sem foto. Ao lado (no
+         celular, embaixo), o mapa de reservas em 3D, que o mouse inclina
+         (interface/mapa.js). -->
+    <section class="hero cena-escura" id="topo" aria-labelledby="hero-titulo">
+      <div class="hero__fundo" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <div class="hero__texto">
+          <p class="tarja">Homio Stay</p>
+          <h1 class="titulo" id="hero-titulo" data-adaptar>
+            <span class="titulo__linha">Every property</span>
+            <span class="titulo__linha">runs better with <em class="grifo">Homio Stay.</em></span>
+          </h1>
+          <p class="hero__sub" data-adaptar>Complete PMS, channel manager, your own direct-booking website and financial management. All in one platform, built for every type of accommodation.</p>
+          <div class="hero__acoes" data-adaptar>
+            <a href="#planos" class="btn btn--primary btn--grande">See the plans</a>
+            <a href="#plataforma" class="btn btn--contorno btn--grande">See how it works
+              <svg class="btn__seta btn__seta--baixo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></a>
+          </div>
+          <p class="hero__prova" data-adaptar>From R$ 147 per month, with no lock-in contract. For your property, your guests, and you, the manager.</p>
+        </div>
+
+        <!-- O mapa de reservas: enfeite, feito com CSS. Os nomes e as datas são exemplos -->
+        <div class="mapa" aria-hidden="true">
+          <!-- cena dá a perspectiva; flutua respira; inclina segue o mouse (--bx, --by) -->
+          <div class="mapa__cena">
+            <div class="mapa__flutua">
+              <div class="mapa__inclina">
+                <div class="mapa__painel">
+                  <div class="mapa__barra">
+                    <span class="mapa__botoes"><i></i><i></i><i></i></span>
+                    <span class="mapa__titulo">Calendar</span>
+                    <ul class="mapa__legenda">
+                      <li class="mapa__canal mapa__canal--direto">Own website</li>
+                      <li class="mapa__canal mapa__canal--ota1">Airbnb</li>
+                      <li class="mapa__canal mapa__canal--ota2">Booking</li>
+                    </ul>
+                  </div>
+                  <div class="mapa__grade">
+                    <!-- Os dias: a inicial é texto; o número vem de um contador do CSS -->
+                    <div class="mapa__linha mapa__linha--dias">
+                      <span class="mapa__unidade"></span>
+                      <ol class="mapa__dias">
+                        <li>M</li>
+                        <li>T</li>
+                        <li>W</li>
+                        <li class="mapa__hoje">T</li>
+                        <li>F</li>
+                        <li>S</li>
+                        <li>S</li>
+                        <li>M</li>
+                        <li>T</li>
+                        <li>W</li>
+                        <li>T</li>
+                        <li>F</li>
+                      </ol>
+                    </div>
+                    <!-- Cada reserva: d é o dia da entrada (0 é o primeiro), n as noites, i a ordem de chegada -->
+                    <div class="mapa__linha">
+                      <span class="mapa__unidade">Chalet 01</span>
+                      <div class="mapa__trilho">
+                        <span class="mapa__reserva mapa__reserva--ota1" style="--d: -1; --n: 3; --i: 0"></span>
+                        <span class="mapa__reserva mapa__reserva--direto" style="--d: 4; --n: 4; --i: 2"><em>Ana</em></span>
+                        <span class="mapa__reserva mapa__reserva--ota2 mapa__reserva--fim" style="--d: 9; --n: 3; --i: 4"><em>Pedro</em></span>
+                      </div>
+                    </div>
+                    <div class="mapa__linha">
+                      <span class="mapa__unidade">Chalet 02</span>
+                      <div class="mapa__trilho">
+                        <span class="mapa__reserva mapa__reserva--ota2" style="--d: 0; --n: 2; --i: 1"></span>
+                        <span class="mapa__reserva mapa__reserva--direto mapa__reserva--nova" style="--d: 3; --n: 3; --i: 12"><em>Júlia</em></span>
+                        <span class="mapa__reserva mapa__reserva--ota1 mapa__reserva--tarde" style="--d: 7; --n: 4; --i: 5"><em>Rafael</em></span>
+                      </div>
+                    </div>
+                    <div class="mapa__linha">
+                      <span class="mapa__unidade">Garden Suite</span>
+                      <div class="mapa__trilho">
+                        <span class="mapa__reserva mapa__reserva--ota1" style="--d: 1; --n: 4; --i: 2"><em>Carla</em></span>
+                        <span class="mapa__reserva mapa__reserva--direto" style="--d: 5; --n: 3; --i: 4"><em>Marina</em></span>
+                        <span class="mapa__reserva mapa__reserva--ota2" style="--d: 9; --n: 2; --i: 6"></span>
+                      </div>
+                    </div>
+                    <div class="mapa__linha">
+                      <span class="mapa__unidade">Cabin 01</span>
+                      <div class="mapa__trilho">
+                        <span class="mapa__reserva mapa__reserva--direto" style="--d: -1; --n: 2; --i: 3"></span>
+                        <span class="mapa__reserva mapa__reserva--ota2" style="--d: 2; --n: 3; --i: 5"><em>Bruno</em></span>
+                        <span class="mapa__reserva mapa__reserva--direto mapa__reserva--tarde" style="--d: 6; --n: 5; --i: 7"><em>Helena</em></span>
+                      </div>
+                    </div>
+                    <div class="mapa__linha">
+                      <span class="mapa__unidade">Cabin 02</span>
+                      <div class="mapa__trilho">
+                        <span class="mapa__reserva mapa__reserva--direto" style="--d: 1; --n: 3; --i: 4"><em>Lucas</em></span>
+                        <span class="mapa__reserva mapa__reserva--ota1" style="--d: 5; --n: 2; --i: 6"></span>
+                        <span class="mapa__reserva mapa__reserva--ota2 mapa__reserva--fim" style="--d: 8; --n: 3; --i: 8"><em>Sofia</em></span>
+                      </div>
+                    </div>
+                    <div class="mapa__linha">
+                      <span class="mapa__unidade">Bungalow</span>
+                      <div class="mapa__trilho">
+                        <span class="mapa__reserva mapa__reserva--ota1" style="--d: 0; --n: 4; --i: 5"><em>Teresa</em></span>
+                        <span class="mapa__reserva mapa__reserva--ota2" style="--d: 6; --n: 2; --i: 7"></span>
+                        <span class="mapa__reserva mapa__reserva--direto" style="--d: 9; --n: 3; --i: 9"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- A etiqueta flutua à frente do painel: é a reserva roxa do Chalé 02 -->
+                <div class="mapa__etiqueta">
+                  <p class="mapa__estado">Direct booking</p>
+                  <p class="mapa__quem">Chalet 02 · 3 nights</p>
+                  <p class="mapa__valor">R$ 1,500 · no OTA commission</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PLATAFORMA ═══
+         As quatro funcionalidades do site do Aura, uma por bloco: número, rótulo,
+         título que diz tudo sem ler o resto, uma frase e um desenho ao lado. A
+         primeira mostra a tela real do financeiro; as outras três são desenhos,
+         com rótulos de exemplo. -->
+    <section class="secao plataforma" id="plataforma" aria-labelledby="plataforma-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>The platform</p>
+          <h2 id="plataforma-titulo" data-revelar="desfoque">Everything you need to run your property well is <em class="grifo">right here.</em></h2>
+          <p class="secao__intro" data-revelar>Every module was designed to eliminate a task you do manually today.</p>
+        </div>
+
+        <div class="jornada" aria-hidden="true" data-revelar><span>Booking</span><i></i><span>Post-stay</span></div>
+
+        <ol class="frentes" data-adaptar>
+          <li class="frente" data-revelar>
+            <span class="frente__n" aria-hidden="true">01</span>
+            <div class="frente__texto">
+              <p class="tarja">Financial management</p>
+              <h3>Every cent in. Every transfer out.</h3>
+              <p class="frente__lead">Revenue, expenses, <strong>owner payouts</strong> and cash flow in one place. No parallel spreadsheet.</p>
+              <ul class="chips">
+                <li>PDF reports</li>
+                <li>Export</li>
+                <li>Bank reconciliation</li>
+              </ul>
+            </div>
+            <div class="frente__arte">
+              <div class="arte arte--tela">
+                <div class="arte__barra" aria-hidden="true"><span class="arte__pontos"><i></i><i></i><i></i></span><span class="arte__titulo">Finance</span><span class="arte__selo">Actual system screen</span></div>
+                <div class="tela">
+                  <img src="../assets/telas/financeiro-720.webp" srcset="../assets/telas/financeiro-720.webp 720w, ../assets/telas/financeiro-1200.webp 1200w" sizes="(max-width: 640px) 570px, (max-width: 960px) min(580px, calc(100vw - 116px)), min(560px, calc(50vw - 60px))" width="1200" height="675" alt="Finance screen: cash flow for the next 12 months, with actual and forecast amounts per month" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="frente" data-revelar>
+            <span class="frente__n" aria-hidden="true">02</span>
+            <div class="frente__texto">
+              <p class="tarja">Automated communication</p>
+              <h3>Guests informed. You offline.</h3>
+              <p class="frente__lead">Booking confirmation, check-in reminder, access instructions and post-stay survey. <strong>All automatic</strong>, at exactly the right time.</p>
+              <ul class="chips">
+                <li>WhatsApp</li>
+                <li>Email</li>
+                <li>Custom templates</li>
+              </ul>
+            </div>
+            <div class="frente__arte" aria-hidden="true">
+              <div class="arte arte--stay">
+                <div class="arte__barra"><span class="arte__pontos"><i></i><i></i><i></i></span><span class="arte__titulo">Automated messages</span><span class="arte__estado">Active</span></div>
+                <div class="arte__corpo">
+                  <p class="arte__ctx"><b>Ana P.</b><span>Chalet 02 · March 12 to 14</span></p>
+                  <ol class="msgs">
+                    <li style="--k: 0">
+                      <b>Booking confirmed</b>
+                      <em class="enviada"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Sent</em>
+                      <span class="msgs__quando"><span class="canal"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19L4 20z" /></svg>WhatsApp</span>At the time of booking</span>
+                    </li>
+                    <li style="--k: 1">
+                      <b>Check-in reminder</b>
+                      <em class="enviada"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Sent</em>
+                      <span class="msgs__quando"><span class="canal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="M4.5 7.5l7.5 6 7.5-6" /></svg>Email</span>1 day before</span>
+                    </li>
+                    <li style="--k: 2">
+                      <b>Access instructions</b>
+                      <em class="enviada"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Sent</em>
+                      <span class="msgs__quando"><span class="canal"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19L4 20z" /></svg>WhatsApp</span>On arrival day</span>
+                    </li>
+                    <li style="--k: 3">
+                      <b>Post-stay survey</b>
+                      <em class="enviada"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Sent</em>
+                      <span class="msgs__quando"><span class="canal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="M4.5 7.5l7.5 6 7.5-6" /></svg>Email</span>1 day after check-out</span>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="frente" data-revelar>
+            <span class="frente__n" aria-hidden="true">03</span>
+            <div class="frente__texto">
+              <p class="tarja">Housekeeping &amp; maintenance</p>
+              <h3>Team aligned, even when you’re not there.</h3>
+              <p class="frente__lead">Housekeepers get the <strong>schedule on their phones</strong>. Maintenance is logged with photos. You track everything without calling anyone.</p>
+              <p class="frente__nota"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>The system generates the summary of rooms to be cleaned.</p>
+            </div>
+            <div class="frente__arte" aria-hidden="true">
+              <div class="arte arte--stay">
+                <div class="arte__barra"><span class="arte__pontos"><i></i><i></i><i></i></span><span class="arte__titulo">Housekeeping</span><span class="arte__selo">Today</span></div>
+                <div class="arte__corpo">
+                  <div class="quartos">
+                    <p class="arte__ctx"><b>Cleaning summary</b><span>4 units</span></p>
+                    <ul>
+                      <li style="--k: 0"><b>Chalet 01</b><em class="est est--pronto"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Ready</em></li>
+                      <li style="--k: 1"><b>Chalet 02</b><em class="est est--limpando">Being cleaned</em></li>
+                      <li style="--k: 2"><b>Garden Suite</b><em class="est est--limpar">To clean</em></li>
+                      <li style="--k: 3"><b>Cabin 03</b><em class="est est--limpar">To clean</em></li>
+                    </ul>
+                  </div>
+                  <div class="chamado">
+                    <span class="chamado__foto"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="2" /><path d="M3 19l5.5-6.5 4 4.5 3-3L21 19.5" /></svg></span>
+                    <p class="chamado__texto"><small>Maintenance · Chalet 02</small><b>Dripping faucet</b><span>Logged with photo</span></p>
+                    <em class="est est--aberto">Open</em>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="frente" data-revelar>
+            <span class="frente__n" aria-hidden="true">04</span>
+            <div class="frente__texto">
+              <p class="tarja">Revenue management</p>
+              <h3>The right price, at the right time.</h3>
+              <p class="frente__lead">Pricing rules based on <strong>seasonality, lead time and occupancy</strong>. No manual monitoring needed.</p>
+              <ul class="chips">
+                <li>Dynamic rates</li>
+                <li>Automated rules</li>
+                <li>Visual calendar</li>
+              </ul>
+            </div>
+            <div class="frente__arte" aria-hidden="true">
+              <div class="arte arte--stay">
+                <div class="arte__barra"><span class="arte__pontos"><i></i><i></i><i></i></span><span class="arte__titulo">Rates</span><span class="arte__estado">Active rules</span></div>
+                <div class="arte__corpo">
+                  <p class="arte__ctx"><b>July</b><span>Base rate R$ 400</span></p>
+                  <ul class="regras">
+                    <li class="regras__alta">Weekend<b>+20%</b></li>
+                    <li class="regras__baixa">Low occupancy<b>−10%</b></li>
+                  </ul>
+                  <div class="tarifas">
+                    <span class="tarifas__dia">Mon</span><span class="tarifas__dia">Tue</span><span class="tarifas__dia">Wed</span><span class="tarifas__dia">Thu</span><span class="tarifas__dia">Fri</span><span class="tarifas__dia">Sat</span><span class="tarifas__dia">Sun</span>
+                    <span class="tarifa" data-dia="6" style="--k: 0; --f: 0"><b data-valor="400"></b></span>
+                    <span class="tarifa tarifa--baixa" data-dia="7" style="--k: 1; --f: 0"><b data-antes="400" data-valor="360"></b></span>
+                    <span class="tarifa tarifa--baixa" data-dia="8" style="--k: 2; --f: 0"><b data-antes="400" data-valor="360"></b></span>
+                    <span class="tarifa" data-dia="9" style="--k: 3; --f: 0"><b data-valor="400"></b></span>
+                    <span class="tarifa tarifa--alta" data-dia="10" style="--k: 4; --f: 0"><b data-antes="400" data-valor="480"></b></span>
+                    <span class="tarifa tarifa--alta" data-dia="11" style="--k: 5; --f: 0"><b data-antes="400" data-valor="480"></b></span>
+                    <span class="tarifa" data-dia="12" style="--k: 6; --f: 0"><b data-valor="400"></b></span>
+                    <span class="tarifa" data-dia="13" style="--k: 0; --f: 1"><b data-valor="400"></b></span>
+                    <span class="tarifa" data-dia="14" style="--k: 1; --f: 1"><b data-valor="400"></b></span>
+                    <span class="tarifa tarifa--baixa" data-dia="15" style="--k: 2; --f: 1"><b data-antes="400" data-valor="360"></b></span>
+                    <span class="tarifa" data-dia="16" style="--k: 3; --f: 1"><b data-valor="400"></b></span>
+                    <span class="tarifa tarifa--alta" data-dia="17" style="--k: 4; --f: 1"><b data-antes="400" data-valor="480"></b></span>
+                    <span class="tarifa tarifa--alta" data-dia="18" style="--k: 5; --f: 1"><b data-antes="400" data-valor="480"></b></span>
+                    <span class="tarifa" data-dia="19" style="--k: 6; --f: 1"><b data-valor="400"></b></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═══ RESERVAS DIRETAS ═══
+         A faixa escura da página. A conta da comissão é a do site do Aura: numa diária
+         de R$ 500, a OTA fica com 15% (R$ 75). O valor padrão está escrito aqui: sem
+         JavaScript a conta se lê inteira. Com ele, o controle muda a diária e as
+         barras e os valores seguem, com mola (interface/conta.js). Abaixo, o que vem
+         junto: extranet, channel manager, site próprio, prazo, suporte e contrato. -->
+    <section class="secao diferenciais cena-escura" id="reservas" aria-labelledby="reservas-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>Direct bookings</p>
+          <h2 id="reservas-titulo" data-revelar="desfoque">Every Booking.com reservation costs, on average, <em class="grifo">15% in commission.</em></h2>
+          <p class="diferenciais__frase" data-revelar>With your own Homio Stay website, that margin stays with you.</p>
+        </div>
+
+        <div class="conta" data-revelar="zoom">
+          <div class="conta__topo">
+            <p class="conta__pergunta">What happens with a nightly rate of <output class="conta__diaria" for="conta-diaria">R$ 500</output></p>
+            <label class="conta__controle" for="conta-diaria">
+              <span class="conta__rotulo">Change the nightly rate</span>
+              <input class="conta__faixa" id="conta-diaria" type="range" min="150" max="2000" step="10" value="500" />
+            </label>
+          </div>
+          <div class="conta__vias">
+            <div class="conta__via conta__via--ota">
+              <p class="conta__nome">Via OTA <span>online travel agency</span></p>
+              <div class="conta__barra" aria-hidden="true"><i class="conta__parte conta__parte--ota"></i><i class="conta__parte conta__parte--voce"></i></div>
+              <dl class="conta__valores">
+                <div><dt>For you</dt><dd class="conta__voce">R$ 425</dd></div>
+                <div><dt>For the OTA</dt><dd><span class="conta__ota">R$ 75</span> <span class="conta__taxa">(15%)</span></dd></div>
+              </dl>
+            </div>
+            <div class="conta__via conta__via--direta">
+              <p class="conta__nome">Via your own site</p>
+              <div class="conta__barra" aria-hidden="true"><i class="conta__parte conta__parte--ganho"></i><i class="conta__parte conta__parte--voce"></i></div>
+              <dl class="conta__valores">
+                <div><dt>For you</dt><dd class="conta__direta">R$ 500</dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="conta__fecho">Having your own website pays off. <a href="#planos">Custom website included in the Max plan</a></p>
+        </div>
+
+        <div class="difs difs--lado">
+          <div class="dif-aberto" data-adaptar>
+            <p class="tarja" data-revelar>Owner portal</p>
+            <h3 class="diferenciais__frase" data-revelar>Your investor stays informed in real time.</h3>
+            <p data-revelar>Occupancy reports, revenue, payouts and performance, accessible to the owner without you preparing a single report.</p>
+            <ul class="chips" role="list" data-revelar>
+              <li>Restricted access</li>
+              <li>Per-property view</li>
+              <li>Mobile</li>
+            </ul>
+          </div>
+          <div class="dif dif--roxo" data-revelar="zoom">
+            <div class="dif__sinal extranet" aria-hidden="true">
+              <!-- A extranet em miniatura: creme, barra lateral carvão e verde, como o sistema por dentro -->
+              <span class="extranet__lado"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="extranet__tela">
+                <span class="extranet__topo">
+                  <span class="extranet__titulo">Chalet 02</span>
+                  <span class="extranet__vivo"><i></i>Updated just now</span>
+                </span>
+                <span class="extranet__quadros">
+                  <span class="extranet__quadro extranet__quadro--ocupacao">
+                    <span class="extranet__anel">
+                      <svg viewBox="0 0 80 80"><circle class="extranet__trilho" cx="40" cy="40" r="33" /><circle class="extranet__arco" cx="40" cy="40" r="33" pathLength="100" /></svg>
+                      <b>80%</b>
+                    </span>
+                    <span class="extranet__rotulo">Occupancy</span>
+                    <span class="extranet__nota">24 of 30 nights</span>
+                  </span>
+                  <span class="extranet__quadro">
+                    <span class="extranet__rotulo">Revenue</span>
+                    <b class="extranet__valor">R$ 12,000</b>
+                    <span class="extranet__barras"><i></i><i></i><i></i></span>
+                  </span>
+                  <span class="extranet__quadro">
+                    <span class="extranet__rotulo">Payout</span>
+                    <b class="extranet__valor">R$ 9,600</b>
+                    <span class="extranet__pago">Paid</span>
+                  </span>
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="difs difs--grade" data-adaptar>
+          <div class="dif" data-revelar>
+            <p class="dif__sinal dif__numero" aria-hidden="true"><span data-contar>40+</span></p>
+            <h3>Integrated channel manager</h3>
+            <p>Two-way sync with Airbnb, Booking, Expedia and 40+ channels, via Channex. An add-on module at R$ 97 per month, on the Core and Max plans.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <p class="dif__sinal dif__numero" aria-hidden="true"><span data-contar>48 h</span></p>
+            <h3>Up and running in 48 hours</h3>
+            <p>With assisted onboarding, most properties are operating within 48 hours. Without onboarding, basic setup takes less than 2 hours.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <div class="dif__sinal sinal-site" aria-hidden="true">
+              <span class="sinal-site__barra"><i></i><i></i><i></i></span>
+              <span class="sinal-site__corpo"><i></i><i></i><b>Book</b></span>
+            </div>
+            <h3>Your own website with a booking engine</h3>
+            <p>A booking engine integrated with the calendar, native SEO, custom domain and a responsive layout.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <div class="dif__sinal" aria-hidden="true">
+              <svg class="sinal sinal--migracao" viewBox="0 0 132 64">
+                <rect class="sinal__velho" x="2" y="10" width="44" height="44" rx="9" />
+                <path class="sinal__velho" d="M13 24h22M13 32h22M13 40h13" />
+                <path class="sinal__seta" pathLength="1" d="M56 32h20M69 25l7 7-7 7" />
+                <rect class="sinal__novo" x="86" y="10" width="44" height="44" rx="9" />
+                <path class="sinal__dados" d="M97 24h22M97 32h22M97 40h13" />
+              </svg>
+            </div>
+            <h3>Migration handled by us</h3>
+            <p>Onboarding includes importing the booking history, guests and settings from your current system.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <div class="dif__sinal" aria-hidden="true">
+              <svg class="sinal sinal--suporte" viewBox="0 0 92 64">
+                <path d="M14 5h38a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H27L15 51V41h-1A10 10 0 0 1 4 31V15A10 10 0 0 1 14 5z" />
+                <circle class="sinal__ponto" cx="21" cy="23" r="2.6" />
+                <circle class="sinal__ponto" cx="33" cy="23" r="2.6" />
+                <circle class="sinal__ponto" cx="45" cy="23" r="2.6" />
+                <g class="sinal__resposta">
+                  <path class="sinal__novo" d="M58 29h22a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-1v8l-9-8H58a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8z" />
+                  <path class="sinal__dados" d="M62 41l5 5 9-9" />
+                </g>
+              </svg>
+            </div>
+            <h3>Support on every plan</h3>
+            <p>Chat and email during business hours for all plans. Priority WhatsApp support for Core and Max.</p>
+          </div>
+          <div class="dif" data-revelar>
+            <div class="dif__sinal" aria-hidden="true">
+              <svg class="sinal sinal--livre" viewBox="0 0 60 64">
+                <path class="sinal__arco" d="M18 30V19a12 12 0 0 1 24 0v3" />
+                <rect x="8" y="30" width="44" height="31" rx="9" />
+                <path class="sinal__dados" d="M30 42v7" />
+              </svg>
+            </div>
+            <h3>No lock-in contract</h3>
+            <p>Month-to-month subscription, cancel anytime, no penalties.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ O PROBLEMA E QUEM JÁ SAIU DELE ═══
+         De um lado, as cinco situações do improviso, como o site do Aura as escreve.
+         Do outro, os três depoimentos publicados lá. A fala de cada um está palavra
+         por palavra: não mudar o texto. Eles dizem "Aura", o nome que o produto tinha
+         quando falaram; a nota do fim explica. Sem foto: a inicial no lugar. -->
+    <section class="secao ouvimos" id="depoimento" aria-labelledby="depoimento-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>The problem</p>
+          <h2 id="depoimento-titulo" data-revelar="desfoque">Running a property on improvisation is exhausting. <span class="ouvimos__fim">And everyone knows it doesn’t have to be <em class="grifo">this way.</em></span></h2>
+        </div>
+
+        <div class="ouvimos__lados" data-adaptar>
+          <div class="dores">
+            <ol class="dores__lista">
+              <li data-revelar><span class="dores__n" aria-hidden="true">01</span>You still close the month on a spreadsheet you no longer trust.</li>
+              <li data-revelar><span class="dores__n" aria-hidden="true">02</span>A guest asks about availability on Instagram while you’re mid-checkout with another.</li>
+              <li data-revelar><span class="dores__n" aria-hidden="true">03</span>You know there’s a double-booking somewhere. You just don’t know which one yet.</li>
+              <li data-revelar><span class="dores__n" aria-hidden="true">04</span>Your partner asks how the month went and you need two hours to put together an answer.</li>
+              <li data-revelar><span class="dores__n" aria-hidden="true">05</span>The cleaning team needs to clean two rooms, but you don’t know if it’s been done yet.</li>
+            </ol>
+            <p class="dores__fecho" data-revelar>Every one of these situations costs time, money and energy. <strong>Homio Stay was built by people who operate in practice.</strong></p>
+          </div>
+
+          <div class="respostas">
+            <p class="tarja" data-revelar>What changes when operations have a system</p>
+            <ul class="depoimentos" role="list">
+              <li data-revelar>
+                <figure class="depoimento">
+                  <svg class="depoimento__aspas" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V28C0 12 8 3 24 0l3 8c-8 3-11 8-11 14h12v26H0zm36 0V28C36 12 44 3 60 0l3 8c-8 3-11 8-11 14h12v26H36z" /></svg>
+                  <blockquote class="depoimento__fala"><p>Before Aura, I relied on spreadsheets, WhatsApp and memory to manage everything. Today the system handles operations and I focus on the guest experience, which is what truly matters for a business like ours.</p></blockquote>
+                  <figcaption class="depoimento__quem">
+                    <span class="depoimento__foto" aria-hidden="true">F</span>
+                    <span class="depoimento__nome">Fabrício Decuzzi<span>Owner</span><span class="depoimento__empresa">The Barn, in Santa Teresa, ES</span></span>
+                  </figcaption>
+                </figure>
+              </li>
+              <li data-revelar>
+                <figure class="depoimento">
+                  <svg class="depoimento__aspas" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V28C0 12 8 3 24 0l3 8c-8 3-11 8-11 14h12v26H0zm36 0V28C36 12 44 3 60 0l3 8c-8 3-11 8-11 14h12v26H36z" /></svg>
+                  <blockquote class="depoimento__fala"><p>As an investor, I needed visibility without relying on a manual report every week. Aura’s owner portal gives me real-time access to see occupancy, revenue and payouts, from anywhere, at any time.</p></blockquote>
+                  <figcaption class="depoimento__quem">
+                    <span class="depoimento__foto" aria-hidden="true">E</span>
+                    <span class="depoimento__nome">Eduardo Marianelli<span>Investor</span><span class="depoimento__empresa">Cabana Horizon, in Santa Teresa, ES</span></span>
+                  </figcaption>
+                </figure>
+              </li>
+              <li data-revelar>
+                <figure class="depoimento">
+                  <svg class="depoimento__aspas" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V28C0 12 8 3 24 0l3 8c-8 3-11 8-11 14h12v26H0zm36 0V28C36 12 44 3 60 0l3 8c-8 3-11 8-11 14h12v26H36z" /></svg>
+                  <blockquote class="depoimento__fala"><p>Managing a hospitality property involves dozens of simultaneous details. Aura centralized everything, bookings, finances, task summaries, on a single screen. My operation became more professional and my day more productive.</p></blockquote>
+                  <figcaption class="depoimento__quem">
+                    <span class="depoimento__foto" aria-hidden="true">J</span>
+                    <span class="depoimento__nome">Julio Lira<span>Manager</span><span class="depoimento__empresa">Cabin Folk, in Pedra Azul, ES</span></span>
+                  </figcaption>
+                </figure>
+              </li>
+            </ul>
+            <p class="depoimentos__nota" data-revelar>Aura for Stay is the former name of Homio Stay. The system is the same.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PARA QUEM ═══
+         Os três perfis do site do Aura e, em pílulas, os tipos de hospedagem. -->
+    <section class="secao secao--fecho quem" id="para-quem" aria-labelledby="para-quem-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>Who it’s for</p>
+          <h2 id="para-quem-titulo" data-revelar="desfoque">Built for those who run hospitality <em class="grifo">seriously.</em></h2>
+        </div>
+
+        <ul class="perfis" role="list" data-adaptar>
+          <li class="perfil" data-revelar>
+            <p class="perfil__quando">Operates the property alone</p>
+            <h3>Owner and Manager</h3>
+            <p>You handle everything: reservations, finances, guest communication, housekeeping. Homio Stay automates what can be automated so you can focus on what truly matters.</p>
+          </li>
+          <li class="perfil" data-revelar>
+            <p class="perfil__quando">Manages third-party properties</p>
+            <h3>Property Manager or Management Company</h3>
+            <p>You need transparency for the owner and efficiency in operations. Homio Stay’s owner portal gives investors visibility without depending on you.</p>
+          </li>
+          <li class="perfil" data-revelar>
+            <p class="perfil__quando">Has more than one property</p>
+            <h3>Group of Properties or Vacation Rental Portfolio</h3>
+            <p>Calendars, finances and teams from multiple properties on a single screen. Scalable without growing your admin team.</p>
+          </li>
+        </ul>
+
+        <div class="fecho" data-revelar="zoom">
+          <p class="fecho__lead">If you have guests, Homio Stay is for you.</p>
+          <ul class="fecho__lista">
+            <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Pousadas</li>
+            <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Chalets</li>
+            <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Glamping</li>
+            <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Boutique hotels</li>
+            <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Cabins</li>
+            <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Vacation rentals</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ FERRAMENTAS ═══
+         Uma ficha por ferramenta que os planos trazem, num carrossel que passa de lado
+         sozinho (interface/vitrine.js). A etiqueta de baixo diz em qual plano ela
+         entra. Os desenhos são gerados por scripts/desenhos/ e não se editam à mão:
+         mudar lá e rodar  node scripts/desenhos/desenhos.cjs -->
+    <section class="secao" id="resultados" aria-labelledby="resultados-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>Features</p>
+          <h2 id="resultados-titulo" data-revelar="desfoque">What Homio Stay brings to your <em class="grifo">operation</em></h2>
+        </div>
+      </div>
+
+      <div class="vitrine" data-revelar>
+        <div class="fichas-janela" tabindex="0" role="region" aria-label="Homio Stay features">
+          <ul class="fichas" role="list">
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><defs><clipPath id="ficha-1-recorte-1"><path d="M140 46H338a10 10 0 0 1 10 10V194a10 10 0 0 1 -10 10H140V46z" /></clipPath></defs><rect class="d-carvao" x="0" y="0" width="30" height="216" /><rect class="d-salvia" x="8" y="10" width="14" height="14" rx="4.5" /><circle class="d-lateral" cx="15" cy="46" r="2.6" /><rect class="d-floresta" x="5" y="60" width="20" height="20" rx="6" /><circle class="d-branca" cx="15" cy="70" r="3" /><circle class="d-lateral" cx="15" cy="94" r="2.6" /><circle class="d-lateral" cx="15" cy="118" r="2.6" /><circle class="d-lateral" cx="15" cy="142" r="2.6" /><circle class="d-lateral" cx="15" cy="166" r="2.6" /><circle class="d-lateral" cx="15" cy="190" r="2.6" /><text class="d-t d-t--m d-t--800" x="42" y="32">Calendar</text><rect class="d-folha d-borda" x="173.46" y="14" width="174.54" height="26" rx="13" /><text class="d-t d-t--p d-t--suave d-t--meio" x="196.71" y="31.26">Day</text><rect class="d-cor" x="217.96" y="16" width="68.92" height="22" rx="11" /><text class="d-t d-t--p d-t--claro d-t--meio" x="252.42" y="31.26">Week</text><text class="d-t d-t--p d-t--suave d-t--meio" x="316.44" y="31.26">Month</text><g class="d-sombra"><rect class="d-folha d-borda" x="42" y="46" width="306" height="158" rx="10" /></g><rect class="d-nevoa" x="140" y="46.5" width="59.43" height="157" rx="0" /><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="154.86" y="61.76">12</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="184.57" y="61.76">13</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="214.29" y="61.76">14</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="244" y="61.76">15</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="273.71" y="61.76">16</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="303.43" y="61.76">17</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="333.14" y="61.76">18</text><rect class="d-risco" x="42" y="68" width="306" height="1" /><text class="d-t d-t--p d-t--600" x="52" y="89.26">Chalet 01</text><rect class="d-risco" x="42" y="102" width="306" height="1" /><text class="d-t d-t--p d-t--600" x="52" y="123.26">Chalet 02</text><rect class="d-risco" x="42" y="136" width="306" height="1" /><text class="d-t d-t--p d-t--600" x="52" y="157.26">Garden Suite</text><rect class="d-risco" x="42" y="170" width="306" height="1" /><text class="d-t d-t--p d-t--600" x="52" y="191.26">Lake Cabin</text><rect class="d-risco" x="140" y="46.5" width="1" height="157" rx="0" /><g clip-path="url(#ficha-1-recorte-1)"><g class="d-entra" style="--k: 0"><rect class="d-floresta" x="156.86" y="74" width="85.14" height="22" rx="7" /><text class="d-t d-t--p d-t--claro" x="165.86" y="89.26">Ana P.</text></g><g class="d-entra" style="--k: 0.5"><rect class="d-salvia" x="275.71" y="74" width="85.14" height="22" rx="7" /></g><g class="d-entra" style="--k: 1"><rect class="d-salvia" x="127.14" y="108" width="55.43" height="22" rx="7" /></g><g class="d-entra" style="--k: 1.5"><rect class="d-dourado" x="216.29" y="108" width="85.14" height="22" rx="7" /><text class="d-t d-t--p" x="225.29" y="123.26">Carlos M.</text></g><g class="d-entra" style="--k: 2"><rect class="d-floresta" x="186.57" y="142" width="85.14" height="22" rx="7" /><text class="d-t d-t--p d-t--claro" x="195.57" y="157.26">Júlia R.</text></g><g class="d-entra" style="--k: 2.5"><rect class="d-dourado" x="305.43" y="142" width="55.43" height="22" rx="7" /></g><g class="d-entra" style="--k: 3"><rect class="d-dourado" x="156.86" y="176" width="55.43" height="22" rx="7" /></g><g class="d-entra" style="--k: 3.5"><rect class="d-musgo" x="246" y="176" width="85.14" height="22" rx="7" /><text class="d-t d-t--p d-t--claro" x="255" y="191.26">Marcos T.</text></g></g></svg>
+              <h3>Multi-view calendar</h3>
+              <p class="ficha__texto">The occupancy of every unit on one calendar, with more than one way to view it.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Start</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><rect class="d-carvao" x="0" y="0" width="30" height="216" /><rect class="d-salvia" x="8" y="10" width="14" height="14" rx="4.5" /><circle class="d-lateral" cx="15" cy="46" r="2.6" /><circle class="d-lateral" cx="15" cy="70" r="2.6" /><circle class="d-lateral" cx="15" cy="94" r="2.6" /><circle class="d-lateral" cx="15" cy="118" r="2.6" /><rect class="d-floresta" x="5" y="132" width="20" height="20" rx="6" /><circle class="d-branca" cx="15" cy="142" r="3" /><circle class="d-lateral" cx="15" cy="166" r="2.6" /><circle class="d-lateral" cx="15" cy="190" r="2.6" /><text class="d-t d-t--m d-t--800" x="42" y="32">Units</text><g class="d-entra" style="--k: 4"><rect class="d-cor" x="222" y="14" width="126" height="26" rx="13" /><path class="d-ic d-ic--claro d-ic--grosso" transform="translate(232 20.5) scale(0.81)" d="M8 3.4v9.2M3.4 8h9.2" /><text class="d-t d-t--p d-t--claro" x="247.71" y="31.26">New unit</text></g><g class="d-sombra"><rect class="d-folha d-borda" x="42" y="46" width="306" height="158" rx="10" /></g><g class="d-entra" style="--k: 0"><rect class="d-nevoa" x="52" y="56" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(60 64) scale(1.06)" d="M2.2 13V3.6M2.2 10.6h11.6V13M13.8 10.6V8.4a2 2 0 0 0-2-2H7.4v4.2M4.8 6.3a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 0 0 0-2.2z" /><text class="d-t" x="96" y="70">Garden Suite</text><path class="d-ic d-ic--suave" transform="translate(95 76.5) scale(0.81)" d="M8 2.8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5zM3.3 13.4a4.7 4.3 0 0 1 9.4 0" /><text class="d-t d-t--p d-t--600 d-t--suave" x="112" y="88">2 guests</text><rect class="d-salvia-suave" x="273" y="61" width="65" height="22" rx="11" /><text class="d-t d-t--p d-t--verde d-t--meio" x="305.5" y="76.26">Room</text></g><rect class="d-risco" x="42" y="98.67" width="306" height="1" /><g class="d-entra" style="--k: 0.8"><rect class="d-nevoa" x="52" y="108.67" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(60 116.67) scale(1.06)" d="M2.4 7.6L8 2.8l5.6 4.8M4 6.4v6.6h8V6.4M6.7 13V9.6h2.6V13" /><text class="d-t" x="96" y="122.67">Chalet 02</text><path class="d-ic d-ic--suave" transform="translate(95 129.17) scale(0.81)" d="M8 2.8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5zM3.3 13.4a4.7 4.3 0 0 1 9.4 0" /><text class="d-t d-t--p d-t--600 d-t--suave" x="112" y="140.67">4 guests</text><rect class="d-salvia-suave" x="277" y="113.67" width="61" height="22" rx="11" /><text class="d-t d-t--p d-t--verde d-t--meio" x="307.5" y="128.93">Chalet</text></g><rect class="d-risco" x="42" y="151.33" width="306" height="1" /><g class="d-entra" style="--k: 1.6"><rect class="d-nevoa" x="52" y="161.33" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(60 169.33) scale(1.06)" d="M2 13.2L8 2.6l6 10.6zM6.5 13.2V10h3v3.2" /><text class="d-t" x="96" y="175.33">Lake Cabin</text><path class="d-ic d-ic--suave" transform="translate(95 181.83) scale(0.81)" d="M8 2.8a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5zM3.3 13.4a4.7 4.3 0 0 1 9.4 0" /><text class="d-t d-t--p d-t--600 d-t--suave" x="112" y="193.33">2 guests</text><rect class="d-salvia-suave" x="274" y="166.33" width="64" height="22" rx="11" /><text class="d-t d-t--p d-t--verde d-t--meio" x="306" y="181.59">Cabin</text></g></svg>
+              <h3>Unit management</h3>
+              <p class="ficha__texto">Rooms, chalets and cabins registered in one place.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Start</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><rect class="d-carvao" x="0" y="0" width="30" height="216" /><rect class="d-salvia" x="8" y="10" width="14" height="14" rx="4.5" /><circle class="d-lateral" cx="15" cy="46" r="2.6" /><circle class="d-lateral" cx="15" cy="70" r="2.6" /><circle class="d-lateral" cx="15" cy="94" r="2.6" /><rect class="d-floresta" x="5" y="108" width="20" height="20" rx="6" /><circle class="d-branca" cx="15" cy="118" r="3" /><circle class="d-lateral" cx="15" cy="142" r="2.6" /><circle class="d-lateral" cx="15" cy="166" r="2.6" /><circle class="d-lateral" cx="15" cy="190" r="2.6" /><g class="d-sombra"><rect class="d-folha d-borda" x="42" y="12" width="306" height="56" rx="10" /></g><circle class="d-salvia-suave" cx="70" cy="40" r="17" /><text class="d-t d-t--800 d-t--verde d-t--meio" x="70" y="44.62">AP</text><text class="d-t d-t--m d-t--800" x="96" y="37">Ana P.</text><text class="d-t d-t--p d-t--600 d-t--suave" x="96" y="55">Guest since 2024</text><g class="d-entra" style="--k: 1"><rect class="d-cor" x="255" y="20" width="83" height="22" rx="11" /><text class="d-t d-t--p d-t--claro d-t--meio" x="296.5" y="35.26">3 stays</text></g><g class="d-sombra"><rect class="d-folha d-borda" x="42" y="76" width="306" height="128" rx="10" /></g><path class="d-fio d-traca d-fio--neutro d-fio--fino" style="--k: 1" pathLength="1" d="M62 97.33V182.67" /><g class="d-entra" style="--k: 1.5"><circle class="d-floresta d-anel" cx="62" cy="97.33" r="6" /><text class="d-t" x="80" y="101.95">Jul 2026</text><text class="d-t d-t--p d-t--600 d-t--suave" x="155" y="101.59">Chalet 02</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--fim" x="338" y="101.59">3 nights</text></g><rect class="d-risco" x="80" y="118.67" width="258" height="1" /><g class="d-entra" style="--k: 2.3"><circle class="d-linho d-anel" cx="62" cy="140" r="6" /><text class="d-t" x="80" y="144.62">Dec 2025</text><text class="d-t d-t--p d-t--600 d-t--suave" x="155" y="144.26">Garden Suite</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--fim" x="338" y="144.26">2 nights</text></g><rect class="d-risco" x="80" y="161.33" width="258" height="1" /><g class="d-entra" style="--k: 3.1"><circle class="d-linho d-anel" cx="62" cy="182.67" r="6" /><text class="d-t" x="80" y="187.28">Mar 2024</text><text class="d-t d-t--p d-t--600 d-t--suave" x="155" y="186.93">Chalet 02</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--fim" x="338" y="186.93">4 nights</text></g></svg>
+              <h3>Guests and stay history</h3>
+              <p class="ficha__texto">Everyone who has stayed with you, and every stay each of them has had.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Start</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><g class="d-sombra"><rect class="d-folha d-borda" x="12" y="12" width="186" height="192" rx="10" /></g><text class="d-t d-t--800" x="26" y="36">Catalog</text><rect class="d-risco" x="12" y="50" width="186" height="1" /><g class="d-entra" style="--k: 0"><rect class="d-nevoa" x="24" y="58" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(32 66) scale(1.06)" d="M3 6.2h8v3.2a4 4 0 0 1-8 0zM11 7.2h1a1.6 1.6 0 0 1 0 3.2h-1.2M5.6 2.2v1.8M8.4 2.2v1.8" /><text class="d-t" x="68" y="71">Breakfast</text><text class="d-t d-t--p d-t--verde" x="68" y="88">R$ 45</text></g><rect class="d-risco" x="12" y="99" width="186" height="1" /><g class="d-entra" style="--k: 0.7"><rect class="d-nevoa" x="24" y="107" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(32 115) scale(1.06)" d="M3 13C3 7 6.5 3.2 13 3c.2 6.5-3.6 10-10 10zM3 13l5.4-5.4" /><text class="d-t" x="68" y="120">Massage</text><text class="d-t d-t--p d-t--verde" x="68" y="137">R$ 180</text></g><rect class="d-risco" x="12" y="148" width="186" height="1" /><g class="d-entra" style="--k: 1.4"><rect class="d-nevoa" x="24" y="156" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(32 164) scale(1.06)" d="M2.4 11.2V8.4l1.5-3.4h8.2l1.5 3.4v2.8zM2.4 8.4h11.2M4.6 11.2v1.4M11.4 11.2v1.4" /><text class="d-t" x="68" y="169">Transfer</text><text class="d-t d-t--p d-t--verde" x="68" y="186">R$ 120</text></g><g class="d-sombra"><rect class="d-folha d-borda" x="208" y="12" width="140" height="192" rx="10" /></g><path class="d-ic d-ic--verde" transform="translate(220 23) scale(0.94)" d="M2.6 3.8h10.8v9.4H2.6zM2.6 6.8h10.8M5.4 2.4v2.6M10.6 2.4v2.6" /><text class="d-t d-t--800" x="241" y="36">Schedule</text><g class="d-entra" style="--k: 2.2"><rect class="d-cor" x="216" y="50" width="124" height="44" rx="9" /><text class="d-t d-t--p d-t--600 d-t--claro" x="227" y="68">09:00</text><text class="d-t d-t--claro" x="227" y="85">Massage</text></g><g class="d-entra" style="--k: 3"><rect class="d-salvia-suave" x="216" y="100" width="124" height="44" rx="9" /><text class="d-t d-t--p d-t--600 d-t--suave" x="227" y="118">14:30</text><text class="d-t" x="227" y="135">Transfer</text></g><rect class="d-vaga" x="217" y="151" width="122" height="42" rx="9" /><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="278" y="176.26">Free slot</text></svg>
+              <h3>Products and services</h3>
+              <p class="ficha__texto">What the property sells beyond the nightly rate, with a schedule and a catalog.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Start</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><rect class="d-carvao" x="0" y="0" width="30" height="216" /><rect class="d-salvia" x="8" y="10" width="14" height="14" rx="4.5" /><circle class="d-lateral" cx="15" cy="46" r="2.6" /><circle class="d-lateral" cx="15" cy="70" r="2.6" /><circle class="d-lateral" cx="15" cy="94" r="2.6" /><circle class="d-lateral" cx="15" cy="118" r="2.6" /><circle class="d-lateral" cx="15" cy="142" r="2.6" /><circle class="d-lateral" cx="15" cy="166" r="2.6" /><rect class="d-floresta" x="5" y="180" width="20" height="20" rx="6" /><circle class="d-branca" cx="15" cy="190" r="3" /><text class="d-t d-t--m d-t--800" x="42" y="32">Cash flow</text><circle class="d-floresta" cx="200.48" cy="27" r="4" /><text class="d-t d-t--p d-t--600 d-t--suave" x="208.48" y="31.26">Actual</text><rect class="d-suave d-contorno-cor" x="282.1" y="22.5" width="9" height="9" rx="3" /><text class="d-t d-t--p d-t--600 d-t--suave" x="294.6" y="31.26">Forecast</text><g class="d-sombra"><rect class="d-folha d-borda" x="42" y="46" width="306" height="158" rx="10" /></g><rect class="d-risco" x="52" y="92" width="286" height="1" /><rect class="d-risco" x="52" y="120" width="286" height="1" /><rect class="d-risco" x="52" y="148" width="286" height="1" /><rect class="d-linho" x="52" y="176" width="286" height="1.5" rx="0" /><g class="d-entra" style="--k: 0"><path class="d-floresta" d="M59.5 118H75.5a6 6 0 0 1 6 6V176H53.5V124a6 6 0 0 1 6 -6z" /></g><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="67.5" y="195">Oct</text><g class="d-entra" style="--k: 0.6"><path class="d-floresta" d="M110.5 100H126.5a6 6 0 0 1 6 6V176H104.5V106a6 6 0 0 1 6 -6z" /></g><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="118.5" y="195">Nov</text><g class="d-entra" style="--k: 1.2"><path class="d-floresta" d="M161.5 110H177.5a6 6 0 0 1 6 6V176H155.5V116a6 6 0 0 1 6 -6z" /></g><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="169.5" y="195">Dec</text><g class="d-entra" style="--k: 1.8"><path class="d-previsto" d="M212.5 92H228.5a6 6 0 0 1 6 6V176H206.5V98a6 6 0 0 1 6 -6z" /></g><text class="d-t d-t--p d-t--cor d-t--meio" x="220.5" y="195">Jan</text><g class="d-entra" style="--k: 2.4"><path class="d-previsto" d="M263.5 114H279.5a6 6 0 0 1 6 6V176H257.5V120a6 6 0 0 1 6 -6z" /></g><text class="d-t d-t--p d-t--cor d-t--meio" x="271.5" y="195">Feb</text><g class="d-entra" style="--k: 3"><path class="d-previsto" d="M314.5 104H330.5a6 6 0 0 1 6 6V176H308.5V110a6 6 0 0 1 6 -6z" /></g><text class="d-t d-t--p d-t--cor d-t--meio" x="322.5" y="195">Mar</text><g class="d-entra" style="--k: 4.2"><rect class="d-cor" x="181" y="64" width="79" height="22" rx="11" /><text class="d-t d-t--p d-t--claro d-t--meio" x="220.5" y="79.26">R$ 18,400</text></g></svg>
+              <h3>Financial management</h3>
+              <p class="ficha__texto">Revenue and cash flow forecasting, with no parallel spreadsheet.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Start</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><defs><clipPath id="ficha-6-recorte-1"><path d="M204 12.5H338a9.5 9.5 0 0 1 9.5 9.5V108.5H194.5V22a9.5 9.5 0 0 1 9.5 -9.5z" /></clipPath></defs><g class="d-sombra"><rect class="d-folha d-borda" x="12" y="12" width="172" height="192" rx="10" /></g><text class="d-t d-t--800" x="26" y="36">Today's cleaning</text><rect class="d-risco" x="12" y="50" width="172" height="1" /><g class="d-entra" style="--k: 0"><text class="d-t d-t--600" x="26" y="79.11">Chalet 01</text><rect class="d-dourado-suave" x="103" y="63.5" width="71" height="22" rx="11" /><text class="d-t d-t--p d-t--ouro d-t--meio" x="138.5" y="78.76">To clean</text></g><rect class="d-risco" x="12" y="99" width="172" height="1" /><g class="d-entra" style="--k: 0.7"><text class="d-t d-t--600" x="26" y="128.12">Chalet 02</text><rect class="d-dourado-suave" x="103" y="112.5" width="71" height="22" rx="11" /><text class="d-t d-t--p d-t--ouro d-t--meio" x="138.5" y="127.76">To clean</text></g><rect class="d-risco" x="12" y="148" width="172" height="1" /><g class="d-entra" style="--k: 1.4"><text class="d-t d-t--600" x="26" y="177.12">Chalet 03</text><rect class="d-salvia-suave" x="99" y="161.5" width="75" height="22" rx="11" /><path class="d-ic d-ic--verde" transform="translate(108.2 166) scale(0.81)" d="M3.4 8.5l3 3 6.2-6.8" /><text class="d-t d-t--p d-t--verde d-t--meio" x="145" y="176.76">Clean</text></g><g class="d-entra" style="--k: 1.6"><g class="d-sombra"><rect class="d-folha d-borda" x="194" y="12" width="154" height="192" rx="10" /></g><g clip-path="url(#ficha-6-recorte-1)"><rect class="d-salvia-suave" x="194" y="12" width="154" height="96" rx="0" /><rect class="d-folha" x="233" y="12" width="1.5" height="96" rx="0" /><rect class="d-folha" x="273" y="12" width="1.5" height="96" rx="0" /><rect class="d-folha" x="313" y="12" width="1.5" height="96" rx="0" /><rect class="d-folha" x="194" y="46" width="154" height="1.5" rx="0" /><rect class="d-folha" x="194" y="80" width="154" height="1.5" rx="0" /><circle class="d-salvia" cx="286" cy="62" r="11" /><rect class="d-musgo" x="250" y="56" width="40" height="12" rx="6" /><rect class="d-musgo" x="246" y="56" width="13" height="24" rx="6" /><rect class="d-floresta" x="268" y="42" width="5" height="16" rx="2.5" /><rect class="d-floresta" x="258" y="39" width="25" height="7" rx="3.5" /><path class="d-musgo" d="M252.5 86c2.6 3.4 4 5.4 4 7.4a4 4 0 0 1-8 0c0-2 1.4-4 4-7.4z" /></g></g><g class="d-entra" style="--k: 2.4"><text class="d-t" x="206" y="131">Dripping tap</text><text class="d-t d-t--p d-t--600 d-t--suave" x="206" y="149">Chalet 02</text><rect class="d-nevoa" x="206" y="166" width="101" height="22" rx="11" /><text class="d-t d-t--p d-t--suave d-t--meio" x="256.5" y="181.26">Maintenance</text></g><g class="d-entra" style="--k: 3.2"><g class="d-sombra d-sombra--alta"><circle class="d-cor" cx="326" cy="34" r="14" /></g><path class="d-ic d-ic--claro" transform="translate(317.5 25.5) scale(1.06)" d="M2.6 5h2.3l1.1-1.6h4L11.1 5h2.3v7.6H2.6zM8 6.6a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 0 0 0-4.6z" /></g></svg>
+              <h3>Housekeeping &amp; maintenance</h3>
+              <p class="ficha__texto">The summary of rooms to be cleaned, and maintenance logged with photos.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Start</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><rect class="d-carvao" x="0" y="0" width="30" height="216" /><rect class="d-salvia" x="8" y="10" width="14" height="14" rx="4.5" /><rect class="d-floresta" x="5" y="36" width="20" height="20" rx="6" /><circle class="d-branca" cx="15" cy="46" r="3" /><circle class="d-lateral" cx="15" cy="70" r="2.6" /><circle class="d-lateral" cx="15" cy="94" r="2.6" /><circle class="d-lateral" cx="15" cy="118" r="2.6" /><circle class="d-lateral" cx="15" cy="142" r="2.6" /><circle class="d-lateral" cx="15" cy="166" r="2.6" /><circle class="d-lateral" cx="15" cy="190" r="2.6" /><text class="d-t d-t--m d-t--800" x="42" y="32">Properties</text><g class="d-entra" style="--k: 4"><rect class="d-cor" x="251" y="14" width="97" height="26" rx="13" /><text class="d-t d-t--p d-t--claro" x="264" y="31.26">All (3)</text><path class="d-ic d-ic--claro d-ic--grosso" transform="translate(323 20) scale(0.88)" d="M4 6.2l4 4 4-4" /></g><g class="d-sombra"><rect class="d-folha d-borda" x="42" y="46" width="306" height="158" rx="10" /></g><g class="d-entra" style="--k: 0"><rect class="d-nevoa" x="52" y="56" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(60 64) scale(1.06)" d="M2.4 7.6L8 2.8l5.6 4.8M4 6.4v6.6h8V6.4M6.7 13V9.6h2.6V13" /><text class="d-t" x="96" y="70">Pousada da Serra</text><text class="d-t d-t--p d-t--600 d-t--suave" x="96" y="88">Occupancy</text><rect class="d-nevoa" x="176" y="80" width="124" height="8" rx="4" /><rect class="d-floresta" x="176" y="80" width="101.68" height="8" rx="4" /><text class="d-t d-t--p d-t--800 d-t--fim" x="338" y="88">82%</text></g><rect class="d-risco" x="42" y="98.67" width="306" height="1" /><g class="d-entra" style="--k: 0.8"><rect class="d-nevoa" x="52" y="108.67" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(60 116.67) scale(1.06)" d="M2.4 7.6L8 2.8l5.6 4.8M4 6.4v6.6h8V6.4M6.7 13V9.6h2.6V13" /><text class="d-t" x="96" y="122.67">Chalés do Vale</text><text class="d-t d-t--p d-t--600 d-t--suave" x="96" y="140.67">Occupancy</text><rect class="d-nevoa" x="176" y="132.67" width="124" height="8" rx="4" /><rect class="d-floresta" x="176" y="132.67" width="79.36" height="8" rx="4" /><text class="d-t d-t--p d-t--800 d-t--fim" x="338" y="140.67">64%</text></g><rect class="d-risco" x="42" y="151.33" width="306" height="1" /><g class="d-entra" style="--k: 1.6"><rect class="d-nevoa" x="52" y="161.33" width="33" height="33" rx="9" /><path class="d-ic d-ic--verde" transform="translate(60 169.33) scale(1.06)" d="M2.4 7.6L8 2.8l5.6 4.8M4 6.4v6.6h8V6.4M6.7 13V9.6h2.6V13" /><text class="d-t" x="96" y="175.33">Casa da Praia</text><text class="d-t d-t--p d-t--600 d-t--suave" x="96" y="193.33">Occupancy</text><rect class="d-nevoa" x="176" y="185.33" width="124" height="8" rx="4" /><rect class="d-floresta" x="176" y="185.33" width="112.84" height="8" rx="4" /><text class="d-t d-t--p d-t--800 d-t--fim" x="338" y="193.33">91%</text></g></svg>
+              <h3>Multiple properties on one screen</h3>
+              <p class="ficha__texto">Calendars, teams and finances for multiple properties on a single screen.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Core</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><rect class="d-folha d-borda" x="12" y="12" width="28" height="28" rx="8" /><path class="d-ic d-ic--verde" transform="translate(18.5 18.5) scale(0.94)" d="M2.4 7.6L8 2.8l5.6 4.8M4 6.4v6.6h8V6.4M6.7 13V9.6h2.6V13" /><text class="d-t d-t--m d-t--800" x="49" y="31">Chalet 02</text><rect class="d-salvia-suave" x="269" y="15" width="79" height="22" rx="11" /><circle class="d-floresta" cx="282.85" cy="26" r="3.5" /><text class="d-t d-t--p d-t--verde d-t--meio" x="314.5" y="30.26">Live</text><g class="d-sombra"><rect class="d-folha d-borda" x="12" y="48" width="138" height="156" rx="10" /></g><circle class="d-trilho" cx="81" cy="111" r="35" /><path class="d-fio d-traca d-fio--verde d-fio--grosso" style="--k: 0.5" pathLength="1" d="M81 76A35 35 0 1 1 46.64 104.32" /><text class="d-t d-t--g d-t--800 d-t--meio" x="81" y="117.39">78%</text><text class="d-t d-t--p d-t--600 d-t--suave d-t--meio" x="81" y="183">Occupancy</text><g class="d-entra" style="--k: 1.5"><g class="d-sombra"><rect class="d-folha d-borda" x="160" y="48" width="188" height="73" rx="10" /></g><text class="d-t d-t--p d-t--600 d-t--suave" x="174" y="73">Revenue this month</text><text class="d-t d-t--g d-t--800" x="174" y="103">R$ 12,400</text></g><g class="d-entra" style="--k: 2.5"><g class="d-sombra"><rect class="d-cor" x="160" y="131" width="188" height="73" rx="10" /></g><text class="d-t d-t--p d-t--600 d-t--claro" x="174" y="156">Payout</text><text class="d-t d-t--g d-t--800 d-t--claro" x="174" y="186">R$ 9,300</text><path class="d-ic d-ic--claro d-ic--grosso" transform="translate(313 158.5) scale(1.13)" d="M3 8h10M9 4l4 4-4 4" /></g></svg>
+              <h3>Owner portal</h3>
+              <p class="ficha__texto">The investor sees occupancy, revenue and payouts in real time, from anywhere.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Core</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><path class="d-fio d-traca" style="--k: 0.6" pathLength="1" d="M112 96H146" /><path class="d-fio d-traca d-fio--fino" style="--k: 1.2" pathLength="1" d="M146 96C186 96 172 32 214 32" /><path class="d-fio d-traca d-fio--fino" style="--k: 1.6" pathLength="1" d="M146 96C186 96 172 82 214 82" /><path class="d-fio d-traca d-fio--fino" style="--k: 2" pathLength="1" d="M146 96C186 96 172 132 214 132" /><path class="d-fio d-traca d-fio--fino" style="--k: 2.4" pathLength="1" d="M146 96C186 96 172 182 214 182" /><circle class="d-suave" cx="70" cy="96" r="43" /><g class="d-sombra d-sombra--alta"><circle class="d-cor" cx="70" cy="96" r="31" /></g><path class="d-ic d-ic--claro" transform="translate(56 82) scale(1.75)" d="M2.6 3.8h10.8v9.4H2.6zM2.6 6.8h10.8M5.4 2.4v2.6M10.6 2.4v2.6" /><text class="d-t d-t--800 d-t--meio" x="70" y="162">Homio Stay</text><g class="d-entra" style="--k: 4"><rect class="d-salvia-suave" x="11.5" y="171" width="117" height="22" rx="11" /><path class="d-ic d-ic--verde" transform="translate(20.66 175.5) scale(0.81)" d="M3.4 8.5l3 3 6.2-6.8" /><text class="d-t d-t--p d-t--verde d-t--meio" x="78.5" y="186.26">Synced</text></g><g class="d-entra" style="--k: 1"><path class="d-cor" transform="translate(105 96) rotate(180)" d="M0 0l-7 -4.2v8.4z" /><g class="d-sombra"><circle class="d-folha d-borda" cx="146" cy="96" r="14" /></g><path class="d-ic d-ic--cor" transform="translate(137.5 87.5) scale(1.06)" d="M3 5.4h10M10.4 2.8L13 5.4l-2.6 2.6M13 10.6H3M5.6 8L3 10.6l2.6 2.6" /></g><g class="d-entra" style="--k: 2"><path class="d-cor" transform="translate(221 32) rotate(0)" d="M0 0l-7 -4.2v8.4z" /><g class="d-sombra"><rect class="d-folha d-borda" x="222" y="14" width="126" height="36" rx="11" /></g><circle class="d-dourado" cx="238" cy="32" r="5" /><text class="d-t" x="250" y="36.62">Airbnb</text></g><g class="d-entra" style="--k: 2.5"><path class="d-cor" transform="translate(221 82) rotate(0)" d="M0 0l-7 -4.2v8.4z" /><g class="d-sombra"><rect class="d-folha d-borda" x="222" y="64" width="126" height="36" rx="11" /></g><circle class="d-musgo" cx="238" cy="82" r="5" /><text class="d-t" x="250" y="86.62">Booking</text></g><g class="d-entra" style="--k: 3"><path class="d-cor" transform="translate(221 132) rotate(0)" d="M0 0l-7 -4.2v8.4z" /><g class="d-sombra"><rect class="d-folha d-borda" x="222" y="114" width="126" height="36" rx="11" /></g><circle class="d-madeira" cx="238" cy="132" r="5" /><text class="d-t" x="250" y="136.62">Expedia</text></g><g class="d-entra" style="--k: 3.5"><path class="d-cor" transform="translate(221 182) rotate(0)" d="M0 0l-7 -4.2v8.4z" /><g class="d-sombra"><rect class="d-folha d-borda" x="222" y="164" width="126" height="36" rx="11" /></g><circle class="d-linho" cx="238" cy="182" r="5" /><text class="d-t" x="250" y="186.62">+40 channels</text></g></svg>
+              <h3>Channel manager</h3>
+              <p class="ficha__texto">Airbnb, Booking, Expedia and 40+ channels synced automatically.</p>
+              <p class="ficha__ferramenta"><span>Add-on</span> Core and Max</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><defs><clipPath id="ficha-10-recorte-1"><path d="M12.5 42H347.5V134H12.5V42z" /></clipPath></defs><g class="d-sombra"><rect class="d-folha d-borda" x="12" y="12" width="336" height="192" rx="12" /></g><circle class="d-linho" cx="27" cy="27" r="3" /><circle class="d-linho" cx="37" cy="27" r="3" /><circle class="d-linho" cx="47" cy="27" r="3" /><rect class="d-nevoa" x="58" y="17" width="158" height="20" rx="10" /><path class="d-ic d-ic--verde" transform="translate(65 20.5) scale(0.81)" d="M4.3 7.4h7.4v5.8H4.3zM5.9 7.4V5.6a2.1 2.1 0 0 1 4.2 0v1.8" /><text class="d-t d-t--p d-t--600" x="83" y="31.26">yourinn.com</text><g clip-path="url(#ficha-10-recorte-1)"><rect class="d-salvia-suave" x="12" y="42" width="336" height="92" rx="0" /><circle class="d-dourado" cx="296" cy="72" r="13" /><path class="d-salvia" d="M12 134V112C60 92 104 96 150 108S250 124 348 86V134z" /><path class="d-musgo" d="M12 134v-8c70-20 130-10 190-2s100-2 146-18v28z" /></g><text class="d-t d-t--m d-t--800" x="28" y="70">Pousada da Serra</text><g class="d-entra" style="--k: 1"><rect class="d-campo" x="22" y="146" width="98" height="46" rx="9" /><text class="d-t d-t--p d-t--600 d-t--suave" x="33" y="164">Check-in</text><text class="d-t" x="33" y="182">Dec 12</text></g><g class="d-entra" style="--k: 1.6"><rect class="d-campo" x="126" y="146" width="98" height="46" rx="9" /><text class="d-t d-t--p d-t--600 d-t--suave" x="137" y="164">Check-out</text><text class="d-t" x="137" y="182">Dec 15</text></g><g class="d-entra" style="--k: 2.4"><rect class="d-cor" x="230" y="146" width="108" height="46" rx="9" /><text class="d-t d-t--claro d-t--meio" x="284" y="173.62">Book now</text></g><g class="d-entra" style="--k: 3.4"><path class="d-seta" transform="translate(315.52 177.48) scale(1.4)" d="M3.2 1.8v11.4l3-2.8 2 4.6 2.3-1-2-4.5 4-.3z" /></g></svg>
+              <h3>Website with a booking engine</h3>
+              <p class="ficha__texto">Direct bookings on your own domain, with no OTA commission.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Max</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><path class="d-fio d-traca" style="--k: 0" pathLength="1" d="M24 43V171" /><g class="d-entra" style="--k: 0.4"><circle class="d-cor" cx="24" cy="43" r="7" /><circle class="d-branca" cx="24" cy="43" r="2.6" /></g><g class="d-entra" style="--k: 0.8"><g class="d-sombra"><rect class="d-folha d-borda" x="44" y="14" width="304" height="58" rx="10" /></g><text class="d-t" x="58" y="40">Booking confirmation</text><text class="d-t d-t--p d-t--600 d-t--suave" x="58" y="58">Right after booking</text><rect class="d-nevoa" x="269" y="23" width="69" height="22" rx="11" /><path class="d-ic d-ic--suave" transform="translate(277.37 27.5) scale(0.81)" d="M2.4 3.8h11.2v8.4H2.4zM2.6 4.4L8 8.6l5.4-4.2" /><text class="d-t d-t--p d-t--suave d-t--meio" x="312" y="38.26">Email</text></g><g class="d-entra" style="--k: 1.4"><circle class="d-cor" cx="24" cy="107" r="7" /><circle class="d-branca" cx="24" cy="107" r="2.6" /></g><g class="d-entra" style="--k: 1.8"><g class="d-sombra"><rect class="d-folha d-borda" x="44" y="78" width="304" height="58" rx="10" /></g><text class="d-t" x="58" y="104">Check-in reminder</text><text class="d-t d-t--p d-t--600 d-t--suave" x="58" y="122">1 day before</text><rect class="d-salvia-suave" x="238" y="87" width="100" height="22" rx="11" /><path class="d-ic d-ic--verde" transform="translate(246.01 91.5) scale(0.81)" d="M8 2.4a5.6 5.6 0 0 0-4.8 8.5l-.8 2.7 2.8-.8A5.6 5.6 0 1 0 8 2.4z" /><text class="d-t d-t--p d-t--verde d-t--meio" x="296.5" y="102.26">WhatsApp</text></g><g class="d-entra" style="--k: 2.4"><circle class="d-cor" cx="24" cy="171" r="7" /><circle class="d-branca" cx="24" cy="171" r="2.6" /></g><g class="d-entra" style="--k: 2.8"><g class="d-sombra"><rect class="d-folha d-borda" x="44" y="142" width="304" height="58" rx="10" /></g><text class="d-t" x="58" y="168">Post-stay survey</text><text class="d-t d-t--p d-t--600 d-t--suave" x="58" y="186">1 day after check-out</text><rect class="d-nevoa" x="269" y="151" width="69" height="22" rx="11" /><path class="d-ic d-ic--suave" transform="translate(277.37 155.5) scale(0.81)" d="M2.4 3.8h11.2v8.4H2.4zM2.6 4.4L8 8.6l5.4-4.2" /><text class="d-t d-t--p d-t--suave d-t--meio" x="312" y="166.26">Email</text></g></svg>
+              <h3>Automated communication</h3>
+              <p class="ficha__texto">Booking confirmation, check-in reminder and post-stay survey, at the right time.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Max</p>
+            </li>
+            <li class="ficha">
+              <svg class="desenho" viewBox="0 0 360 216" aria-hidden="true"><g class="d-sombra"><rect class="d-folha d-borda" x="12" y="12" width="336" height="44" rx="10" /></g><circle class="d-salvia-suave" cx="36" cy="34" r="14" /><text class="d-t d-t--p d-t--800 d-t--verde d-t--meio" x="36" y="38.26">AP</text><text class="d-t d-t--800" x="58" y="31">Ana P.</text><text class="d-t d-t--p d-t--600 d-t--suave" x="58" y="46">WhatsApp</text><circle class="d-salvia-suave" cx="324" cy="34" r="12" /><path class="d-ic d-ic--verde" transform="translate(316.5 26.5) scale(0.94)" d="M8 2.4a5.6 5.6 0 0 0-4.8 8.5l-.8 2.7 2.8-.8A5.6 5.6 0 1 0 8 2.4z" /><g class="d-entra" style="--k: 0.6"><g class="d-sombra"><path class="d-folha d-borda" d="M25 66H187a13 13 0 0 1 13 13V87a13 13 0 0 1 -13 13H15a3 3 0 0 1 -3 -3V79a13 13 0 0 1 13 -13z" /></g><text class="d-t d-t--600" x="25" y="87.62">What time is check-in?</text></g><g class="d-entra" style="--k: 2.2"><g class="d-sombra"><path class="d-cor" d="M162 108H335a13 13 0 0 1 13 13V139a3 3 0 0 1 -3 3H162a13 13 0 0 1 -13 -13V121a13 13 0 0 1 13 -13z" /></g><text class="d-t d-t--600 d-t--claro" x="162" y="129.62">From 2 pm. See you soon!</text></g><g class="d-entra" style="--k: 3.2"><rect class="d-suave" x="196" y="148" width="152" height="22" rx="11" /><path class="d-cor" transform="translate(205.25 152.5) scale(0.81)" d="M8 1.4c.6 3.6 2.4 5.4 6 6c-3.6.6-5.4 2.4-6 6c-.6-3.6-2.4-5.4-6-6c3.6-.6 5.4-2.4 6-6z" /><text class="d-t d-t--p d-t--cor d-t--meio" x="280.5" y="163.26">Answered by AI</text></g><rect class="d-folha d-borda" x="12" y="180" width="302" height="26" rx="13" /><rect class="d-risco" x="26" y="190" width="78" height="6" rx="3" /><circle class="d-nevoa" cx="335" cy="193" r="13" /><path class="d-ic d-ic--suave" transform="translate(328 186) scale(0.88)" d="M13.8 2.2L2.2 6.9l4.6 2.2zM13.8 2.2L9 13.8 6.8 9.1" /></svg>
+              <h3>AI-powered auto-replies</h3>
+              <p class="ficha__texto">Guest messages answered automatically.</p>
+              <p class="ficha__ferramenta"><span>Plan</span> Max</p>
+            </li>
+          </ul>
+        </div>
+        <div class="setas" role="group" aria-label="Browse the features">
+          <button type="button" class="seta seta--volta" data-passar="-1" aria-label="Previous feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <button type="button" class="seta seta--avanca" data-passar="1" aria-label="Next feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PLANOS E PREÇOS ═══
+         Os três planos do site do Aura, com os mesmos preços e os mesmos itens. Cada
+         plano traz tudo do anterior. O botão abre o checkout do Aura, em outra aba:
+         é onde a contratação acontece hoje (decisoes/checkout-do-aura.md). -->
+    <section class="secao planos" id="planos" aria-labelledby="planos-titulo">
+      <div class="container">
+        <div class="secao__topo" data-adaptar>
+          <p class="tarja" data-revelar>Plans &amp; pricing</p>
+          <h2 id="planos-titulo" data-revelar="desfoque">No fine print. No billing <em class="grifo">surprises.</em></h2>
+          <p class="secao__intro" data-revelar>Choose the plan that fits where your property is right now. Switch anytime.</p>
+        </div>
+
+        <ul class="planos__lista" role="list" data-adaptar>
+          <li class="plano" data-revelar>
+            <h3 class="plano__nome">Start</h3>
+            <p class="plano__para">For those moving away from improvisation and needing a complete system, without complexity.</p>
+            <p class="plano__preco"><span class="plano__moeda">R$</span> <span class="plano__valor">147</span> <span class="plano__ciclo">per month</span></p>
+            <p class="plano__anual">R$ 1,570 per year, <strong>save R$ 194</strong></p>
+            <a href="https://www.auraforstay.com.br/checkout?plano=start" class="btn btn--contorno plano__botao" target="_blank" rel="noopener">Start with Start<span class="visualmente-oculto">, at checkout, in another tab</span></a>
+            <p class="plano__inclui">Included:</p>
+            <ul class="plano__itens" role="list">
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Full PMS</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Multi-view calendar</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Unit management</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Guest management &amp; stay history</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Products &amp; services management</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Financial management: revenue &amp; forecasting</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Housekeeping &amp; maintenance</li>
+            </ul>
+          </li>
+
+          <li class="plano plano--destaque" data-revelar>
+            <p class="plano__selo">Most popular</p>
+            <h3 class="plano__nome">Core</h3>
+            <p class="plano__para">For properties with volume who want multi-property management and full owner visibility.</p>
+            <p class="plano__preco"><span class="plano__moeda">R$</span> <span class="plano__valor">247</span> <span class="plano__ciclo">per month</span></p>
+            <p class="plano__anual">R$ 2,670 per year, <strong>save R$ 294</strong></p>
+            <a href="https://www.auraforstay.com.br/checkout?plano=core" class="btn btn--primary plano__botao" target="_blank" rel="noopener">Start with Core<span class="visualmente-oculto">, at checkout, in another tab</span></a>
+            <p class="plano__inclui">Included:</p>
+            <ul class="plano__itens" role="list">
+              <li class="plano__tudo"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Everything in Start</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Multi-property management</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Owner &amp; investor portal</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Channel manager: Airbnb, Booking &amp; more <span class="plano__mais">+ R$ 97</span></li>
+            </ul>
+          </li>
+
+          <li class="plano" data-revelar>
+            <h3 class="plano__nome">Max</h3>
+            <p class="plano__para">For those who want commission-free direct bookings and complete portfolio management.</p>
+            <p class="plano__preco"><span class="plano__moeda">R$</span> <span class="plano__valor">397</span> <span class="plano__ciclo">per month</span></p>
+            <p class="plano__anual">R$ 4,370 per year, <strong>save R$ 394</strong></p>
+            <a href="https://www.auraforstay.com.br/checkout?plano=max" class="btn btn--contorno plano__botao" target="_blank" rel="noopener">Start with Max<span class="visualmente-oculto">, at checkout, in another tab</span></a>
+            <p class="plano__inclui">Included:</p>
+            <ul class="plano__itens" role="list">
+              <li class="plano__tudo"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Everything in Core</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Custom website integrated with PMS</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Direct booking engine on your site</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Existing domain setup</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Automated guest communication</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>AI-powered auto-replies</li>
+              <li><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Channel manager: Airbnb, Booking &amp; more <span class="plano__mais">+ R$ 97</span></li>
+            </ul>
+          </li>
+        </ul>
+
+        <div class="planos__pe" data-adaptar>
+          <div class="onboarding" data-revelar>
+            <div class="onboarding__texto">
+              <h3>Assisted onboarding <span>one-time fee, optional</span></h3>
+              <p>Full setup with dedicated support. Includes data migration, channel configuration and team training.</p>
+            </div>
+            <p class="onboarding__preco">R$ 197</p>
+          </div>
+          <p class="planos__nota" data-revelar><strong>No lock-in contract. Cancel anytime.</strong> Sign-up happens at the Aura for Stay checkout, the former name of Homio Stay.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ DÚVIDAS ═══
+         As oito perguntas do site do Aura, com as respostas de lá. Cada uma é um
+         <details> do navegador: abre e fecha também sem JavaScript; com ele, com
+         mola (interface/duvidas.js). -->
+    <section class="secao" id="duvidas" aria-labelledby="duvidas-titulo">
+      <div class="container duvidas duvidas--centro">
+        <div class="secao__topo" data-adaptar>
+          <h2 id="duvidas-titulo" data-revelar="desfoque">Questions before you <em class="grifo">start</em></h2>
+        </div>
+
+        <div class="perguntas" data-adaptar>
+          <details class="pergunta" data-revelar open>
+            <summary>How long does it take to get up and running?</summary>
+            <div class="pergunta__resposta">
+              <p>With assisted onboarding, most properties are operating within 48 hours. Without onboarding, basic setup takes less than 2 hours.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Do I need to migrate data from my current system?</summary>
+            <div class="pergunta__resposta">
+              <p>Yes, and we handle that for you. Onboarding includes importing booking history, guests and configurations.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Is the channel manager part of the same system or a separate service?</summary>
+            <div class="pergunta__resposta">
+              <p>It’s an additional module integrated into the PMS via Channex. R$ 97 per month for two-way sync with Airbnb, Booking, Expedia and 40+ channels.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Can I manage more than one property?</summary>
+            <div class="pergunta__resposta">
+              <p>Yes, starting from the Core plan. Calendars, teams and finances for multiple properties on a single screen.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Is there a minimum contract or lock-in period?</summary>
+            <div class="pergunta__resposta">
+              <p>No. Month-to-month subscription, cancel anytime, no penalties.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>Does the own website replace my current site?</summary>
+            <div class="pergunta__resposta">
+              <p>Yes. The website included in Max has a booking engine integrated with the calendar, native SEO, custom domain and a responsive layout.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>How does support work?</summary>
+            <div class="pergunta__resposta">
+              <p>Chat and email during business hours for all plans. Priority WhatsApp support for Core and Max.</p>
+            </div>
+          </details>
+          <details class="pergunta" data-revelar>
+            <summary>I already use Airbnb and Booking. Is it worth switching?</summary>
+            <div class="pergunta__resposta">
+              <p>You don’t have to leave those channels. The channel manager syncs everything automatically. The difference is that you also get direct bookings, commission-free.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ AGENDAR ═══
+         O cartão do fim, no modelo do fim da home da Homio. A frase é a do site do
+         Aura. O botão leva à agenda oficial da Homio; a conversa pelo WhatsApp abre
+         em outra aba, no número da equipe do produto. -->
+    <section class="agende" id="agendar" aria-labelledby="agendar-titulo">
+      <div class="container">
+        <div class="agende__cartao cena-escura" data-revelar="zoom">
+          <h2 id="agendar-titulo" data-revelar>Around 70% of properties still run without a system. <span class="agende__destaque">Yours doesn’t have to be one of them.</span></h2>
+          <div class="agende__acao" data-revelar>
+            <a href="https://www.homio.com.br/en/agendar-demo" class="btn btn--primary btn--grande">Book a demo</a>
+            <a href="#planos" class="btn btn--contorno btn--grande">See the plans</a>
+          </div>
+          <p class="agende__como" data-revelar>Prefer to talk before deciding? Our team replies within 24 hours, with no sales scripts, focused on walking you through the system and its advantages.</p>
+          <div class="agende__duvida">
+            <a href="https://wa.me/5527997274747?text=Hello!%20I%20would%20like%20to%20know%20more%20about%20Homio%20Stay." class="btn btn--discreto" target="_blank" rel="noopener">
+              <svg class="btn__whats" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.42z" /></svg>
+              <span>Talk to us<span class="visualmente-oculto"> on WhatsApp, in another tab</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé curto: de quem é o produto e o caminho de volta para o site da Homio.
+       Só nesta página: dentro do site, o rodapé é o dele -->
+  <footer class="rodape">
+    <div class="container rodape__inner">
+      <p>Homio Stay is a Homio product.</p>
+      <a href="https://www.homio.com.br/en">Get to know Homio</a>
+    </div>
+  </footer>
+
+  <!-- Aparece depois do topo. O anel em volta mostra quanto da página já foi lido -->
+  <button type="button" class="topo" aria-label="Back to top">
+    <svg class="topo__anel" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24" pathLength="1" /></svg>
+    <svg class="topo__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+  </button>
+
+  <!-- Sistema de interface (ordem importa: ver interface/nucleo.js) -->
+  <script src="../interface/nucleo.js"></script>
+  <script src="../interface/fisica.js"></script>
+  <script src="../interface/rolagem.js"></script>
+  <script src="../interface/cena.js"></script>
+  <script src="../interface/mapa.js"></script>
+  <script src="../interface/conta.js"></script>
+  <script src="../interface/adaptacao.js"></script>
+  <script src="../interface/vitrine.js"></script>
+  <script src="../interface/descanso.js"></script>
+  <script src="../interface/duvidas.js"></script>
+  <script src="../interface/revelar.js"></script>
+  <!-- Só nesta página, e sempre por último: recarregar, voltar e a entrada -->
+  <script src="../interface/chegada.js"></script>
+  <!-- Prévia do cabeçalho do site da Homio -->
+  <script src="../cabecalho-homio/cabecalho.js"></script>
+</body>
+</html>

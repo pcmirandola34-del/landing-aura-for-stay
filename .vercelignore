@@ -1,4 +1,4 @@
-# O que não sobe para a Vercel. Lá fica só a página: index.html, 404.html, css/, tema/,
+# O que não sobe para a Vercel. Lá fica só a página: index.html, en/index.html, 404.html, css/, tema/,
 # interface/, cabecalho-homio/ e assets/ (marca, fontes e telas). O resto continua no git.
 # Escrita igual à do .gitignore.
 
