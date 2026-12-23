@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   HOMIO STAY — Landing page do produto
+   HOMIO STAY: landing page do produto
    A Homio Stay é o Aura for Stay com o nome novo: o sistema de gestão para
    pousadas, chalés, glamping, hotéis boutique e aluguel por temporada. A página
    mora dentro do site da Homio e segue o desenho dele: Montserrat, roxo da
@@ -306,13 +306,16 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
 
 /* ─── Grifo: a expressão que carrega o sentido do título ───
    Uma por título, no máximo. A Cormorant tem o olho menor que a Montserrat, por
-   isso cresce 16%; o peso 600 segura o traço fino ao lado do 800 do resto. */
+   isso cresce 16%; o peso 600 segura o traço fino ao lado do 800 do resto.
+   line-height 0: a letra maior não aumenta a altura da linha em que cai. Com a
+   linha do grifo mais alta que as outras, o Firefox desiste do text-wrap: balance
+   do título e parte o grifo em duas linhas nas telas estreitas. */
 .grifo {
   font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 600;
   font-size: 1.16em;
-  line-height: 1;
+  line-height: 0;
   letter-spacing: -0.01em;
   color: var(--destaque);
 }
@@ -1563,7 +1566,10 @@ html:not(.js) .conta__topo { grid-template-columns: minmax(0, 1fr); } /* a pergu
 }
 .conta__nome span { display: block; margin-top: 4px; font-size: 0.875rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--texto-suave); }
 
-/* O trilho é a régua: vai até R$ 2.000, com um risco a cada R$ 500 */
+/* O trilho é a régua: vai até R$ 2.000, com um risco a cada R$ 500.
+   Cada risco é uma camada de 1 px posta no seu lugar. Como um desenho só,
+   repetido a cada 25%, o risco caía entre dois pontos da tela em certas
+   larguras e sumia. */
 .conta__barra {
   grid-area: barra;
   position: relative;
@@ -1572,7 +1578,9 @@ html:not(.js) .conta__topo { grid-template-columns: minmax(0, 1fr); } /* a pergu
   overflow: clip;
   border-radius: 8px;
   background:
-    linear-gradient(to right, transparent calc(100% - 1px), var(--borda) 0) 0 0 / 25% 100%,
+    linear-gradient(var(--borda), var(--borda)) 25% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--borda), var(--borda)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--borda), var(--borda)) 75% 0 / 1px 100% no-repeat,
     var(--superficie);
 }
 .conta__parte {
