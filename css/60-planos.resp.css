@@ -1,0 +1,60 @@
+/* Ajustes por largura, movimento reduzido e impressão desta parte. Carrega depois do 95-responsivo.css. */
+
+/* Tablet: três colunas ficariam estreitas demais para a lista. Cada plano vira um
+   cartão deitado: à esquerda, o nome, o preço e o botão; à direita, o que inclui.
+   A sobra de altura vai para a última linha da esquerda (1fr), embaixo do botão */
+@media (max-width: 960px) {
+  .planos__lista { grid-template-columns: minmax(0, 1fr); row-gap: 28px; } /* 28 px: o selo do Core sai 14 px para cima do cartão */
+  .plano {
+    display: grid;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: clamp(28px, 5vw, 48px);
+    align-content: start;
+  }
+  .plano > :is(.plano__nome, .plano__para, .plano__preco, .plano__anual, .plano__botao) { grid-column: 1; }
+  .plano__botao { align-self: start; }
+  .plano__inclui { grid-area: 1 / 2; margin-top: 0; padding-top: 0; border-top: 0; align-self: end; }
+  .plano__itens { grid-area: 2 / 2 / -1 / 3; }
+  /* O selo à esquerda, na linha do nome */
+  .plano__selo { left: var(--plano-respiro); translate: 0 -50%; }
+}
+
+/* Celular: um cartão embaixo do outro, cada um com as suas partes empilhadas.
+   O Core continua em destaque, com a borda, a sombra e o selo */
+@media (max-width: 640px) {
+  .planos__lista { --plano-respiro: calc(20px + var(--cel) * 6); row-gap: calc(26px + var(--cel) * 2); }
+  .plano { display: flex; border-radius: calc(20px + var(--cel) * 4); }
+  .plano__botao { align-self: stretch; }
+  .plano__inclui { margin-top: calc(22px + var(--cel) * 4); padding-top: calc(18px + var(--cel) * 4); border-top: 1px solid var(--borda); align-self: auto; }
+  .plano__valor { font-size: calc(36px + var(--cel) * 4); }
+  .planos__pe { gap: calc(16px + var(--cel) * 6); margin-top: calc(18px + var(--cel) * 2); }
+  /* O onboarding: o texto em cima e o valor embaixo, sob um fio */
+  .onboarding { flex-direction: column; align-items: stretch; gap: calc(16px + var(--cel) * 4); padding: calc(20px + var(--cel) * 6); border-radius: calc(20px + var(--cel) * 4); }
+  .onboarding h3 { font-size: calc(18.5px + var(--cel) * 1.5); }
+  .onboarding h3 span { display: table; margin: 8px 0 0; } /* a etiqueta desce para a linha de baixo, do tamanho do texto dela */
+  .onboarding__texto p { font-size: calc(15px + var(--cel) * 1); }
+  .onboarding__preco { place-items: start; padding: calc(16px + var(--cel) * 4) 0 0; border-left: 0; border-top: 1px solid var(--borda); font-size: calc(28px + var(--cel) * 4); }
+  .planos__nota { font-size: calc(14.5px + var(--cel) * 0.5); text-align: left; text-wrap: pretty; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plano:hover { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .plano,
+  .onboarding { border-color: CanvasText; }
+  .plano--destaque { outline: 2px solid Highlight; outline-offset: -1px; }
+  .plano__selo { border: 1px solid CanvasText; }
+}
+
+@media print {
+  .plano,
+  .onboarding { box-shadow: none; break-inside: avoid; }
+  .plano--destaque { border-color: var(--destaque); }
+  /* O selo é letra branca sobre roxo: o fundo vai junto para o papel */
+  .plano__selo { scale: none !important; opacity: 1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .plano__tudo .marca { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

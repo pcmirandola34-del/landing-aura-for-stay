@@ -1,0 +1,187 @@
+/* CORES NOVAS: vão para tema/tema.css */
+:root {
+  --plano-sombra: rgba(54, 21, 119, 0.45);   /* a sombra roxa do plano recomendado (roxo 1 da Homio) */
+}
+
+/* ─── Planos e preços ───
+   Três cartões no modelo dos planos do site da Homio: branco, canto de 24 px, fio
+   fino. Cada plano traz tudo do anterior, e o do meio (Core) é o recomendado:
+   borda roxa, sombra roxa e o selo preso no alto.
+   Os três são linhas de uma grade só (subgrid): o nome, o preço, o botão e a lista
+   de um começam na mesma altura dos vizinhos, mesmo quando a frase de um ocupa
+   mais linhas que a do outro. */
+.planos__lista {
+  --plano-respiro: clamp(22px, 1.4vw + 10px, 32px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(14px, 1.2vw + 6px, 24px);
+}
+.plano {
+  position: relative;
+  /* Reserva, para o navegador sem subgrid: cada cartão empilha as suas partes */
+  display: flex;
+  flex-direction: column;
+  padding: var(--plano-respiro);
+  border-radius: 24px;
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+  transition: transform 0.45s var(--ease-saida), border-color 0.3s ease, box-shadow 0.45s var(--ease-saida);
+}
+/* Sete partes por cartão: nome, para quem, preço, anual, botão, "Incluído:" e a
+   lista. O selo fica fora da conta (é preso no alto, fora do fluxo) */
+@supports (grid-template-rows: subgrid) {
+  .plano { display: grid; grid-row: span 7; grid-template-rows: subgrid; align-content: start; }
+}
+/* O recomendado: o segundo fio, por dentro da sombra, engrossa a borda sem
+   mexer no tamanho do cartão */
+.plano--destaque {
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 1px var(--destaque), 0 20px 60px -24px var(--plano-sombra);
+}
+.plano__selo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--destaque);
+  box-shadow: 0 8px 18px -10px var(--plano-sombra);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sobre-roxo);
+  transition: scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.45s), opacity 0.4s ease calc(var(--atraso, 0ms) + 0.45s);
+}
+/* O selo salta para o lugar logo depois de o cartão chegar */
+.js .plano:not(.visivel) .plano__selo { scale: 0.6; opacity: 0; }
+
+.plano .plano__nome { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.plano__para { margin: 8px 0 0; font-size: 0.875rem; line-height: 1.55; text-wrap: pretty; }
+/* O preço: "R$" pequeno, o número grande e "por mês" pequeno, na mesma linha de base */
+.plano__preco { display: flex; align-items: baseline; gap: 6px; margin: clamp(18px, 1vw + 10px, 24px) 0 0; line-height: 1; color: var(--texto); }
+.plano__moeda { font-size: 1rem; font-weight: 600; color: var(--texto-medio); }
+.plano__valor { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.plano__ciclo { margin-left: 2px; font-size: 0.875rem; font-weight: 500; color: var(--texto-suave); }
+/* A economia do anual em verde escuro: 6,1:1 no cartão branco */
+.plano__anual { margin: 10px 0 0; font-size: 0.875rem; line-height: 1.5; }
+.plano__anual strong { font-weight: 700; white-space: nowrap; color: var(--desenho-ok-tinta); } /* "economia de R$ 194" desce inteira para a linha de baixo */
+.plano__botao { width: 100%; margin-top: clamp(18px, 1vw + 10px, 24px); padding: 15px 12px; white-space: normal; text-align: center; }
+.plano__inclui {
+  margin: clamp(22px, 1vw + 14px, 28px) 0 0;
+  padding-top: clamp(18px, 1vw + 10px, 24px);
+  border-top: 1px solid var(--borda);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--texto);
+}
+.plano__itens { list-style: none; margin: 14px 0 0; padding: 0; display: grid; align-content: start; gap: 12px; }
+/* O visto fica preso à esquerda, fora do fluxo: o texto e a etiqueta "+ R$ 97"
+   correm juntos, como uma frase só, e quebram de linha juntos */
+.plano__itens li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--texto-medio);
+}
+.plano__itens .marca { position: absolute; left: 0; top: -1px; width: 22px; height: 22px; margin: 0; }
+/* "Tudo do plano …": é o item que diz que o plano soma ao anterior. Em negrito,
+   numa faixa leve, com o visto em roxo cheio */
+.plano__itens .plano__tudo {
+  margin: 0 -12px 2px;
+  padding: 9px 12px 9px 46px;
+  border-radius: var(--raio-lg);
+  background: var(--toque-fundo);
+  font-weight: 700;
+  color: var(--texto);
+}
+.plano__tudo .marca { left: 12px; top: 8px; background: var(--destaque); stroke: var(--sobre-roxo); }
+/* O que se paga à parte: etiqueta pequena, que não se parte no meio */
+.plano__mais {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cartao-borda-ativa);
+  background: var(--toque-fundo);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--destaque);
+}
+/* Quem tem data-revelar recebe do interface/interface.css a transição da entrada, que
+   venceria a do hover (o cartão pularia em vez de subir). Aqui as duas, numa lista só */
+.js .planos__lista .plano {
+  transition:
+    opacity 0.9s var(--ease-saida) var(--atraso, 0ms),
+    translate 0.9s var(--ease-saida) var(--atraso, 0ms),
+    scale 0.9s var(--ease-saida) var(--atraso, 0ms),
+    filter 0.9s var(--ease-saida) var(--atraso, 0ms),
+    transform 0.45s var(--ease-saida),
+    border-color 0.3s ease,
+    box-shadow 0.45s var(--ease-saida);
+}
+@media (hover: hover) {
+  .plano:hover { transform: translateY(-3px); border-color: var(--cartao-borda-ativa); box-shadow: var(--cartao-sombra-ativa); }
+  .plano--destaque:hover { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque), 0 26px 64px -22px var(--plano-sombra); }
+}
+
+/* ─── Abaixo dos planos: o onboarding (à parte, opcional) e a nota ─── */
+.planos__pe { display: grid; gap: clamp(18px, 1vw + 10px, 26px); margin-top: clamp(14px, 1.2vw + 6px, 24px); }
+.onboarding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(22px, 1.4vw + 10px, 32px);
+  border-radius: 24px;
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+}
+.onboarding h3 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+.onboarding h3 span {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--toque-fundo);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0;
+  vertical-align: 0.14em;
+  white-space: nowrap;
+  color: var(--destaque);
+}
+.onboarding__texto p { max-width: 62ch; margin: 8px 0 0; font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+/* O valor, grande, à direita de um fio que tem a altura da caixa */
+.onboarding__preco {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding-left: clamp(24px, 4vw, 56px);
+  border-left: 1px solid var(--borda);
+  font-size: clamp(1.75rem, 1vw + 1.4rem, 2.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--texto);
+}
+.planos__nota { max-width: 78ch; margin: 0 auto; font-size: 0.9375rem; line-height: 1.6; text-align: center; text-wrap: balance; }
+.planos__nota strong { font-weight: 700; color: var(--texto); }

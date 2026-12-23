@@ -1,0 +1,62 @@
+/* ═══════════════════════════════════════════════════════
+   HOMIO STAY — Sistema de interface (estilos)
+   Comportamentos ligados por atributo no HTML:
+     data-revelar  aparece ao entrar na tela          (interface/revelar.js)
+     data-adaptar  acompanha a janela mudando de tamanho (interface/adaptacao.js)
+   Curvas e durações iguais às do site da Homio (ver :root em css/style.css).
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── Aparecer ao entrar na tela (data-revelar) ───
+   O revelar.js põe a classe "visivel" quando o elemento entra na tela, com um
+   pequeno atraso entre vizinhos (--atraso). Usa as propriedades translate,
+   scale e filter (e não transform), para não brigar com os efeitos de hover
+   nem com o deslize da adaptação, que usam transform. */
+.js [data-revelar] {
+  opacity: 0;
+  translate: 0 32px;
+  transition:
+    opacity 0.9s var(--ease-saida),
+    translate 0.9s var(--ease-saida),
+    scale 0.9s var(--ease-saida),
+    filter 0.9s var(--ease-saida);
+  transition-delay: var(--atraso, 0ms);
+}
+.js [data-revelar="esquerda"] { translate: -28px 0; }
+.js [data-revelar="zoom"] { translate: 0 24px; scale: 0.96; }
+.js [data-revelar="desfoque"] { translate: 0 20px; filter: blur(10px); }
+.js [data-revelar].visivel { opacity: 1; translate: none; scale: none; filter: none; }
+
+/* ─── Descanso (interface/descanso.js) ───
+   O que anda sozinho para enquanto está fora da tela e continua de onde estava
+   quando volta: ninguém vê a diferença, e a página não gasta com o que não aparece. */
+.em-descanso,
+.em-descanso::before,
+.em-descanso::after,
+.em-descanso *,
+.em-descanso *::before,
+.em-descanso *::after { animation-play-state: paused !important; }
+
+/* ─── Redimensionando ───
+   Enquanto a janela muda de tamanho, o <html> tem a classe "redimensionando"
+   (posta pelo adaptacao.js). Fica disponível para qualquer ajuste de CSS. */
+
+/* ═══ MENOS MOVIMENTO ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .js [data-revelar] { opacity: 1; translate: none; scale: none; filter: none; }
+}
+
+/* ═══ IMPRESSÃO ═══ */
+@media print {
+  .js [data-revelar] { opacity: 1 !important; translate: none !important; scale: none !important; filter: none !important; }
+  /* O papel não espera o número terminar de contar: sai o valor final, que o
+     revelar.js já deixa escrito ao lado, para o leitor de tela */
+  [data-contar] > [aria-hidden="true"] { display: none; }
+  [data-contar] > .visualmente-oculto {
+    position: static !important;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: inherit;
+  }
+}

@@ -1,0 +1,205 @@
+/* ═══════════════════════════════════════════════════════
+   HOMIO STAY — As cores da página
+   A página tem um tema só, o claro, também para quem usa o navegador no
+   escuro (pedido de 14/12/2026, feito em 15/12). O tema escuro e o seletor
+   do cabeçalho saíram; estão no commit df15a0b.
+
+   Toda cor nova da página entra aqui, em variável.
+
+   Cenas escuras: o topo, a faixa das reservas diretas e o cartão de agendar são escuros,
+   como no site da Homio. Quem tem class="cena-escura" recebe as cores escuras
+   (bloco "Cenas escuras", mais abaixo); o resto da página é clara.
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── Homio Stay: os tons do Aura, para os desenhos ───
+   O sistema por dentro é creme e verde-floresta (as telas reais mostram isso). Os
+   desenhos da página usam esses tons, em pouca quantidade, para parecerem com o
+   produto; a página em si continua nas cores da Homio. */
+:root {
+  --stay-floresta: #3d5a4c;
+  --stay-floresta-escura: #1e2d25;
+  --stay-musgo: #5c7a68;
+  --stay-salvia: #b8c4b0;
+  --stay-nevoa: #f5f1ec;
+  --stay-linho: #d4c8b8;
+  --stay-madeira: #8b6f47;
+  --stay-dourado: #c9a96e;
+  --stay-carvao: #2c2a25;
+  /* De onde vem cada reserva, no mapa do topo e nos desenhos: o site próprio leva
+     a cor da marca; os canais de fora, tons neutros do Aura */
+  --canal-direto: var(--homio-roxo4);
+  --canal-ota-1: var(--stay-dourado);
+  --canal-ota-2: var(--stay-musgo);
+}
+
+/* ─── Cores fixas, iguais nos dois temas ─── */
+:root {
+  /* Homio: identidade visual nova (assets/Homio - Nova Id Visual), roxo 1 a 4 e
+     azul 1 a 3; o símbolo principal é o roxo 4 com a gota em azul 2 */
+  --homio-roxo1: #361577;
+  --homio-roxo2: #5417b2;
+  --homio-roxo3: #7639b4;
+  --homio-roxo4: #a551fb;
+  --homio-azul1: #103d8c;
+  --homio-azul2: #1456c9;
+  --homio-azul3: #0187fe;
+
+  /* Cenas escuras: os mesmos fundos do site da Homio (topo do produto, faixa
+     escura e cartão do fim da home) */
+  --cena-hero: #0a0a12;
+  --cena-faixa: #050505;
+  --cena-agende: #080808;
+  /* Véus sobre a foto do topo, na cor da cena */
+  --cena-veu-forte: rgba(10, 10, 18, 0.9);
+  --cena-veu: rgba(10, 10, 18, 0.8);
+  /* Brilho roxo no canto das cenas */
+  --cena-brilho: rgba(84, 23, 178, 0.36);
+  --agende-brilho-1: rgba(54, 21, 119, 0.62);
+  --agende-brilho-2: rgba(165, 82, 251, 0.2);
+  --botao-brilho: rgba(165, 82, 251, 0.45);   /* halo do botão roxo com o mouse em cima */
+
+  /* Bundle 3D do topo: as chapas levam na face a mesma foto de pedra do fundo
+     (quartzito claro de veio dourado, do site da Homio). Aqui ficam a cor de
+     base, as bordas das chapas (a da frente na luz, a do lado na sombra), o
+     reflexo, a luz atrás, a sombra no chão e a etiqueta. */
+  --pedra-base: #d8d2c4;
+  --pedra-frente-1: rgba(255, 255, 255, 0.3);   /* luz na aresta de cima da borda */
+  --pedra-frente-2: rgba(24, 20, 14, 0.14);
+  --pedra-lado-1: rgba(12, 10, 16, 0.5);        /* a borda curta fica na sombra */
+  --pedra-lado-2: rgba(12, 10, 16, 0.64);
+  --pedra-junta: rgba(8, 7, 6, 0.86);           /* fio escuro entre uma chapa e outra */
+  --pedra-fio: rgba(255, 255, 255, 0.2);
+  --pedra-fio-topo: rgba(255, 255, 255, 0.45);
+  --pedra-reflexo: rgba(255, 255, 255, 0.34);
+  --pedra-aura: rgba(165, 82, 251, 0.22);
+  --bundle-luz: rgba(118, 57, 180, 0.3);
+  --bundle-sombra: rgba(3, 3, 6, 0.85);
+  --etiqueta-fundo: rgba(18, 18, 26, 0.9);
+  --etiqueta-borda: rgba(255, 255, 255, 0.15);
+  --etiqueta-sombra: rgba(0, 0, 0, 0.5);
+  --ok: #34d399;                               /* "Disponível agora": 9,3:1 na etiqueta */
+  --ok-halo: rgba(52, 211, 153, 0.5);
+
+  /* Letra e fio sobre o roxo cheio, nos desenhos: iguais na parte clara e na escura */
+  --sobre-roxo: #ffffff;
+  --sobre-roxo-suave: rgba(255, 255, 255, 0.45);
+}
+
+/* ─── A página: brand.off e brand.dark do site ─── */
+:root {
+  color-scheme: only light;
+
+  --fundo: #f9fafb;
+  --superficie: rgba(25, 25, 25, 0.03);
+  --borda: rgba(25, 25, 25, 0.08);
+  --borda-forte: rgba(25, 25, 25, 0.16);
+  --texto: #191919;
+  --texto-medio: rgba(25, 25, 25, 0.82);       /* subtítulos e frases de apoio */
+  --texto-suave: rgba(25, 25, 25, 0.68);       /* 5,9:1 no fundo */
+  --destaque: #5417b2;           /* roxo com contraste no fundo claro: 8,9:1 */
+  /* As duas cores do símbolo da Homio (roxo e azul), para degradês: a linha da
+     jornada, os fios e os desenhos da Plataforma */
+  --marca-a: #5417b2;
+  --marca-b: #1456c9;
+  /* Degradê do destaque em título de cena escura (só existe dentro delas) */
+  --titulo-a: #5417b2;
+  --titulo-b: #191919;
+
+  /* Botão de voltar ao topo: vidro pequeno que flutua no canto */
+  --topo-fundo: rgba(249, 250, 251, 0.6);
+  --topo-sombra: rgba(25, 25, 25, 0.1);
+
+  /* Cartões (Resultados): branco com sombra leve, como no site da Homio */
+  --cartao-fundo: #ffffff;
+  --cartao-borda: rgba(25, 25, 25, 0.09);
+  --cartao-borda-ativa: rgba(84, 23, 178, 0.3);
+  --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.08);
+  /* A linha em volta de cada ficha de Resultados (18/12/2026): cinza, com o roxo
+     do símbolo acendendo no canto de cima e o azul no de baixo */
+  --ficha-linha: rgba(25, 25, 25, 0.13);
+  --ficha-linha-roxa: rgba(84, 23, 178, 0.45);
+  --ficha-linha-azul: rgba(20, 86, 201, 0.32);
+  /* Botão de contorno e o "+" das dúvidas: fundo ao passar o mouse */
+  --toque-fundo: rgba(84, 23, 178, 0.06);
+  /* Sombra do botão roxo */
+  --botao-sombra: 0 10px 24px -14px rgba(84, 23, 178, 0.55);
+  --sombra-roxa: rgba(84, 23, 178, 0.5);       /* a das pílulas da Plataforma, com o mouse em cima */
+
+  --brilho-1: rgba(165, 82, 251, 0.16);
+  --brilho-2: rgba(20, 86, 201, 0.08);     /* o azul do símbolo, no canto de baixo */
+
+  /* Desenhos das ferramentas, do catálogo único e dos diferenciais: cinza de pedra,
+     folha branca e um roxo só */
+  --desenho-fundo-1: #f0eef2;
+  --desenho-fundo-2: #dedbe3;
+  --desenho-folha: #ffffff;
+  --desenho-coluna: #e9e7ed;
+  --desenho-linha: #cfccd6;
+  --desenho-tinta: #35313d;
+  --desenho-cor: #5417b2;
+  --desenho-suave: #e6dcf6;
+  --desenho-sombra: rgba(30, 22, 48, 0.16);
+  /* As fichas de Resultados (18/12/2026): telas de produto em miniatura, com
+     rótulo, etiqueta e ícone. O verde diz "disponível" e "feito" */
+  --desenho-sombra-alta: rgba(30, 22, 48, 0.24);  /* o que flutua por cima do resto */
+  --desenho-borda: rgba(53, 49, 61, 0.1);         /* fio em volta da folha: ela se solta do fundo até sem sombra */
+  --desenho-texto: #625d70;      /* rótulo apagado: 6,3:1 na folha e 5,2:1 na etiqueta cinza */
+  --desenho-apagado: #bdb9c8;    /* pontos e figuras sem destaque */
+  --desenho-ok: #12996a;
+  --desenho-ok-suave: #dcf3e9;
+  --desenho-ok-tinta: #0a704c;   /* a letra sobre o verde claro: 5,2:1 */
+  --desenho-malha: rgba(53, 49, 61, 0.07);        /* os pontos do fundo */
+  --desenho-luz: rgba(255, 255, 255, 0.72);       /* a luz do canto de cima */
+  /* A mesma foto de pedra faz de outras: uma cor por cima */
+  --pedra-tom-escura: rgba(16, 14, 20, 0.66);
+  --pedra-tom-clara: rgba(255, 255, 255, 0.44);
+  --pedra-tom-verde: rgba(22, 74, 56, 0.5);
+  --pedra-tom-rosa: rgba(150, 70, 50, 0.3);
+}
+
+/* ─── Cenas escuras. Base igual à do topo do produto no site ───
+   Só na tela: no papel tudo sai claro, senão o texto claro sairia em folha
+   branca (o navegador imprime sem os fundos). */
+@media screen {
+.cena-escura {
+  color-scheme: dark;
+
+  --fundo: #0a0a12;
+  --superficie: rgba(255, 255, 255, 0.04);
+  --borda: rgba(255, 255, 255, 0.1);
+  --borda-forte: rgba(255, 255, 255, 0.18);
+  --texto: #f9fafb;
+  --texto-medio: rgba(249, 250, 251, 0.84);
+  --texto-suave: rgba(249, 250, 251, 0.65);    /* 8:1 nas cenas escuras */
+  --destaque: #a552fb;           /* 4,9:1 no fundo escuro */
+  --marca-a: #a551fb;            /* roxo 4 e azul 3: as versões que leem no escuro */
+  --marca-b: #0187fe;
+  --titulo-a: #a552fb;           /* do roxo claro ao branco, como na home da Homio */
+  --titulo-b: #ffffff;
+
+  --topo-fundo: rgba(12, 11, 22, 0.55);
+  --topo-sombra: rgba(0, 0, 0, 0.55);
+
+  --cartao-fundo: rgba(255, 255, 255, 0.03);
+  --cartao-borda: rgba(255, 255, 255, 0.1);
+  --cartao-borda-ativa: rgba(165, 82, 251, 0.5);
+  --cartao-sombra: 0 1px 3px rgba(0, 0, 0, 0);
+  --cartao-sombra-ativa: 0 20px 40px rgba(0, 0, 0, 0.45);
+  --toque-fundo: rgba(255, 255, 255, 0.06);
+  --botao-sombra: 0 12px 30px -12px rgba(165, 82, 251, 0.6);
+
+  --brilho-1: rgba(54, 21, 119, 0.45);
+  --brilho-2: rgba(16, 61, 140, 0.3);      /* azul 1 da Homio */
+
+  --desenho-fundo-1: #1d1b27;
+  --desenho-fundo-2: #13111b;
+  --desenho-folha: #2a2736;
+  --desenho-coluna: #353143;
+  --desenho-linha: #514c62;
+  --desenho-tinta: #cfcbdc;
+  --desenho-cor: #8f45e6;        /* entre o roxo 3 e o 4: o branco por cima dele lê */
+  --desenho-suave: #43315f;
+  --desenho-sombra: rgba(0, 0, 0, 0.4);
+}
+} /* fim do @media screen das cenas escuras */

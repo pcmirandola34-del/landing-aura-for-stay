@@ -1,0 +1,31 @@
+/* Ajustes por largura, movimento reduzido e impressão desta parte. Carrega depois do 95-responsivo.css.
+   O 95 ainda traz medidas do cartão da landing irmã (um botão só, a frase dentro
+   do título, a dúvida no canto): aqui elas voltam às deste cartão. */
+
+/* Celular grande para baixo: lado a lado os dois botões não cabem. Um embaixo do
+   outro, da largura do maior */
+@media (max-width: 640px) {
+  .agende__cartao { --agende-respiro-v: calc(36px + var(--cel) * 18.2); }
+  .agende__acao { grid-template-columns: minmax(0, max-content); }
+  .agende__acao .btn--primary { padding-block: calc(16px + var(--cel) * 3.2); }
+  .agende__acao .btn--contorno { grid-area: 2 / 1; padding-block: 14px; }
+  .agende__como { margin-top: calc(24px + var(--cel) * 8.8); padding-top: calc(20px + var(--cel) * 4.3); font-size: calc(15.5px + var(--cel) * 1.46); }
+  .agende__duvida { margin-top: 6px; }
+}
+
+/* Celular: os dois botões na largura do cartão (o 95-responsivo.css já tira o
+   respiro dos lados e deixa o texto quebrar) */
+@media (max-width: 520px) {
+  .agende__acao { grid-template-columns: minmax(0, 1fr); }
+  /* A letra do botão de agendar: de 16,5 px, em 360, a 18 px, em 520 */
+  .agende__acao .btn--primary { font-size: calc(16.5px + var(--cel) * 2.6); }
+  .agende__acao .btn--contorno { font-size: 1rem; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .agende__como { margin-top: 24px; padding-top: 20px; }
+}
+
+@media (forced-colors: active) {
+  .agende__como { border-top-color: CanvasText; }
+}

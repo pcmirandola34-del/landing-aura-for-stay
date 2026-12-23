@@ -1,0 +1,516 @@
+/* ═══ RESPONSIVO ═══
+   Os espaçamentos já acompanham a janela (clamp). Aqui ficam só as trocas de
+   arrumação: colunas que viram linhas. Quando elas acontecem com a página
+   aberta, o interface/adaptacao.js faz os blocos deslizarem até o lugar novo. */
+
+/* Tablet e celular (mesmo valor do interface/nucleo.js) */
+@media (max-width: 960px) {
+  /* Topo: o texto em cima e o bundle 3D embaixo, menor. Até 21/12 ele sumia
+     aqui; desde 22/12 tudo o que o computador mostra aparece também no celular */
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
+  .bundle {
+    --l: clamp(170px, 20vw + 92px, 290px);
+    --espessura: clamp(8px, 0.8vw + 5px, 12px);
+    max-width: calc(var(--l) * 2.1);
+    height: calc(var(--l) * 0.86 + 44px);
+  }
+  /* A pilha à esquerda, junto do texto, e a etiqueta à direita dela, sem tampar a chapa */
+  .bundle__flutua { inset: 0 30% 6% 0; }
+  .bundle__sombra { left: 35%; height: calc(var(--l) * 0.46); }
+  .bundle::before { left: 35%; }
+
+  /* Plataforma: o número vai para a esquerda, com o fio ao lado, e o desenho
+     desce para baixo do texto */
+  .frentes { --vao: clamp(48px, 7vw, 72px); }
+  .frente { grid-template-columns: 44px minmax(0, 1fr); column-gap: clamp(14px, 3vw, 24px); row-gap: 24px; }
+  .frente > .frente__n { grid-column: 1; grid-row: 1 / span 2; width: 44px; height: 44px; font-size: 0.8125rem; }
+  .frente:nth-child(n) > .frente__texto { grid-column: 2; grid-row: 1; justify-self: stretch; padding: 0; max-width: 580px; }
+  .frente:nth-child(n) > .frente__arte { grid-column: 2; grid-row: 2; max-width: 580px; }
+  .frente::before { left: 22px; top: 52px; }
+
+  /* Resultados: duas fichas por vez */
+  .vitrine { --ficha: calc((var(--fileira) - 2 * var(--canto) - var(--vao-fichas)) / 2); }
+
+  /* Diferenciais: o cartão roxo desce para baixo do texto; o cartão grande ocupa
+     a fileira de cima, e os outros vão de dois em dois */
+  .difs--lado { grid-template-columns: minmax(0, 1fr); }
+  .difs--grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .difs--grade > .dif:first-child { display: grid; grid-row: auto; grid-column: 1 / -1; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(20px, 4vw, 40px); }
+  .difs--grade .desenho { grid-area: 1 / 1 / -1 / 2; margin: 0; }
+  .difs--grade .desenho + h3 { grid-area: 2 / 2; margin-top: 0; }
+  .difs--grade .desenho ~ p { grid-area: 3 / 2; }
+}
+
+/* Tablet retrato e celular: colunas viram linhas */
+@media (max-width: 860px) {
+  .ouvimos__lados { grid-template-columns: minmax(0, 1fr); gap: clamp(36px, 6vw, 48px); }
+  .respostas { padding-block: 0; }
+  /* Resultados: a ficha nunca fica mais estreita que 300 px, e a seguinte aparece na borda */
+  .vitrine { --ficha: min(calc((var(--fileira) - 2 * var(--canto)) * 0.88), max(300px, calc((var(--fileira) - 2 * var(--canto) - var(--vao-fichas)) / 2))); }
+  /* As setas descem para baixo da fileira: dos lados, cobririam a ficha, e aqui o polegar alcança */
+  .js .setas { position: static; translate: none; width: auto; justify-content: center; gap: 20px; margin-top: 30px; }
+  .seta { margin: 0; }
+  .duvidas { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 40px); }
+  .duvidas .secao__topo { position: static; }
+  .duvidas .secao__topo h2 { font-size: clamp(2.25rem, 7.4vw, 3.5rem); }
+  .agende__passos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Celular grande para baixo */
+@media (max-width: 640px) {
+  /* Diferenciais: um cartão embaixo do outro; no maior, o desenho em cima do texto */
+  .difs--par { grid-template-columns: minmax(0, 1fr); }
+  .difs--par .dif__numero { height: auto; }
+  .difs--grade > .dif:first-child { display: flex; }
+  .difs--grade .desenho { max-width: calc(240px + var(--cel) * 160); margin: 0 auto calc(16px + var(--cel) * 8); }
+
+  /* ── Celular: tudo um pouco menor (pedido de 22/12/2026: "tá muito grande") ──
+     Cada medida vai, em linha reta, do valor de antes em 640 px até o do celular
+     em 360 px. --cel é quanto a tela andou nesse caminho: 0 em 360 px e 1px em
+     640 px (abaixo de 360, um pouco menos que zero, até 320 px). Então
+     "a + var(--cel) * b" dá a em 360 px e a + b em 640 px, que é o valor da regra
+     de cima: na virada para o tablet nada pula, e o computador não muda.
+     Texto corrido fica em 15 px e título de seção em 24 px, a ponta de baixo da
+     escala do site da Homio no celular (30 a 36 px de título, 15 a 18 de texto). */
+  :root { --cel: clamp(-0.143px, (100vw - 360px) / 280, 1px); }
+
+  /* Topo */
+  .hero {
+    padding-top: calc(var(--cabecalho) + clamp(20px, min(calc(20px + var(--cel) * 37.6), 10vh), 84px));
+    padding-bottom: calc(40px + var(--cel) * 23.6);
+  }
+  .hero__sub { margin-top: calc(16px + var(--cel) * 8); }
+  .hero__sub,
+  .secao__intro,
+  .frente__lead { font-size: calc(15px + var(--cel) * 2.28); }
+  .hero__acoes { gap: calc(10px + var(--cel) * 4); margin-top: calc(22px + var(--cel) * 6); }
+  .hero__acoes .btn { padding-block: calc(13px + var(--cel) * 3); font-size: calc(15px + var(--cel) * 1); }
+  .hero__prova { margin-top: calc(22px + var(--cel) * 6); padding-top: calc(16px + var(--cel) * 8); font-size: calc(13px + var(--cel) * 1); }
+
+  /* Seções */
+  .secao { padding-block: calc(48px + var(--cel) * 38.4); }
+  .secao--fecho { padding-top: 0; }
+  .secao__topo { margin-bottom: calc(28px + var(--cel) * 12); }
+  .secao h2 { font-size: calc(23px + var(--cel) * 10.28); }
+  .tarja { margin-bottom: calc(14px + var(--cel) * 6); }
+
+  /* Plataforma */
+  .plataforma .secao__topo { margin-bottom: calc(20px + var(--cel) * 8); }
+  .jornada { margin-bottom: calc(32px + var(--cel) * 24); }
+  .frentes { --vao: calc(36px + var(--cel) * 12); }
+  .frente { row-gap: calc(18px + var(--cel) * 6); }
+  .frente .tarja { margin-bottom: calc(10px + var(--cel) * 4); }
+  .frente h3 { margin-bottom: calc(12px + var(--cel) * 4); font-size: calc(19.5px + var(--cel) * 6.9); }
+  .frente__lead { margin-bottom: calc(14px + var(--cel) * 4); }
+  .frente__lista { gap: calc(10px + var(--cel) * 2); }
+  .frente__lista li,
+  .frente__nota { font-size: calc(15px + var(--cel) * 1); }
+  .frente__nota { padding: calc(13px + var(--cel) * 3) calc(14px + var(--cel) * 4); }
+  .chips li { padding: 7px 12px; font-size: calc(13px + var(--cel) * 1); }
+  .grafico { height: calc(116px + var(--cel) * 44); }
+  .unico__origens span,
+  .unico__site { font-size: calc(14px + var(--cel) * 1); }
+
+  /* Diferenciais */
+  .diferenciais .secao__topo { margin-bottom: calc(28px + var(--cel) * 16); }
+  .diferenciais .secao__topo .diferenciais__frase { font-size: calc(16.5px + var(--cel) * 4.3); }
+  .difs--lado { gap: calc(24px + var(--cel) * 8); margin-bottom: calc(32px + var(--cel) * 16); }
+  .secao .diferenciais__frase { font-size: calc(18.5px + var(--cel) * 4.06); }
+  .dif-aberto p { margin: calc(12px + var(--cel) * 4) 0 calc(14px + var(--cel) * 6); font-size: calc(15px + var(--cel) * 2); }
+  .dif { padding: calc(17px + var(--cel) * 3); }
+  .dif--roxo { gap: calc(16px + var(--cel) * 4); padding: calc(16px + var(--cel) * 2); }
+  .diferenciais .dif--roxo .diferenciais__frase { font-size: calc(17px + var(--cel) * 4.12); }
+  .dif h3 { margin-bottom: 8px; }
+  .dif h3,
+  .dif .dif__frase { font-size: calc(17px + var(--cel) * 2.52); }
+  .dif p { font-size: calc(15px + var(--cel) * 2); }
+  .dif__sinal { margin-bottom: calc(14px + var(--cel) * 4); }
+  .dif .dif__numero { margin-bottom: calc(14px + var(--cel) * 4); font-size: calc(60px + var(--cel) * 20); }
+  .difs--par .sistemas { height: calc(92px + var(--cel) * 30); }
+  .sistemas span { min-height: calc(39px + var(--cel) * 15); font-size: calc(15px + var(--cel) * 2); }
+  .sistemas .sistemas__homio { font-size: calc(17px + var(--cel) * 3); }
+  .difs--grade .dif__sinal:not(.desenho) { height: calc(50px + var(--cel) * 14); }
+  .difs--grade .preco { width: calc(106px + var(--cel) * 26); }
+  .preco .laje { width: calc(82px + var(--cel) * 22); height: calc(50px + var(--cel) * 14); }
+  .preco b { padding: 8px 12px 8px 9px; font-size: calc(15px + var(--cel) * 2); }
+  .degraus .laje { width: calc(27px + var(--cel) * 7); }
+  .espelho__lado b { margin-top: calc(8px + var(--cel) * 4); font-size: calc(14px + var(--cel) * 2); }
+
+  /* O problema e a solução */
+  .ouvimos .secao__topo { margin-bottom: calc(20px + var(--cel) * 6); }
+  .ouvimos .tarja { margin-bottom: 12px; font-size: calc(12.5px + var(--cel) * 1.5); }
+  .ouvimos__lados { --folga-fala: calc(18px + var(--cel) * 6); gap: calc(28px + var(--cel) * 10.4); }
+  .depoimento { border-radius: calc(18px + var(--cel) * 3.7); }
+  .depoimento__aspas { top: calc(16px + var(--cel) * 4); right: calc(18px + var(--cel) * 4); width: calc(28px + var(--cel) * 8.8); }
+  .depoimento__fala p { font-size: calc(16px + var(--cel) * 3.2); }
+  .depoimento__quem { gap: calc(14px + var(--cel) * 2); margin-top: calc(16px + var(--cel) * 6); padding-top: calc(16px + var(--cel) * 6); }
+  .depoimento__foto { width: calc(80px + var(--cel) * 11.2); } /* o rosto não fica menor que uns 80 px: é a pessoa que fala */
+  .depoimento__nome { font-size: calc(19px + var(--cel) * 3.4); }
+  .depoimento__nome span { margin-top: 4px; font-size: calc(15px + var(--cel) * 2.92); }
+  .depoimento__nome .depoimento__empresa { margin-top: 3px; font-size: calc(13.5px + var(--cel) * 2.5); }
+  .respostas__lista li { column-gap: 12px; padding-block: calc(14px + var(--cel) * 4); }
+  .respostas .marca { width: calc(26px + var(--cel) * 4); height: calc(26px + var(--cel) * 4); padding: 5px; }
+  .respostas h3 { margin-bottom: 6px; font-size: calc(17.5px + var(--cel) * 3.3); }
+  .respostas li p { font-size: calc(15px + var(--cel) * 3); }
+
+  /* Com essa estrutura */
+  .fecho { padding: calc(20px + var(--cel) * 11.2); }
+  .fecho .fecho__lead { margin-bottom: calc(16px + var(--cel) * 4.8); font-size: calc(20px + var(--cel) * 7.52); }
+  .fecho__lista { gap: 8px 10px; }
+  .fecho__lista li { padding: 8px 14px 8px 8px; }
+
+  /* Resultados: a ficha um pouco mais estreita, e a seguinte aparece mais na borda */
+  .vitrine { --ficha: min(calc((var(--fileira) - 2 * var(--canto)) * 0.88), max(calc(258px + var(--cel) * 42), calc((var(--fileira) - 2 * var(--canto) - var(--vao-fichas)) / 2))); }
+  .ficha h3 { margin: calc(16px + var(--cel) * 8) 0 calc(8px + var(--cel) * 4); font-size: calc(17.5px + var(--cel) * 4.26); }
+  .ficha__texto { margin-bottom: calc(16px + var(--cel) * 6); font-size: calc(15px + var(--cel) * 2); }
+  .ficha__ferramenta { padding-top: calc(12px + var(--cel) * 4); font-size: calc(15px + var(--cel) * 2); }
+  .ficha__ferramenta span { font-size: calc(12.5px + var(--cel) * 1.5); }
+  .setas { --seta: calc(48px + var(--cel) * 8); }
+  .js .setas { gap: 16px; margin-top: calc(20px + var(--cel) * 10); }
+  .seta svg { width: 22px; height: 22px; }
+
+  /* Dúvidas: o título continua maior que os outros (pedido de 15/12), mas menor */
+  .duvidas { gap: calc(20px + var(--cel) * 8); }
+  .duvidas .secao__topo h2 { font-size: calc(28px + var(--cel) * 19.36); }
+  .pergunta summary { padding-block: calc(16px + var(--cel) * 6); font-size: calc(15.5px + var(--cel) * 1.5); }
+  .pergunta summary::after { width: 28px; height: 28px; }
+  .pergunta__resposta { padding-bottom: calc(18px + var(--cel) * 8); }
+  .pergunta__resposta p { font-size: calc(15px + var(--cel) * 2); }
+
+  /* Agendar: o botão continua o maior da página */
+  .agende { padding: calc(28px + var(--cel) * 21.6) 0 calc(40px + var(--cel) * 25.6); }
+  .agende__cartao {
+    --agende-respiro-v: calc(32px + var(--cel) * 18.16);
+    --agende-respiro-h: calc(18px + var(--cel) * 18.96);
+    border-radius: calc(22px + var(--cel) * 11.36);
+  }
+  .agende h2 { font-size: calc(23.5px + var(--cel) * 10.26); }
+  .agende__como { margin-top: calc(10px + var(--cel) * 4.4); font-size: calc(15.5px + var(--cel) * 4.02); }
+  .agende__passos { gap: calc(16px + var(--cel) * 6); margin-top: calc(28px + var(--cel) * 15.2); }
+  .agende__passos li { padding-top: calc(14px + var(--cel) * 6); }
+  .agende__passos h3 { margin: 6px 0; font-size: calc(16px + var(--cel) * 2); }
+  .agende__passos p { font-size: calc(14px + var(--cel) * 1); }
+  .agende__acao { margin-top: calc(24px + var(--cel) * 8.8); }
+  .agende__acao .btn--primary { padding-block: calc(16px + var(--cel) * 5.24); }
+  .agende__duvida { margin-top: calc(14px + var(--cel) * 7); }
+
+  /* Rodapé: o link com 44 px de altura, para o dedo */
+  .rodape a { padding-block: 12px; }
+}
+
+/* Celular */
+@media (max-width: 520px) {
+  /* Os botões ocupam a largura toda e o texto fica no meio: o respiro dos lados
+     pode ser pequeno, e o texto cabe também nas telas mais estreitas (se nem
+     assim couber, quebra em duas linhas em vez de sair do botão) */
+  .hero__acoes .btn,
+  .agende__acao .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
+  .agende__acao { grid-template-columns: minmax(0, 1fr); }
+  /* A letra do botão de agendar acompanha a tela: de 16,5 px, em 360, a 19 px, em 520 */
+  .agende__acao .btn { font-size: calc(16.5px + var(--cel) * 4.375); text-wrap: balance; }
+  .jornada { gap: 10px; font-size: 0.6875rem; letter-spacing: 0.1em; }
+  .jornada span { gap: 8px; }
+  .frente { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
+  .frente > .frente__n { width: 34px; height: 34px; font-size: 0.75rem; box-shadow: 0 0 0 4px var(--toque-fundo), var(--cartao-sombra); }
+  .frente::before { left: 17px; top: 42px; }
+  .arte__corpo { gap: 16px; padding: 14px; }
+  .linha li { grid-template-columns: 14px 64px minmax(0, 1fr); gap: 10px; }
+  /* As abas do painel de indicadores viram um seletor de três partes iguais, na
+     largura do cartão: cabem numa linha só até em 280 px */
+  .abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .abas span { padding: 7px 4px; text-align: center; }
+  .fusos { gap: 6px; }
+  .fusos li { padding: 8px 10px; }
+  .fusos span { font-size: 1rem; }
+  .pedras { gap: 8px; }
+  .pedra { aspect-ratio: 1; }
+  /* A barra do catálogo mais justa: os três pontos, o nome e o estado numa linha só */
+  .arte--catalogo .arte__barra { gap: 6px; padding: 10px; }
+  .arte--catalogo .arte__pontos { gap: 4px; }
+  .arte--catalogo .arte__pontos i { width: 6px; height: 6px; }
+  .arte--catalogo .arte__titulo { font-size: calc(12.5px + var(--cel) * 2.5); }
+  .arte--catalogo .arte__estado { gap: 6px; font-size: 0.625rem; }
+  /* Pílula de duas linhas ou mais: canto de cartão, e não de cápsula */
+  .fecho__lista li { border-radius: 20px; font-size: 0.875rem; }
+  .difs--grade { grid-template-columns: minmax(0, 1fr); }
+  .espelho__lado { padding: 8px; }
+  .espelho__chapas { gap: 5px; }
+  .pergunta summary { gap: 16px; }
+}
+
+/* Telas muito estreitas: o que ficaria apertado vai para uma coluna. Até 21/12
+   a terceira pedra e o "Estoque conectado" do catálogo saíam aqui; desde 22/12
+   ficam, menores. Este bloco vem depois do de 520 px de propósito: com o mesmo
+   peso, vale a regra que vem depois (até 22/12 ele vinha antes, e o de 520
+   desfazia o vão das pedras daqui) */
+@media (max-width: 380px) {
+  /* Plataforma: o número e o fio mais finos, para o texto e o desenho ganharem largura */
+  .frente { grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; }
+  .frente > .frente__n { width: 30px; height: 30px; font-size: 0.6875rem; box-shadow: 0 0 0 3px var(--toque-fundo), var(--cartao-sombra); }
+  .frente::before { left: 15px; top: 38px; }
+  .arte__corpo { gap: 14px; padding: 12px; }
+  /* Palavra inteira, sem partir no meio ("Qualifica-da"): a letra desce um pouco,
+     de 11 px até 10 px, em 280 px */
+  .fluxo li { font-size: clamp(10px, (100vw - 280px) * 0.025 + 10px, 11px); overflow-wrap: normal; }
+  .abas span { font-size: clamp(11px, (100vw - 280px) * 0.025 + 11px, 12px); }
+  .unico__origens { gap: 10px; }
+  .unico__origens span { padding-inline: 6px; white-space: nowrap; }
+  /* Sistemas: o fio mais curto, e a caixa cresce se "ERP próprio" quebrar */
+  .sistemas { grid-template-columns: minmax(0, 1fr) 12% minmax(0, 1fr); }
+  .sistemas span { padding-inline: 6px; font-size: clamp(13px, (100vw - 280px) * 0.02 + 13px, 15px); }
+  .difs--par .sistemas { height: auto; min-height: calc(92px + var(--cel) * 30); }
+  /* "Vendida" cabe na chapa também em 280 px */
+  .espelho__lado { padding: 6px; }
+  .espelho__chapas { gap: 4px; }
+  .espelho__chapas em { font-size: clamp(9px, (100vw - 280px) * 0.025 + 9px, 10px); }
+  .fusos { grid-template-columns: minmax(0, 1fr); }
+  .fusos li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .pedras { gap: 6px; }
+  .pedra em { left: 5px; top: 5px; padding: 2px 6px; }
+  .pedras li { grid-template-columns: minmax(0, 1fr); } /* o botão não alarga a coluna da pedra */
+  /* "Reservado" cabe no botão também em 280 px: 9 px de letra ali, 10 px de uns 295 px para cima */
+  .reserva { font-size: clamp(9px, (100vw - 280px) * 0.07 + 9px, 10px); }
+  .espelho { grid-template-columns: minmax(0, 1fr) 10% minmax(0, 1fr); }
+  .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
+}
+
+/* ═══ CELULAR DEITADO ═══
+   Tela larga e baixa (até 500 px de altura, até 960 de largura): o que no
+   tablet vai um embaixo do outro volta a ficar lado a lado, como no
+   computador, e os respiros e os títulos encolhem. Assim cada tela mostra um
+   pedaço inteiro: no topo, o título, o texto e os botões cabem na primeira.
+   São duas regras: esta vale para toda tela baixa; a de baixo, só de 641 px
+   para cima, porque abaixo disso duas colunas ficam estreitas demais para os
+   desenhos. Pedido de 22/12/2026: "selecione todos os modos de celular". */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  /* Topo: o texto à esquerda e a pilha à direita */
+  .hero { padding: calc(var(--cabecalho) + 8px) 0 32px; }
+  .hero__inner { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; }
+  .titulo { font-size: clamp(1.625rem, 5.9cqw, 2rem); }
+  .hero__sub { margin-top: 10px; font-size: 0.9375rem; line-height: 1.55; }
+  .hero__acoes { gap: 10px; margin-top: 14px; }
+  /* Os dois botões numa fileira (de uns 800 px de tela para cima) */
+  .hero__acoes .btn { padding: 11px 22px; font-size: 0.9375rem; }
+  .hero__prova { margin-top: 16px; padding-top: 12px; font-size: 0.8125rem; }
+  .bundle {
+    --l: clamp(150px, 12vw + 90px, 200px);
+    --espessura: 9px;
+    max-width: none;
+    height: calc(var(--l) * 0.86 + 56px);
+  }
+  .bundle__flutua { inset: 0 0 16%; }
+  .bundle__sombra { left: 50%; }
+  .bundle::before { left: 50%; }
+
+  /* Seções */
+  .secao { padding-block: 52px; }
+  .secao--fecho { padding-top: 0; }
+  .secao__topo { margin-bottom: 28px; }
+  .secao h2,
+  .agende h2 { font-size: 1.875rem; }
+  .tarja { margin-bottom: 12px; }
+  .secao__intro { font-size: 1rem; }
+
+  /* Plataforma */
+  .jornada { margin-bottom: 36px; }
+  .frentes { --vao: 48px; }
+  .frente h3 { font-size: 1.375rem; }
+  /* Os fusos numa coluna, o lugar à esquerda e a hora à direita (como até 380
+     px): ao lado do texto, o desenho é estreito para três caixas */
+  .fusos { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .fusos li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 8px 12px; }
+  /* As abas dos indicadores: o seletor de três partes iguais, como no celular em pé */
+  .abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .abas span { padding: 7px 4px; text-align: center; }
+
+  /* Dúvidas e Agendar */
+  .duvidas .secao__topo h2 { font-size: 2rem; }
+  .agende { padding: 32px 0 48px; }
+  .agende__cartao { --agende-respiro-v: 36px; --agende-respiro-h: 32px; }
+  .agende__passos { margin-top: 28px; }
+  .agende__acao { margin-top: 28px; }
+
+  /* Rodapé: o link com 44 px de altura, para o dedo */
+  .rodape a { padding-block: 12px; }
+}
+
+/* Celular deitado com mais de 640 px de tela: o que dá, lado a lado */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 641px) and (max-width: 960px) {
+  /* Plataforma: o texto e o desenho lado a lado, com o número e o fio à esquerda */
+  .frente { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
+  .frente > .frente__n { grid-row: 1; width: 40px; height: 40px; }
+  .frente:nth-child(n) > .frente__texto { grid-column: 2; grid-row: 1; max-width: none; }
+  .frente:nth-child(n) > .frente__arte { grid-column: 3; grid-row: 1; max-width: none; }
+  .frente::before { left: 20px; top: 48px; }
+
+  /* Diferenciais: o texto e o cartão roxo lado a lado */
+  .difs--lado { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-bottom: 32px; }
+
+  /* O problema e a solução: lado a lado */
+  .ouvimos__lados { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; }
+  .respostas { padding-block: calc(var(--folga-fala) + 1px); }
+
+  /* Resultados: três fichas por vez, nunca mais estreitas que 240 px */
+  .vitrine { --ficha: max(240px, calc((var(--fileira) - 2 * var(--canto) - 2 * var(--vao-fichas)) / 3)); }
+
+  /* Dúvidas: o título à esquerda, parado enquanto as perguntas passam */
+  .duvidas { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr); gap: 28px; }
+  .duvidas .secao__topo { position: sticky; top: calc(var(--cabecalho) + 16px); }
+
+  /* Agendar: os três passos lado a lado */
+  .agende__passos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ═══ MENOS MOVIMENTO ═══
+   Quem ativou "reduzir movimento" no sistema vê tudo no lugar, sem animação.
+   Transição em 0s, e não "quase zero": sem transição definida, todo elemento
+   transiciona "all", então até os espaçamentos fluidos (clamp) ficariam um
+   quadro atrasados ao redimensionar e a leitura sairia do lugar. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+  .bundle { translate: none; }
+  .fecho__lista li:hover,
+  .arte:hover { transform: none; }
+}
+
+/* ═══ ALTO CONTRASTE (cores forçadas do Windows) ═══
+   O modo apaga os fundos e troca as cores do texto pelas do sistema. O que é
+   desenhado com fundo (losango da tarja, "+" das dúvidas, fios) ganha a cor do
+   texto do sistema; o texto em degradê volta a ser texto comum; os
+   desenhos ficam com as cores deles. */
+@media (forced-colors: active) {
+  .tarja::before,
+  .agende__passos li::before { forced-color-adjust: none; background: CanvasText; }
+  .pergunta summary::after { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
+  .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
+  .dif { border: 1px solid CanvasText; }
+  .bundle,
+  .dif__sinal,
+  .espelho { forced-color-adjust: none; }
+  /* O número e o infinito são brancos para o fundo escuro: aqui, a cor do texto */
+  .dif__numero { color: CanvasText; }
+  .infinito path:first-child { stroke: CanvasText; }
+  /* A etiqueta do bundle é texto, não desenho: volta para as cores do sistema,
+     com moldura, senão fica letra clara sobre o fundo claro do sistema */
+  .bundle__etiqueta {
+    forced-color-adjust: auto;
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+  .bundle__estado::before { forced-color-adjust: none; background: CanvasText; }
+  .bundle__estado::after { display: none; }
+  .hero__fundo,
+  .agende__acao::before { display: none; }
+  /* O fio e a linha da jornada também são fundo; os desenhos ficam com as cores deles */
+  .frente::before,
+  .jornada i { forced-color-adjust: none; background: CanvasText; opacity: 1; }
+  .frente__arte,
+  .desenho { forced-color-adjust: none; }
+  .agende__cartao { border: 1px solid CanvasText; }
+}
+
+/* ═══ IMPRESSÃO ═══
+   No papel as cenas escuras saem claras (as cores delas só existem na tela: ver
+   tema/tema.css). */
+@media print {
+  .fundo-brilho,
+  .hero__fundo,
+  .bundle,
+  .diferenciais::before,
+  .agende__cartao::before,
+  .agende__acao::before,
+  .setas,
+  .topo { display: none; }
+  .hero { padding-top: 24px; padding-bottom: 40px; background: none; }
+  .hero__inner { grid-template-columns: minmax(0, 1fr); }
+  .diferenciais,
+  .agende__cartao { background: none; }
+  .agende__cartao { border: 1px solid var(--borda-forte); }
+  /* A folha tem a largura de um tablet, mas o cartão fica deitado: em pé, o
+     rodapé ia sozinho para uma folha a mais */
+  .agende__acao .btn { padding-inline: 20px; }
+  .agende__passos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Quem imprime sem mexer em nada imprime sem os fundos. O botão roxo
+     tem cor de fundo que precisa ir junto para o papel, senão
+     o texto claro some; os desenhos pequenos (o losango da tarja e os fios)
+     também são fundo, e vão junto */
+  .btn--primary,
+  .tarja::before,
+  .agende__passos li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Texto pintado com degradê é um fundo recortado na forma da letra: sem os
+     fundos, a letra some. O fim do título do cartão
+     volta a ser texto comum, na cor da marca */
+  .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
+  /* Os desenhos são enfeite: no papel ficam os textos (e o "+40", que é texto) */
+  .dif .dif__sinal,
+  .espelho,
+  .depoimento__aspas { display: none; }
+  .depoimento__foto { width: 72px; }
+  .depoimento__quem { margin-top: 16px; padding-top: 16px; }
+  .dif .dif__numero { display: block; height: auto; margin: 0 0 10px; }
+  .difs--lado,
+  .difs--grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .difs--lado { margin-bottom: 14px; }
+  .difs--grade > .dif:first-child { display: block; grid-row: auto; grid-column: 1 / -1; } /* sem o desenho ao lado, o texto ocupa a largura toda */
+  .dif,
+  .dif--roxo { padding: 16px; background: none; border: 1px solid var(--borda-forte); }
+  /* Um embaixo do outro: lado a lado, a fala ficava alta demais e ia sozinha para
+     outra folha, deixando mais de meia em branco */
+  .ouvimos__lados { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .depoimento { padding: 20px; box-shadow: none; }
+  .respostas__lista li { padding: 12px 0; }
+  .respostas .marca path { stroke-dashoffset: 0 !important; } /* o visto, já escrito */
+
+  /* O papel não rola nem espera: tudo sai como se a página já tivesse sido
+     lida até o fim. Sem transição nem animação, para nada sair pela metade. */
+  *,
+  *::before,
+  *::after { transition: none !important; animation: none !important; }
+  .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { opacity: 1 !important; }
+  .tarja::before,
+  .agende__passos li::before { scale: none !important; }
+  /* As dúvidas fechadas saem abertas (onde o navegador deixa), sem o "+" de abrir */
+  .pergunta summary::after { display: none; }
+  .pergunta::details-content { content-visibility: visible !important; block-size: auto !important; opacity: 1 !important; }
+  .secao { padding: 32px 0; }
+  /* Na plataforma, os desenhos são enfeite (e a pedra é fundo): ficam fora do
+     papel, com o fio e a jornada; o número volta a aparecer inteiro */
+  .frente__arte,
+  .jornada,
+  .frente::before { display: none; }
+  .frentes { gap: 40px; }
+  .frente__n { scale: none !important; box-shadow: none !important; } /* o halo aparecia no pé da folha anterior */
+  /* O papel não passa de lado: as quinze ferramentas saem em grade, só o texto */
+  .desenho { display: none; }
+  .fichas-janela { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .fichas {
+    width: auto;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 22px 24px;
+    padding: 0 var(--margem);
+    transform: none !important;
+  }
+  .ficha { display: block; grid-row: auto; padding: 0; border: 0; border-radius: 0; background: none; transform: none !important; }
+  .ficha::after { display: none; }
+  .ficha h3 { margin: 0 0 6px; font-size: 1rem; }
+  .ficha__texto { margin-bottom: 8px; font-size: 0.875rem; }
+  .ficha__ferramenta { padding-top: 6px; font-size: 0.875rem; }
+  /* Quebra de folha: a seção inteira pode quebrar (presa, cada uma ia para uma
+     folha nova e sobrava meia folha em branco). O que não se parte é cada
+     cartão, cada dúvida, o desenho da tela e o cartão de agendar; e o título
+     de uma seção não fica sozinho no pé da folha. */
+  .pergunta, .agende__cartao, .dif, .depoimento, .respostas__lista li, .secao__topo, .frente, .fecho, .ficha { break-inside: avoid; }
+  .secao__topo, .tarja, h2 { break-after: avoid; }
+}

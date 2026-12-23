@@ -1,0 +1,59 @@
+/* Ajustes por largura, movimento reduzido e impressão desta parte. Carrega depois do 95-responsivo.css.
+   O 95 ainda traz medidas do depoimento único e grande da landing irmã (foto de
+   80 px, nome de 19 px, fala de 19 px): aqui elas voltam ao tamanho dos três cartões. */
+
+/* Tablet retrato e celular: os perfis, um embaixo do outro (as dores e os
+   depoimentos já viram uma coluna pelo 95-responsivo.css) */
+@media (max-width: 860px) {
+  .perfis { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .perfil { grid-row: auto; display: flex; }
+}
+
+@media (max-width: 640px) {
+  .ouvimos .secao__topo { margin-bottom: calc(24px + var(--cel) * 12); }
+  /* As duas tarjas no tamanho das outras da página */
+  .ouvimos .tarja { margin-bottom: calc(14px + var(--cel) * 4); font-size: 0.75rem; }
+  .dores__lista li { column-gap: calc(12px + var(--cel) * 6); padding-block: calc(16px + var(--cel) * 4); font-size: calc(17px + var(--cel) * 2); }
+  .dores__fecho { padding-top: calc(18px + var(--cel) * 4); font-size: calc(16px + var(--cel) * 1); }
+  .depoimentos { gap: calc(12px + var(--cel) * 4); }
+  .depoimento { padding: calc(20px + var(--cel) * 6); border-radius: calc(18px + var(--cel) * 2); }
+  .depoimento__aspas { width: 26px; height: 19.5px; margin-bottom: 12px; }
+  .depoimento__fala p { font-size: calc(16px + var(--cel) * 1); }
+  .depoimento__quem { gap: 14px; margin-top: calc(16px + var(--cel) * 2); padding-top: calc(16px + var(--cel) * 2); }
+  .depoimento__foto { width: 48px; }
+  .depoimento__nome { font-size: 1rem; }
+  .depoimento__nome span { margin-top: 3px; font-size: 0.875rem; }
+  .depoimento__nome .depoimento__empresa { margin-top: 1px; font-size: 0.875rem; }
+
+  .perfis { row-gap: 12px; }
+  .perfil { padding: calc(20px + var(--cel) * 6); }
+  .perfil__quando { margin-bottom: 14px; }
+  .perfil h3 { font-size: calc(18.5px + var(--cel) * 1.5); }
+  .perfil > p:last-child { font-size: calc(15px + var(--cel) * 1); }
+  .quem .fecho { margin-top: 12px; }
+}
+
+/* Celular deitado: os cartões mais justos, para caber mais de um por tela */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+  .depoimento { padding: 20px; }
+  .perfil { padding: 20px; }
+  .perfil h3 { font-size: 1.125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perfil:hover { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .depoimento,
+  .perfil,
+  .fecho { border-color: CanvasText; }
+  .depoimento__foto { forced-color-adjust: none; }
+}
+
+@media print {
+  .depoimento__foto { width: 40px; }
+  .depoimento__quem { margin-top: 12px; padding-top: 12px; }
+  .dores__lista li { flex: none; padding-block: 10px; break-inside: avoid; }
+  .perfil { break-inside: avoid; box-shadow: none; }
+}

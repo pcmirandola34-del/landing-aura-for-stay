@@ -1,0 +1,502 @@
+/* ─── Reservas diretas: a faixa escura da página ───
+   Três partes, de cima para baixo: a conta da comissão (a peça que o visitante
+   mexe), a extranet do proprietário (texto de um lado, a tela em miniatura do
+   outro) e seis cartões iguais com o que vem junto. O desenho da faixa é o dos
+   diferenciais da landing irmã: brilho roxo no canto, frases grandes, cartões
+   escuros com um sinal em cima. */
+.diferenciais {
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--cena-faixa);
+  border-top: 1px solid var(--borda);
+  color: var(--texto);
+}
+/* Brilho roxo atrás da conta */
+.diferenciais::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -12%;
+  top: 2%;
+  width: 62%;
+  height: min(900px, 44%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cena-brilho), transparent);
+  pointer-events: none;
+}
+.diferenciais .secao__topo { margin-bottom: clamp(36px, 3.4vw + 8px, 60px); }
+.secao .diferenciais__frase {
+  margin: 0;
+  font-size: clamp(1.3125rem, 0.9vw + 1.05rem, 1.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--texto);
+}
+/* Embaixo do título ela é subtítulo: em peso menor, para o título mandar */
+.diferenciais .secao__topo .diferenciais__frase { font-size: clamp(1.1875rem, 0.8vw + 0.98rem, 1.5rem); font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; color: var(--texto-medio); }
+
+/* ─── A conta da comissão ───
+   O HTML traz a conta de R$ 500 escrita: sem JavaScript ela se lê inteira. Com
+   ele, o interface/conta.js escreve os valores e três variáveis:
+     --tamanho     a diária sobre a maior do controle (0 a 1; 500 / 2000 = 0,25)
+     --entrada     0 a 1: as barras crescem do zero quando o cartão aparece
+     --preenchido  quanto do trilho do controle fica para trás do botão (0 a 1)
+   As barras andam só com transform: cada parte tem a largura inteira do trilho
+   e é empurrada para a esquerda, para fora dele, que a corta. A de baixo
+   mostra a diária toda; a de cima ("para você"), 85% dela. O que sobra à vista
+   da de baixo é a fatia de 15%: apagada na OTA, verde no site próprio. */
+.conta {
+  --tamanho: 0.25;
+  --entrada: 1;
+  --preenchido: 0.1892; /* (500 - 150) / (2000 - 150) */
+  --taxa: 0.15;
+  display: grid;
+  gap: clamp(24px, 2.4vw, 36px);
+  margin-bottom: clamp(64px, 6vw + 16px, 112px);
+  padding: clamp(24px, 3.4vw, 48px);
+  border: 1px solid var(--cartao-borda);
+  border-radius: calc(var(--raio-xl) * 1.5);
+  background: linear-gradient(180deg, var(--desenho-fundo-1), var(--desenho-fundo-2));
+  box-shadow: 0 48px 90px -48px var(--cena-brilho);
+}
+.conta__topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 20px clamp(32px, 6vw, 96px);
+}
+.conta .conta__pergunta {
+  margin: 0;
+  font-size: clamp(1.0625rem, 0.5vw + 0.95rem, 1.3125rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--texto-medio);
+}
+/* A diária, em linha própria: é o número que o controle muda */
+.conta__diaria {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(2.75rem, 3.2vw + 1.6rem, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--texto);
+  font-variant-numeric: lining-nums tabular-nums; /* os algarismos rolam sem mudar de largura */
+}
+
+/* O controle só serve com JavaScript: sem ele, a conta de R$ 500 fica parada */
+.conta__controle { display: grid; gap: 2px; min-width: 0; }
+html:not(.js) .conta__controle { display: none; }
+html:not(.js) .conta__topo { grid-template-columns: minmax(0, 1fr); } /* a pergunta fica com a largura toda */
+.conta__rotulo { font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--texto-suave); }
+
+/* O controle deslizante, desenhado à mão: trilho de 6 px, a parte de trás do
+   botão em roxo, botão de 28 px. A caixa tem 44 px de altura, para o dedo */
+.conta__faixa {
+  --botao: 28px;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--destaque);
+  cursor: pointer;
+  touch-action: pan-y; /* arrastar de lado mexe no botão; para cima e para baixo, rola a página */
+}
+.conta__faixa:focus { outline: none; }
+.conta__faixa::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  /* O botão anda do meio dele até o meio dele: a parte roxa acompanha */
+  background: linear-gradient(to right, currentColor calc(var(--botao) / 2 + (100% - var(--botao)) * var(--preenchido)), var(--borda-forte) 0);
+}
+.conta__faixa::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--botao);
+  height: var(--botao);
+  margin-top: -11px; /* (6 - 28) / 2: o botão no meio do trilho */
+  border: 0;
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 0 var(--botao-brilho), 0 3px 10px var(--desenho-sombra);
+  transition: box-shadow 0.3s ease, transform 0.3s var(--ease-saida);
+}
+.conta__faixa::-moz-range-track { height: 6px; border-radius: 3px; background: var(--borda-forte); }
+.conta__faixa::-moz-range-progress { height: 6px; border-radius: 3px; background: currentColor; }
+.conta__faixa::-moz-range-thumb {
+  width: var(--botao);
+  height: var(--botao);
+  border: 0;
+  border-radius: 50%;
+  background: var(--texto);
+  box-shadow: 0 0 0 0 var(--botao-brilho), 0 3px 10px var(--desenho-sombra);
+  transition: box-shadow 0.3s ease, transform 0.3s var(--ease-saida);
+}
+/* Apertado: o botão cresce um pouco e ganha o halo roxo */
+.conta__faixa:active::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 9px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+.conta__faixa:active::-moz-range-thumb { transform: scale(1.12); box-shadow: 0 0 0 9px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+/* Foco pelo teclado: o anel vai no botão, e não na caixa de 44 px */
+.conta__faixa:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+.conta__faixa:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) {
+  .conta__faixa:hover::-webkit-slider-thumb { box-shadow: 0 0 0 7px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+  .conta__faixa:hover::-moz-range-thumb { box-shadow: 0 0 0 7px var(--botao-brilho), 0 3px 10px var(--desenho-sombra); }
+}
+
+/* As duas vias, uma embaixo da outra, na mesma régua: o nome à esquerda, os
+   valores à direita e a barra de lado a lado */
+.conta__vias { display: grid; }
+.conta__via {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nome valores" "barra barra";
+  align-items: end;
+  gap: clamp(12px, 1.2vw, 16px) 32px;
+  padding-block: clamp(20px, 2.2vw, 30px);
+  border-top: 1px solid var(--borda);
+}
+.conta__via:last-child { border-bottom: 1px solid var(--borda); }
+.conta .conta__nome {
+  grid-area: nome;
+  margin: 0;
+  font-size: clamp(1.125rem, 0.4vw + 1.03rem, 1.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--texto);
+}
+.conta__nome span { display: block; margin-top: 4px; font-size: 0.875rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--texto-suave); }
+
+/* O trilho é a régua: vai até R$ 2.000, com um risco a cada R$ 500 */
+.conta__barra {
+  grid-area: barra;
+  position: relative;
+  height: clamp(22px, 1.6vw + 8px, 30px);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 8px;
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), var(--borda) 0) 0 0 / 25% 100%,
+    var(--superficie);
+}
+.conta__parte {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 8px 8px 0;
+  transform: translateX(calc((var(--tamanho) * var(--entrada) - 1) * 100%));
+}
+.conta__parte--voce {
+  border-radius: 0;
+  background: var(--destaque);
+  transform: translateX(calc((var(--tamanho) * var(--entrada) * (1 - var(--taxa)) - 1) * 100%));
+}
+/* A fatia da OTA: riscada e apagada, dinheiro que saiu */
+.conta__parte--ota { background: repeating-linear-gradient(135deg, var(--desenho-linha) 0 2px, var(--desenho-folha) 2px 7px); }
+/* A mesma fatia, no site próprio: fica, e é o único verde do cartão */
+.conta__parte--ganho { background: var(--ok); }
+
+/* Os valores, em duas colunas de largura fixa e alinhados à direita: o número
+   cresce para a esquerda e nada em volta sai do lugar. "Para você" fica sempre
+   na coluna de fora, um embaixo do outro: R$ 425 e R$ 500 se comparam num olhar */
+.conta__valores {
+  grid-area: valores;
+  display: grid;
+  grid-template-columns: 10rem 13.5rem;
+  column-gap: 16px;
+  align-items: end;
+  margin: 0;
+  text-align: right;
+}
+.conta__valores > div { grid-row: 1; grid-column: 2; min-width: 0; }
+.conta__valores > div + div { grid-column: 1; }
+.conta__valores dt {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--texto-suave);
+}
+/* A legenda: o quadradinho tem a cor da parte da barra */
+.conta__valores dt::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--destaque); }
+.conta__valores div + div dt::before { background: repeating-linear-gradient(135deg, var(--desenho-linha) 0 2px, var(--desenho-folha) 2px 4px); }
+.conta__via--direta dt::before { width: 18px; background: linear-gradient(to right, var(--destaque) 50%, var(--ok) 0); }
+.conta__valores dd {
+  margin: 2px 0 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--texto-medio);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.conta__valores .conta__voce { font-size: clamp(1.75rem, 1vw + 1.4rem, 2.25rem); color: var(--texto); }
+/* O que fica com o dono pelo site próprio: o valor em destaque do cartão */
+.conta__valores .conta__direta { font-size: clamp(2.25rem, 1.6vw + 1.7rem, 3rem); color: var(--ok); }
+.conta__taxa { font-size: 0.875rem; font-weight: 600; letter-spacing: 0; color: var(--texto-suave); }
+
+.conta .conta__fecho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--texto-medio);
+}
+/* O link é branco, com o fio e a seta em roxo: o roxo sozinho, sobre o cartão,
+   não chega aos 4,5:1 de contraste */
+.conta__fecho a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--texto);
+  text-decoration: underline 1px var(--destaque);
+  text-underline-offset: 6px;
+}
+.conta__fecho a::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--destaque);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+  transition: transform 0.45s var(--ease-saida);
+}
+.conta__fecho a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (hover: hover) {
+  .conta__fecho a:hover { text-decoration-thickness: 2px; }
+  .conta__fecho a:hover::after { transform: translate(3px, -3px); } /* a seta está girada: isto é "para a direita" */
+}
+
+/* ─── As fileiras de baixo ─── */
+.difs { --vao-difs: clamp(12px, 1.2vw, 18px); display: grid; gap: var(--vao-difs); }
+.difs--lado {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(32px, 4.4vw, 72px);
+  margin-bottom: clamp(48px, 5vw + 12px, 88px);
+}
+/* Seis cartões iguais: três por fileira */
+.difs--grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.dif-aberto { max-width: 560px; }
+.dif-aberto p { margin: 16px 0 20px; font-size: 1.0625rem; line-height: 1.65; color: var(--texto-medio); }
+.dif-aberto .tarja { margin: 0 0 20px; font-size: 0.75rem; line-height: 1.6; color: var(--destaque); }
+.dif-aberto .chips { margin: 0; }
+
+.dif {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 1.9vw, 30px);
+  border-radius: var(--raio-xl);
+  background: var(--desenho-fundo-1);
+}
+.dif h3 {
+  margin: 0 0 10px;
+  font-size: clamp(1.1875rem, 0.4vw + 1.06rem, 1.375rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.dif p { margin: 0; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; color: var(--texto-medio); }
+
+/* O sinal de cima de cada cartão. Nos seis, todos da mesma altura: os títulos
+   ficam alinhados */
+.dif__sinal { flex: none; display: block; margin-bottom: clamp(18px, 1.5vw, 24px); }
+.difs--grade .dif__sinal { width: auto; max-width: 100%; height: 64px; margin-right: auto; }
+
+/* "+40" e "48 h": contam do zero ao aparecer (data-contar, no interface/revelar.js) */
+.dif .dif__numero {
+  display: flex;
+  align-items: center;
+  margin: 0 0 clamp(18px, 1.5vw, 24px);
+  font-size: clamp(3.25rem, 1.2vw + 2.7rem, 4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--texto);
+  font-variant-numeric: lining-nums tabular-nums; /* o número contando não "pula" de largura */
+}
+
+/* ─── Os quatro sinais desenhados ───
+   Traço fino e claro, com um ponto de roxo em cada um. O traço é definido aqui,
+   e não no HTML. As peças entram em sequência quando o cartão aparece. */
+.sinal {
+  display: block;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--desenho-tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sinal__velho { stroke: var(--desenho-linha); }
+rect.sinal__velho { stroke-dasharray: 5 5; }
+.sinal__novo { fill: var(--homio-roxo2); stroke: none; }
+.sinal__dados { stroke: var(--sobre-roxo); }
+.sinal__ponto { fill: var(--desenho-tinta); stroke: none; }
+
+/* Migração: a seta se escreve e os dados chegam no bloco roxo */
+.sinal__seta { stroke: var(--destaque); stroke-dasharray: 1; transition: stroke-dashoffset 0.7s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s); }
+.sinal--migracao .sinal__novo,
+.sinal--migracao .sinal__dados { transition: opacity 0.6s ease calc(var(--atraso, 0ms) + 0.8s); }
+.js .dif:not(.visivel) .sinal__seta { stroke-dashoffset: 1; }
+.js .dif:not(.visivel) .sinal--migracao :is(.sinal__novo, .sinal__dados) { opacity: 0; }
+
+/* Suporte: a pergunta e, por cima dela, a resposta. O contorno na cor do
+   cartão recorta um balão do outro */
+.sinal--suporte .sinal__novo { stroke: var(--desenho-fundo-1); stroke-width: 3; paint-order: stroke; }
+.sinal__resposta { transform-box: fill-box; transform-origin: 80% 100%; transition: transform 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.55s), opacity 0.3s ease calc(var(--atraso, 0ms) + 0.55s); }
+.js .dif:not(.visivel) .sinal__resposta { opacity: 0; transform: scale(0.4); }
+
+/* Sem fidelidade: o cadeado, que abre */
+.sinal--livre rect { fill: var(--homio-roxo2); stroke: none; }
+.sinal__arco { stroke: var(--desenho-tinta); stroke-width: 2.5; transition: transform 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.5s); }
+.js .dif:not(.visivel) .sinal__arco { transform: translateY(8px); }
+
+/* Site próprio: uma janela de navegador com o botão de reservar */
+.difs--grade .sinal-site {
+  display: flex;
+  flex-direction: column;
+  width: 116px;
+  overflow: hidden;
+  border: 2px solid var(--desenho-linha);
+  border-radius: 9px;
+  background: var(--desenho-fundo-2);
+}
+.sinal-site__barra { display: flex; align-items: center; gap: 4px; flex: none; height: 15px; padding: 0 7px; border-bottom: 2px solid var(--desenho-linha); }
+.sinal-site__barra i { width: 5px; height: 5px; border-radius: 50%; background: var(--desenho-linha); }
+.sinal-site__corpo { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 5px 8px; padding: 0 8px; }
+.sinal-site__corpo i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--desenho-linha); }
+.sinal-site__corpo i + i { grid-column: 1; }
+.sinal-site__corpo b {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--homio-roxo2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--sobre-roxo);
+  transition: scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.5s);
+}
+.js .dif:not(.visivel) .sinal-site__corpo b { scale: 0; }
+
+/* ─── Extranet do proprietário: a tela em miniatura ───
+   O sistema por dentro é creme, com barra lateral carvão e verde-floresta, e
+   letra serifada no título da tela. As cores do desenho são as do produto, fixas:
+   não mudam com a cena escura em volta. */
+.dif--roxo { padding: clamp(18px, 2.4vw, 36px); background: linear-gradient(160deg, var(--homio-roxo1), var(--desenho-fundo-2)); }
+.dif--roxo .dif__sinal { margin: 0; }
+.extranet {
+  display: grid;
+  grid-template-columns: clamp(30px, 3.2vw, 42px) minmax(0, 1fr);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 12px;
+  background: var(--stay-nevoa);
+  box-shadow: 0 28px 50px -24px var(--desenho-sombra);
+  color: var(--stay-carvao);
+  line-height: 1.3;
+}
+.extranet span,
+.extranet b { display: block; min-width: 0; }
+/* A barra lateral: a marca e os itens do menu, um deles aceso */
+.extranet .extranet__lado { display: grid; align-content: start; justify-items: center; gap: 11px; padding: 16px 0; background: var(--stay-carvao); }
+.extranet__lado i { width: 44%; height: 4px; border-radius: 2px; background: var(--stay-linho); opacity: 0.3; }
+.extranet__lado i:first-child { width: 16px; height: 16px; margin-bottom: 6px; border-radius: 5px; background: var(--stay-musgo); opacity: 1; }
+.extranet__lado i:nth-child(3) { background: var(--stay-nevoa); opacity: 1; }
+.extranet .extranet__tela { display: grid; gap: clamp(12px, 1.4vw, 18px); padding: clamp(14px, 1.8vw, 24px); }
+.extranet .extranet__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.extranet__titulo {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 0.8vw + 1.25rem, 1.875rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+/* "Atualizado agora": o ponto verde pulsa devagar (a única animação sem fim da faixa) */
+.extranet .extranet__vivo { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; color: var(--stay-floresta); }
+.extranet__vivo i { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--stay-floresta); }
+.extranet__vivo i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--stay-musgo); opacity: 0; animation: extranet-pulso 2.8s ease-out infinite; }
+@keyframes extranet-pulso {
+  0% { opacity: 0.6; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(3.2); }
+}
+
+/* A ocupação à esquerda, na altura das duas de dinheiro, que vão à direita */
+.extranet .extranet__quadros { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); gap: clamp(8px, 0.9vw, 12px); }
+/* O rótulo em cima, o valor e o enfeite dele embaixo, um em cada ponta: se o
+   quadro for estreito para os dois, o enfeite desce para a linha seguinte */
+.extranet .extranet__quadro {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: clamp(11px, 1.2vw, 16px);
+  border: 1px solid var(--stay-linho);
+  border-radius: 10px;
+  background: var(--desenho-luz);
+}
+.extranet .extranet__quadro--ocupacao { grid-row: span 2; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; text-align: center; }
+.extranet__rotulo { flex: 0 0 100%; font-size: 0.6875rem; font-weight: 700; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stay-floresta); }
+.extranet__valor { font-size: clamp(1.125rem, 0.6vw + 0.95rem, 1.4375rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.extranet__nota { font-size: 0.75rem; font-weight: 600; color: var(--stay-floresta-escura); }
+
+/* O anel: 80 de 100 partes preenchidas, começando do alto */
+.extranet .extranet__anel { position: relative; width: clamp(76px, 7.4vw, 104px); margin-bottom: 6px; aspect-ratio: 1; }
+.extranet__anel svg { display: block; width: 100%; height: 100%; rotate: -90deg; fill: none; }
+.extranet__trilho { stroke: var(--stay-linho); stroke-width: 8; }
+.extranet__arco { stroke: var(--stay-floresta); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 80 100; transition: stroke-dashoffset 1.4s var(--ease-saida) calc(var(--atraso, 0ms) + 0.4s); }
+.js .dif:not(.visivel) .extranet__arco { stroke-dashoffset: 80; }
+.extranet .extranet__anel b { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(1.125rem, 0.6vw + 0.95rem, 1.4375rem); font-weight: 800; letter-spacing: -0.03em; }
+
+/* Receita: três barrinhas subindo. Repasse: o selo de pago */
+.extranet .extranet__barras { flex: none; display: flex; align-items: flex-end; gap: 4px; height: 26px; }
+.extranet__barras i { width: 7px; height: 46%; border-radius: 2px; background: var(--stay-salvia); transform-origin: 50% 100%; transition: scale 0.8s var(--ease-saida) calc(var(--atraso, 0ms) + 0.5s + var(--n, 0) * 120ms); }
+.extranet__barras i:nth-child(2) { --n: 1; height: 72%; }
+.extranet__barras i:nth-child(3) { --n: 2; height: 100%; background: var(--stay-floresta); }
+.js .dif:not(.visivel) .extranet__barras i { scale: 1 0; }
+.extranet .extranet__pago {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: var(--stay-salvia);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--stay-floresta-escura);
+  transition: scale 0.7s var(--ease-mola) calc(var(--atraso, 0ms) + 0.9s);
+}
+/* O visto: dois lados de um quadradinho, girado */
+.extranet__pago::before { content: ''; width: 4px; height: 8px; margin: -2px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.js .dif:not(.visivel) .extranet__pago { scale: 0; }

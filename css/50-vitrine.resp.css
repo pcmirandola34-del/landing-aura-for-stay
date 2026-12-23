@@ -1,0 +1,16 @@
+/* Ajustes por largura, movimento reduzido e impressão desta parte. Carrega depois do 95-responsivo.css. */
+
+@media (max-width: 640px) {
+  /* A ficha não encolhe abaixo de 300 px (ou de 88% da fileira, em tela mais
+     estreita que isso): o desenho tem letra, e com a ficha de 258 px, como era,
+     o rótulo menor ficava com menos de 8 px. A ficha seguinte ainda aparece na borda */
+  .vitrine { --ficha: min(calc((var(--fileira) - 2 * var(--canto)) * 0.88), max(300px, calc((var(--fileira) - 2 * var(--canto) - var(--vao-fichas)) / 2))); }
+  /* O pé é uma etiqueta, e não mais uma linha de texto com fio em cima */
+  .ficha__ferramenta { padding: 6px 12px; font-size: 0.8125rem; }
+  .ficha__ferramenta span { font-size: inherit; }
+}
+
+@media print {
+  /* No papel o pé volta a ser texto corrido, sem a etiqueta em volta */
+  .ficha__ferramenta { display: block; padding: 0; border: 0; border-radius: 0; background: none; }
+}

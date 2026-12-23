@@ -1,0 +1,107 @@
+/* Ajustes por largura, movimento reduzido e impressão desta parte. Carrega depois do 95-responsivo.css.
+   O que o 95-responsivo.css já faz aqui e continua valendo: até 960 px o número
+   vai para a esquerda, com o fio ao lado, e o desenho desce para baixo do texto;
+   de 640 px para baixo os textos e os respiros encolhem com --cel; em 520 e em
+   380 px a coluna do número afina e o miolo das janelas (.arte__corpo) aperta. */
+
+@media (max-width: 640px) {
+  /* 01 · A tela do financeiro, de perto. No celular a tela inteira ficaria com
+     letra de 2 px. A foto passa a ter uns 570 px de largura, maior que a janela,
+     e sobe e vai para a esquerda até sair a barra lateral: aparece só o fluxo
+     de caixa (os cartões e o gráfico). Até 560 px de tela o recorte é esse; daí
+     até 640 px a foto volta, em linha reta, à tela inteira (--t vai de 0 a 1px),
+     e na virada para o tablet nada pula. A altura da janela cresce com --cel, mas
+     nunca passa do pé da foto (a segunda conta do min). */
+  .tela {
+    --t: clamp(0px, (100vw - 560px) / 80, 1px);
+    --tela-largura: max(100%, calc(571px - var(--t) * 42));
+    --tela-x: calc(-91px + var(--t) * 91);
+    --tela-y: calc(-68px + var(--t) * 68);
+    aspect-ratio: auto;
+    height: min(calc(190px + var(--cel) * 107), calc(253px + var(--t) * 44));
+  }
+}
+
+@media (max-width: 520px) {
+  /* As janelas ficam com uns 300 px: tudo um ponto mais justo, sem perder a letra */
+  .arte__barra { gap: 8px; padding: 10px 12px; }
+  .arte__titulo { letter-spacing: 0.03em; }
+  .arte--stay .arte__corpo { gap: 12px; }
+  .msgs { padding-left: 22px; gap: 6px; }
+  .msgs::before { left: 5px; }
+  .msgs li { gap: 6px 8px; padding: 10px 12px; }
+  .msgs li::before { left: -23px; }
+  .quartos .arte__ctx { padding: 10px 12px 9px; }
+  .quartos li { padding-inline: 12px; }
+  /* O chamado: o "Aberto" desce para baixo do texto, e o título cabe numa linha */
+  .chamado { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 12px; }
+  .chamado__foto { grid-row: 1 / span 2; align-self: start; }
+  .chamado .est { grid-column: 2; justify-self: start; }
+  .chamado__texto small { letter-spacing: 0; text-transform: none; } /* em caixa alta, "Manutenção · Chalé 02" não cabe numa linha */
+  /* O calendário: sete colunas de uns 34 px */
+  .regras li { padding: 5px 10px 5px 8px; }
+  .tarifas { gap: 4px; }
+  .tarifas__dia { letter-spacing: 0; }
+  .tarifa { padding: 5px 2px 7px; border-radius: 7px; }
+  .tarifa::before { padding-left: 2px; font-size: 0.625rem; }
+  .tarifa b { font-size: calc(12px + var(--cel) * 3); letter-spacing: -0.03em; }
+}
+
+@media (max-width: 380px) {
+  /* A barra da janela numa linha só até em 320 px: os pontos menores e o título
+     um pouco menor abaixo de 360 px (12 px em 360, 10,5 px em 320) */
+  .arte__pontos { gap: 3px; }
+  .arte__pontos i { width: 5px; height: 5px; }
+  .arte__titulo { letter-spacing: 0; font-size: clamp(10.5px, (100vw - 320px) * 0.0375 + 10.5px, 12px); }
+  /* "Lembrete de check-in" e o "Enviada" na mesma linha, sem partir no hífen */
+  .msgs { padding-left: 20px; }
+  .msgs li { gap: 6px; padding: 9px 10px; }
+  .msgs li::before { left: -22px; }
+  .msgs b { font-size: 0.78125rem; letter-spacing: -0.02em; }
+  .enviada { gap: 3px; }
+  .regras { gap: 6px; }
+  .tarifas { gap: 3px; }
+}
+
+/* Celular deitado, com o texto e o desenho lado a lado (de 641 px para cima): a
+   janela tem a largura de um celular em pé, então vale o mesmo aperto de lá */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 641px) and (max-width: 960px) {
+  .tela {
+    --tela-largura: max(100%, 571px);
+    --tela-x: -91px;
+    --tela-y: -68px;
+    aspect-ratio: 5 / 3;
+  }
+  .arte__barra { gap: 8px; padding: 10px 12px; }
+  .arte__corpo { padding: 14px; }
+  .arte--stay .arte__corpo { gap: 12px; }
+  .msgs { padding-left: 22px; gap: 6px; }
+  .msgs::before { left: 5px; }
+  .msgs li { gap: 6px 8px; padding: 9px 10px; }
+  .msgs li::before { left: -23px; }
+  .quartos .arte__ctx { padding: 10px 12px 9px; }
+  .quartos li { padding-inline: 12px; }
+  .chamado { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 12px; }
+  .chamado__foto { grid-row: 1 / span 2; align-self: start; }
+  .chamado .est { grid-column: 2; justify-self: start; }
+  .chamado__texto small { letter-spacing: 0; text-transform: none; } /* em caixa alta, "Manutenção · Chalé 02" não cabe numa linha */
+  .regras li { padding: 5px 10px 5px 8px; }
+  .tarifas { gap: 4px; }
+  .tarifas__dia { letter-spacing: 0; }
+  .tarifa { padding: 5px 2px 7px; border-radius: 7px; }
+  .tarifa::before { padding-left: 2px; font-size: 0.625rem; }
+  .tarifa b { font-size: 0.8125rem; letter-spacing: -0.03em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* O 95-responsivo.css já zera as durações. Os pontos que pulsam ficam só com o
+     ponto parado: o halo nem aparece */
+  .arte__estado::after,
+  .est--limpando::after { animation: none; }
+}
+
+@media (forced-colors: active) {
+  /* Os desenhos ficam com as cores deles (.frente__arte, no 95-responsivo.css);
+     a janela ganha moldura, porque a sombra some */
+  .arte { border-color: CanvasText; }
+}

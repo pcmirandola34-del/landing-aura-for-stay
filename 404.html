@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+  Página de endereço que não existe. A Vercel a mostra sozinha, com a resposta 404,
+  porque o arquivo se chama 404.html e fica na raiz.
+
+  Não vai no pacote do site da Homio: lá, quem responde é o próprio site.
+
+  Os caminhos começam com "/" de propósito: ela aparece em qualquer endereço, até em
+  /a/b/c, e um caminho sem a barra procuraria os arquivos dentro de /a/b/.
+  Não tem JavaScript. Da folha da página ela usa só o que é de todos (as variáveis,
+  o corpo, ".container", ".tarja" e os botões); o pouco que é só dela está no
+  <style> logo abaixo.
+-->
+<html lang="pt-BR" data-tema="claro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Página não encontrada | Homio Stay</title>
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="only light" />
+  <meta name="theme-color" content="#0a0a12" />
+  <link rel="icon" type="image/png" href="/assets/marca/favicon.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" href="/assets/marca/favicon-escuro.png" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="/assets/marca/icone-celular.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/tema/tema.css" />
+  <!-- NA INTEGRAÇÃO: quando as folhas css/NN-*.css virarem uma só, trocar a linha abaixo por
+       <link rel="stylesheet" href="/css/style.css" />
+       Até lá, a 00-base.css basta: é dela tudo o que esta página usa. -->
+  <link rel="stylesheet" href="/css/00-base.css" />
+  <style>
+    /* A cena escura do topo da página, na tela inteira: o logo em cima e o texto
+       no meio da altura. Os dois brilhos são os da cena (roxo em cima, azul embaixo) */
+    .perdida {
+      min-height: 100vh;
+      min-height: 100svh;
+      background:
+        radial-gradient(circle 520px at 12% 0%, var(--cena-brilho), transparent) no-repeat,
+        radial-gradient(circle 460px at 92% 100%, var(--brilho-2), transparent) no-repeat,
+        var(--fundo);
+    }
+    .perdida__topo { padding-top: clamp(16px, 2vw, 26px); }
+    .perdida__logo { display: inline-block; margin-left: -13px; padding: 8px 0; border-radius: 6px; } /* o arquivo do logo tem 13 px de margem: assim ele se alinha ao texto */
+    .perdida__logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .perdida__logo img { width: auto; height: 32px; }
+    .perdida__logo-papel { display: none; }
+    .perdida__meio { display: grid; align-items: center; padding: clamp(40px, 6vh, 72px) 0 clamp(72px, 14vh, 160px); text-align: center; }
+    .perdida__meio .tarja { justify-content: center; }
+    .perdida__titulo {
+      margin: 0;
+      font-size: clamp(2rem, 4vw + 1.1rem, 3.75rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--texto);
+    }
+    .perdida__frase {
+      max-width: 44ch;
+      margin: clamp(16px, 1vw + 12px, 24px) auto clamp(28px, 2vw + 16px, 40px);
+      font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+      line-height: 1.625;
+      text-wrap: balance;
+      color: var(--texto-medio);
+    }
+    /* O texto chega de baixo, uma vez. Sem animação no navegador, já está no lugar */
+    .perdida__meio .container { animation: perdida-chegar 0.9s var(--ease-saida) 0.1s backwards; }
+    @keyframes perdida-chegar {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @media (max-width: 520px) {
+      .perdida__meio .btn { width: 100%; padding-inline: 8px; white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .perdida__meio .container { animation: none; }
+    }
+    /* No papel a cena sai clara (as cores escuras só existem na tela): o logo escuro */
+    @media print {
+      .perdida { background: none; }
+      .perdida__logo img { display: none; }
+      .perdida__logo .perdida__logo-papel { display: block; }
+      .perdida__meio .container { animation: none; }
+      .btn--primary { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="perdida cena-escura">
+  <header class="perdida__topo">
+    <div class="container">
+      <a href="/" class="perdida__logo" aria-label="Homio Stay, página inicial">
+        <img src="/assets/marca/homio-logo-branco.png" alt="" width="331" height="84" />
+        <img src="/assets/marca/homio-logo.png" alt="" width="331" height="84" class="perdida__logo-papel" />
+      </a>
+    </div>
+  </header>
+
+  <main id="conteudo" class="perdida__meio">
+    <div class="container">
+      <p class="tarja">Homio Stay</p>
+      <h1 class="perdida__titulo">Esta página não existe.</h1>
+      <p class="perdida__frase">O endereço mudou ou foi digitado com algum erro. O que você procura deve estar na página inicial.</p>
+      <a href="/" class="btn btn--primary btn--grande">Ir para a página inicial</a>
+    </div>
+  </main>
+</body>
+</html>

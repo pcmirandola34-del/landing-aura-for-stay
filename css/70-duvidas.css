@@ -1,0 +1,80 @@
+/* ─── Dúvidas antes de começar ───
+   Título à esquerda, parado enquanto as perguntas passam; perguntas à direita.
+   Com a classe "duvidas--centro" (modelo 1, mais abaixo, o que a página usa), o
+   título vai para cima e as perguntas ocupam a largura toda.
+   Cada pergunta é um <details> do navegador: funciona sem JavaScript.
+   A caixa ".pergunta" não tem respiro vertical próprio, de propósito: o
+   interface/duvidas.js mede a altura fechada pelo <summary>. O respiro fica no
+   <summary> e na resposta. */
+.duvidas {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5.6vw, 80px);
+}
+.duvidas .secao__topo { margin-bottom: 0; position: sticky; top: calc(var(--cabecalho) + 32px); }
+/* O cabeçalho é só o título, em negrito: Montserrat 800, como os títulos do site
+   da Homio, com o espaço entre letras fechado. Grande, sem enfeite. */
+.duvidas .secao__topo h2 {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.2vw + 1rem, 5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* Modelo 1 (16/12/2026), só de 861 px para cima: o título vai para cima das
+   perguntas, e as perguntas ocupam a largura toda,
+   de margem a margem. Para voltar ao modelo de duas colunas (título preso à
+   esquerda, perguntas à direita), tire "duvidas--centro" do index.html.
+   Até 860 px os dois modelos são iguais. */
+@media (min-width: 861px) {
+  .duvidas--centro { display: block; }
+  .duvidas--centro .secao__topo {
+    position: static;
+    max-width: none;
+    margin-bottom: clamp(32px, 3vw + 14px, 64px);
+  }
+}
+.perguntas { border-top: 1px solid var(--borda-forte); }
+.pergunta { border-bottom: 1px solid var(--borda-forte); }
+.pergunta summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--texto);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pergunta summary::-webkit-details-marker { display: none; }
+.pergunta summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* O "+": dois traços num círculo. Aberta a pergunta, gira e vira "×" */
+.pergunta summary::after {
+  content: '';
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--borda-forte);
+  color: var(--destaque);
+  background:
+    linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
+  transition: rotate 0.5s var(--ease-mola), background-color 0.3s ease, border-color 0.3s ease;
+}
+/* "fechando" (interface/duvidas.js): o sinal volta no começo do movimento */
+.pergunta[open]:not(.fechando) summary::after { rotate: 45deg; border-color: var(--destaque); }
+@media (hover: hover) {
+  .pergunta summary:hover { color: var(--destaque); }
+  .pergunta summary:hover::after { background-color: var(--toque-fundo); border-color: var(--destaque); }
+}
+.pergunta__resposta { max-width: 64ch; padding: 0 0 26px; }
+.pergunta__resposta p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.65; color: var(--texto-medio); }
+
