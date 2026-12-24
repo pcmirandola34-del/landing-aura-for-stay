@@ -336,7 +336,7 @@ async function carga(browser) {
         const caixa = document.querySelector(seletor);
         if (caixa) {
           if (!window.ligou && caixa.classList.contains('js')) window.ligou = performance.now();
-          caixa.querySelectorAll('.titulo__linha, .hero__sub, .hero__acoes, .hero__prova, [data-revelar]').forEach((el) => {
+          caixa.querySelectorAll('.titulo__linha, .hero__sub, .hero__acoes, [data-revelar]').forEach((el) => {
             const r = el.getBoundingClientRect();
             if (r.bottom < 0 || r.top > innerHeight) return;
             const o = +getComputedStyle(el).opacity;

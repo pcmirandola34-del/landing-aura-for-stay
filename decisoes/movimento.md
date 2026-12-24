@@ -12,7 +12,7 @@ entraram duas peças novas, o mapa de reservas do topo e a conta da comissão.
   entradas de 0,9 s subindo 32 px, resposta ao mouse de 0,3 a 0,45 s.
 - **Movimento ligado a uma ação de quem usa** (rolar, passar o mouse, arrastar,
   clicar) ou à chegada de um bloco na tela. O que anda sozinho é pequeno: um
-  ponto que pulsa, o mapa que respira, o carrossel que passa devagar.
+  ponto que pulsa, o pisca do mapa, o carrossel que passa devagar.
 - **O que imita um objeto se mexe com mola** (`interface/fisica.js`), e não com
   curva de tempo fixo. Se o alvo muda no meio do caminho, o movimento segue de
   onde está, com o impulso que tinha, sem recomeçar.
@@ -33,7 +33,7 @@ ponto e balança antes de parar.
 
 | Onde | O que a mola move | Rigidez | Amortecimento | Como fica |
 | --- | --- | --- | --- | --- |
-| Mapa de reservas do topo (`interface/mapa.js`) | a inclinação do painel atrás do mouse, em dois eixos | 90 | 16 | passa de leve do ponto e assenta (sem balanço nenhum seria 19); ao sair do topo, o painel volta ao lugar |
+| Calendário do topo (`interface/mapa.js`) | a inclinação do painel atrás do mouse, em dois eixos, até 13 graus para os lados e 8 na altura | 90 | 16 | passa de leve do ponto e assenta; ao sair do topo, o painel volta a ficar de frente |
 | Conta da comissão (`interface/conta.js`) | os quatro valores em reais e o tamanho das duas barras | 170 | 26 | os números rolam e as barras crescem ou encolhem com o impulso do gesto; assenta a menos de meio real do alvo |
 | Conta da comissão, na primeira vez na tela | as barras crescendo do zero até a diária | 60 | 15 | uma vez só, 350 ms depois de o cartão aparecer |
 | Carrossel das ferramentas (`interface/vitrine.js`) | o passo de uma ficha, pelas setas da página e do teclado | 110 | 21 | para alinhada com a página; cliques seguidos se somam |
@@ -46,13 +46,44 @@ salto (o maior quadro contado é de 64 ms).
 
 ## Peça por peça
 
-**Mapa de reservas (topo).** Só com mouse: no celular e no tablet o painel fica
-de frente e só respira. O arquivo `mapa.js` escreve duas variáveis, `--bx` e
-`--by`, de -0,5 a 0,5, e o CSS faz o resto: o painel entrando, as reservas
-assentando uma a uma, a respiração, o ponto verde e o mapa subindo um pouco mais
-depressa que a página ao rolar. A medida do topo é lida uma vez por passagem do
-ponteiro, e não a cada movimento, para o navegador não refazer o layout no meio do
-quadro.
+**Calendário de reservas (topo).** O painel entra, as reservas assentam uma a uma
+e, depois, os canais se revezam, uma volta a cada 3,9 s: site próprio, Airbnb e
+Booking, a legenda junto com as reservas de cada um. Um se apaga enquanto o seguinte
+acende, numa passagem de 0,85 s, e os nomes e cartões dos outros canais recuam um pouco
+(pedido de 24/12/2026: a troca estava seca). Na legenda, no alto do calendário, o
+destaque é um só: desliza de um canal ao outro e, do Booking, volta deslizando ao
+site próprio. Com o mouse
+dentro da grade, o revezamento sai de cena e pisca só a reserva apontada, com o
+canal dela. Com "reduzir movimento" não há revezamento, e a reserva apontada só
+acende. A prova é `node scripts/sonda/calendario.cjs`.
+
+**O que saiu do calendário em 24/12/2026,** a pedido do dono do projeto, que via a
+letra embaçada e a queria nítida como a do texto ao lado: a inclinação de repouso, o
+sobe e desce, o paralaxe da rolagem, o
+roxo cheio na reserva da Júlia e a faixa roxa do dia de hoje. A letra subiu de 11
+para 13 px (12 em telas menores) e o calendário ganhou largura.
+
+**A inclinação com o mouse** saiu junto e voltou no mesmo dia, a pedido dele, com a
+condição de manter a nitidez. O painel fica de frente em repouso e vira atrás do
+mouse, com mola. É montado no dobro do tamanho e mostrado pela metade, e assim a
+letra não embaça. Em repouso o 3D é desligado.
+
+**O peso dela.** A primeira versão travava. Medido em 24/12/2026 com
+`node scripts/sonda/fps.cjs`, em 1366 px, com um jogo aberto e o processador
+acima de 80%, em quadros por segundo com o mouse no topo e sobre as reservas:
+
+| Versão | No topo | Nas reservas | Camadas |
+| --- | --- | --- | --- |
+| A do 3D antigo, sem pisca | 60 | 60 | 15 |
+| A que travava | 32 a 36 | 32 a 34 | 56 |
+| A atual | 57 | 57 | 16 |
+
+O que mudou: o pisca deixou de ser uma camada animada por reserva e virou troca de
+cor na barra, dada por um relógio só; o giro é escrito uma vez por quadro, direto
+no painel; o dobro do tamanho fica ligado o tempo todo, e não só ao inclinar; e
+saiu a sombra borrada do painel, quase invisível no fundo escuro. Enquanto o painel
+gira, o rodízio troca de cor sem passar pelos tons do meio, que o redesenhavam no
+meio do movimento.
 
 **Conta da comissão.** O controle deslizante responde na hora (o trilho e o valor
 que o leitor de tela ouve). Os valores e as barras vão atrás dele, com a mola. As
@@ -83,7 +114,7 @@ Tudo com `transform`, que não empurra os vizinhos.
 
 ## O que pausa fora da tela
 
-As animações sem fim (o mapa respirando, os pontos que pulsam na Plataforma e na
+As animações sem fim (o pisca do mapa, os pontos que pulsam na Plataforma e na
 extranet, a luz atrás do botão de agendar) só andam enquanto o bloco delas está
 na tela. Fora dela o bloco ganha a classe `em-descanso`, que pausa tudo dentro
 dele; na volta, cada uma continua de onde estava. A lista dos blocos está em
@@ -96,7 +127,7 @@ animações rodam e quantas delas estão fora da tela.
 ## Reduzir movimento
 
 Quem liga "reduzir movimento" no sistema vê tudo parado e à vista: nenhuma
-entrada, os números no valor final, o mapa sem inclinar, a conta trocando os
+entrada, os números no valor final, o calendário sem o rodízio, a conta trocando os
 valores direto, as dúvidas abrindo de uma vez. O carrossel não anda sozinho e
 vira uma rolagem comum, de lado, com encaixe.
 

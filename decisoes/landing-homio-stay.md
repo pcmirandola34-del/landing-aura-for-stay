@@ -34,8 +34,9 @@ dúvidas, agendar), com uma seção a mais: **planos com preço**, que o Stones 
 
 - "Aura" vira "Homio Stay" no título, nos textos de seção e nos botões.
 - Os depoimentos ficam como foram dados ([por quê](depoimentos-literais.md)).
-- Onde o visitante vai encontrar o nome antigo (depoimentos e checkout), a página avisa:
-  "Aura for Stay é o nome anterior da Homio Stay. O sistema é o mesmo."
+- Junto dos planos, a página avisa que a contratação acontece no checkout do Aura for
+  Stay, o nome anterior da Homio Stay. A nota que havia abaixo dos depoimentos saiu em
+  24/12/2026, a pedido do dono do projeto.
 
 ## Regras da página
 

@@ -102,7 +102,6 @@ const Depoimento: React.FC = () => {
               </figure>
             </li>
           </ul>
-          <p className="depoimentos__nota" data-revelar="">{t.nota}</p>
         </div>
       </div>
     </section>

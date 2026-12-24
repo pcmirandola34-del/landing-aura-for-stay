@@ -20,9 +20,8 @@ uma solução por vez.
   build. Abre pelo Live Server do VS Code.
 - **O que não foi feito, de propósito:** nada foi enviado ao repositório do site
   da Homio, e o ramo `pagina-homio-stay` não foi criado. A proibição do dono do
-  projeto continua valendo. A página também não foi publicada na Vercel. Nada
-  foi gravado no git: as mudanças do dia estão na pasta, esperando o pedido de
-  commit.
+  projeto continua valendo. A página também não foi publicada na Vercel. As
+  mudanças do dia estão gravadas no GitHub, na `main`.
 - **Estado completo do projeto:** no `ENTREGA.md` e no `TAREFAS.md`. Este resumo
   conta o dia e aponta para eles.
 
@@ -32,6 +31,14 @@ Mais recente primeiro:
 
 | Hora | Pedido ou passo | O que foi entregue |
 | --- | --- | --- |
+| Tarde | Gravar esta versão no GitHub | Commit na `main`. A bateria completa de conferências ainda estava rodando na hora |
+| Tarde | A troca dos canais do calendário estava seca | Um canal se apaga enquanto o outro acende, com nomes e cartões. Na legenda, o destaque desliza de um canal ao outro e volta ao primeiro. Volta de 3,9 s, de 59 a 60 quadros por segundo (`decisoes/movimento.md`) |
+| Tarde | Tirar o losango e a bolinha dos tópicos e subtópicos, com letra maior | Os nomes dos tópicos cresceram, na Montserrat, colados no título, que também cresceu (`decisoes/tipografia.md`) |
+| Tarde | A arte da Homio com "Stay" na letra do Aura | Ficou no cabeçalho da prévia. No site da Homio só aparece se o cabeçalho de lá mudar, com liberação |
+| Tarde | Dar nome às reservas vazias do calendário e acertar o alinhamento | Sete nomes de exemplo novos, todos na mesma margem, e o cartão "Reserva direta" na borda do painel |
+| Tarde | "Tá muito travado" | O calendário inclinava a 32 a 36 quadros por segundo e passou a 57, medido com o mouse andando e com um jogo aberto. O pisca deixou de criar uma camada por reserva (`decisoes/movimento.md`) |
+| Tarde | O calendário do topo: canais piscando em sequência, reserva apontada pelo mouse, letra nítida, sem o destaque da Júlia e sem a faixa roxa | Rodízio de 4,5 s, resposta ao mouse, e a causa da letra embaçada resolvida: em repouso não há 3D, e a inclinação com o mouse é desenhada no dobro do tamanho. Letra maior e calendário mais largo (`decisoes/movimento.md`) |
+| Tarde | Tirar a frase abaixo dos depoimentos e a linha do preço no topo | As duas saíram, em português e em inglês, e a conferência deu 52 de 52 |
 | Fim da manhã | Fechar a mudança | Os documentos (este resumo, ENTREGA, TAREFAS e a decisão nova), a página em inglês e o pacote do site refeitos, e a rodada de conferências |
 | Manhã | Acertar as ferramentas | A conferência passou a exigir os cinco pares completos, e um defeito plantado novo prova que ela acusa um problema sem solução |
 | Manhã | Refazer a seção | Cinco pares, um por linha: a situação à esquerda, o número no meio e a solução à direita, num cartão. Os depoimentos desceram para depois dos pares, lado a lado |
@@ -144,8 +151,8 @@ Numeradas como no `TAREFAS.md`.
 - Comece pelo `CLAUDE.md`, depois o `ENTREGA.md` e o `TAREFAS.md`.
 - **Não crie o ramo `pagina-homio-stay` nem envie nada ao `Homio-CRM/sitenovo`**
   sem a liberação explícita do dono do projeto. Não publique na Vercel.
-- As mudanças de 24/12/2026 não foram gravadas no git: o commit só se faz
-  quando o usuário pedir.
+- As mudanças de 24/12/2026 estão na `main`. Commit novo só quando o usuário
+  pedir.
 - O Node continua sem instalar. O portátil de 23/12/2026 ainda existia em
   24/12/2026, na pasta temporária; confira antes de prometer rodar uma
   ferramenta.

@@ -2,8 +2,8 @@
 //
 // Homio Stay, sistema de interface: descanso
 //
-// As animações sem fim (o brilho do fundo das cenas escuras, o mapa de reservas
-// flutuando, os pontos que pulsam no mapa, nos desenhos da Plataforma e na
+// As animações sem fim (o brilho do fundo das cenas escuras, o pisca e o ponto
+// que pulsa no mapa de reservas, os pontos que pulsam nos desenhos da Plataforma e na
 // extranet, e o halo do cartão de agendar) só andam enquanto o bloco delas está
 // na tela. Fora dela o bloco ganha a classe "em-descanso"
 // (estilo.css), que pausa tudo dentro dele; na volta, cada uma

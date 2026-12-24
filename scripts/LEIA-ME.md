@@ -61,6 +61,8 @@ de confiar nela.
 | --- | --- | --- | --- |
 | `foto.cjs` | Como a página ficou? Foto da janela, por seção ou da página toda | `node scripts/foto.cjs --largura 390 --altura 844 --seletor "#planos"` | 10 s |
 | `sonda/sonda3.cjs` (outros casos) | A entrada do topo quadro a quadro, a contagem dos números, voltar pelo navegador, custo da rolagem | `node scripts/sonda/sonda3.cjs entrada,contagem,voltar,rolagem` | 1 min |
+| `sonda/calendario.cjs` | O pisca do calendário do topo, com o mouse de verdade: o rodízio dos canais, a reserva apontada e a volta. Fotografa cada momento em `.tmp/calendario/` | `node scripts/sonda/calendario.cjs` | 20 s |
+| `sonda/fps.cjs` | Quadros por segundo do calendário do topo com o mouse andando, em uma ou mais versões alternadas | `node scripts/sonda/fps.cjs [pasta de antes] .` | 30 s por versão |
 | `sonda/peso.cjs` | Quanto a página pesa em cada seção: quadros por segundo, trabalho por tipo, animações fora da tela | `node scripts/sonda/peso.cjs [largura] [lentidão]` | 1 min e meio |
 | `sonda/aparelhos.cjs` | Como fica em cada celular da lista do Chrome: sobra, menor letra, toque, texto na borda, palavra partida | `node scripts/sonda/aparelhos.cjs` (16 aparelhos) ou `... se,12pro --sem-fotos` | 6 min (abre dois Chromes) |
 | `sonda/medir.cjs` | Uma conta avulsa dentro da página, numa largura (largura de um texto, cor calculada) | `node scripts/sonda/medir.cjs 1440 claro "document.querySelector('.titulo').offsetWidth"` | 10 s |

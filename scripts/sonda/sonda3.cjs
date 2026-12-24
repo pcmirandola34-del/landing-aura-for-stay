@@ -46,7 +46,7 @@ const CASOS = {
       await page.screenshot({ path: path.join(SAIDA, `entrada-${String(t).padStart(4, '0')}ms.png`), captureBeyondViewport: false });
     }
     const fim = await page.evaluate(() => ({
-      apagados: [...document.querySelectorAll('.hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova), .mapa')]
+      apagados: [...document.querySelectorAll('.hero :is(.titulo__linha, .hero__sub, .hero__acoes), .mapa')]
         .filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length,
     }));
     log(`entrada: no fim, ${fim.apagados} parte(s) do topo ainda apagada(s)`);

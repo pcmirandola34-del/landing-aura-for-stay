@@ -6,7 +6,7 @@
 //   fisica.js      molas: movimento que segue o alvo com impulso e balanço (H.mola)
 //   rolagem.js     rolagem suave até as seções (H.irPara)
 //   cena.js        o que acompanha a rolagem (o voltar ao topo, o fundo, o mapa)
-//   mapa.js        o mapa de reservas em 3D do topo, que o mouse inclina
+//   mapa.js        o calendário do topo: a reserva apontada acende com o canal dela, e o painel inclina
 //   conta.js       a conta da comissão: a diária muda e as barras seguem com mola
 //   adaptacao.js   janela mudando de tamanho sem trancos
 //   vitrine.js     a fileira de ferramentas que passa de lado sozinha, em ciclo (carrossel)

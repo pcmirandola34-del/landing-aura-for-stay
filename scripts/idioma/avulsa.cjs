@@ -21,7 +21,8 @@ module.exports = {
 
     // A réplica do cabeçalho
     'Pular para o conteúdo': 'Skip to content',
-    'Homio, página inicial': 'Homio, home page',
+    'Homio Stay, página inicial da Homio': 'Homio Stay, Homio home page',
+    'Stay': 'Stay',
     'Menu do site da Homio': 'Homio site menu',
     'Produto': 'Product',
     'Gestão de Vendas': 'Sales Management',

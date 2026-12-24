@@ -15,7 +15,7 @@ usados. O que se tirou foi estrutura.
 |---|---|---|
 | Dois botões no topo: um de decisão, um de exploração | Cloudbeds, Mews, Hostaway, HQBeds, Beds24, Stays, Omnibees | "Conhecer os planos" e "Ver como funciona" |
 | Calendário como imagem principal | Smoobu, Beds24, Stays | o mapa de reservas do topo, em CSS, sem imagem |
-| Preço ou "a partir de" já na primeira tela | Beds24, Smoobu, Hospedin | "A partir de R$ 147 por mês, sem contrato de fidelidade." |
+| Preço ou "a partir de" já na primeira tela | Beds24, Smoobu, Hospedin | saiu em 24/12/2026, a pedido do dono do projeto: o preço aparece nos planos |
 | Planos cumulativos, com um em destaque | Stays, Smoobu, Cloudbeds | "Tudo do plano Start", "Tudo do plano Core"; Core em destaque |
 | Segmentar por tipo de hospedagem | Smoobu, Beds24, HQBeds, Apaleo, Hospedin | a seção "Para quem" |
 | Site próprio vendido como reserva sem comissão | Stays, Cloudbeds, Omnibees | a conta da comissão, com a diária que o visitante escolhe |

@@ -250,30 +250,23 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   .btn:hover .btn__seta--baixo { transform: translateY(3px); }
 }
 
-/* ─── Tarja: o rótulo curto acima dos títulos ───
-   Caixa alta espaçada, com um losango na frente, como no site da Homio.
-   O losango cresce como mola quando o bloco aparece. */
+/* ─── Tarja: o nome do tópico, em par com o título ───
+   O nome na Montserrat, a letra da Homio, na cor da marca, e o título logo abaixo,
+   maior e mais pesado: os dois ficam juntos e se leem como uma peça só. A Cormorant
+   fica para o destaque dentro do título. Sem sinal na frente. --tarja é o tamanho: o do tópico aqui, e o dos
+   subtópicos (blocos e cartões) menor, na regra de cada um. */
 .tarja {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 20px;
-  font-size: 0.75rem;
+  --tarja: clamp(1.25rem, 0.8vw + 0.95rem, 1.625rem);
+  margin: 0 0 10px;
+  font-size: var(--tarja);
   font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--destaque);
 }
-.tarja::before {
-  content: '';
-  flex: none;
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-  rotate: 45deg;
-  transition: scale 0.8s var(--ease-mola) calc(var(--atraso, 0ms) + 0.3s);
-}
-.js .tarja[data-revelar]:not(.visivel)::before { scale: 0; }
+/* Os subtópicos: as frentes, a extranet e os cartões de solução */
+.tarja:is(.frente *, .dif-aberto *, .par__saida *) { --tarja: clamp(1.0625rem, 0.4vw + 0.92rem, 1.25rem); }
 
 /* ─── Seções da página ─── */
 .secao {
@@ -286,13 +279,13 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
    cabeçalho, e não escondido atrás dele */
 .secao :is(a, button, summary, [tabindex="0"]),
 .agende :is(a, button) { scroll-margin: calc(var(--cabecalho) + 16px) 0 24px; }
-.secao__topo { max-width: 760px; margin-bottom: clamp(40px, 3.8vw + 7px, 64px); }
+.secao__topo { max-width: 860px; margin-bottom: clamp(40px, 3.8vw + 7px, 64px); }
 .secao h2,
 .agende h2 {
   margin: 0 0 16px;
-  font-size: clamp(1.75rem, 2.2vw + 1.2rem, 2.75rem);
+  font-size: clamp(1.875rem, 2.5vw + 1.2rem, 3.125rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.03em;
   color: var(--texto);
 }
@@ -356,7 +349,7 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
 
 .hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 3vw, 48px);
 }
@@ -366,7 +359,7 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
    chegava pequeno demais na virada para uma coluna (960 px). Em 1200 px o mapa
    tem a mesma largura da regra de cima */
 @media (min-width: 961px) and (max-width: 1200px) {
-  .hero__inner { grid-template-columns: minmax(0, 1fr) calc(290px + (100vw - 961px) * 0.665); }
+  .hero__inner { grid-template-columns: minmax(0, 1fr) calc(290px + (100vw - 961px) * 0.879); }
 }
 
 .titulo {
@@ -384,6 +377,11 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
    tela), e cada frase quebra em duas. */
 @supports (width: 1cqw) {
   .titulo { font-size: clamp(1.75rem, 7.35cqw, 3.4rem); }
+  /* O de 13,3 é o inglês; em português a linha mede 10,6. Com o calendário ao lado,
+     onde a coluna é menor, o português usa a folga dele */
+  @media (min-width: 961px) {
+    .titulo:lang(pt) { font-size: clamp(1.75rem, 8cqw, 3.4rem); }
+  }
   /* Chegando à virada para duas colunas, ele encolhe aos poucos, de 54 para 46 px:
      do outro lado são 43. Sem isto, ele pulava de 54 para 38 de uma vez */
   @media (min-width: 861px) and (max-width: 960px) {
@@ -407,62 +405,45 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   gap: 14px;
   margin-top: clamp(28px, 2.4vw + 12px, 40px);
 }
-/* Para quem é e a prova, sob um fio */
-.hero__prova {
-  max-width: 62ch;
-  margin: clamp(28px, min(3vw + 16px, 6vh), 56px) 0 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--borda);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--texto-suave);
-}
-
 /* Entrada do topo: cada bloco sobe, sai do desfoque e aparece, um depois do
    outro. Só começa quando a fonte carregou (classe "pronto"), para a letra não
    trocar no meio. */
-.js:not(.pronto) .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { opacity: 0; }
-.pronto .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { animation: surgir 1.1s var(--ease-saida) backwards; }
-.pronto .hero .tarja { animation-delay: 0.15s; }
+.js:not(.pronto) .hero :is(.titulo__linha, .hero__sub, .hero__acoes) { opacity: 0; }
+.pronto .hero :is(.titulo__linha, .hero__sub, .hero__acoes) { animation: surgir 1.1s var(--ease-saida) backwards; }
 .pronto .hero .titulo__linha:nth-child(1) { animation-delay: 0.25s; }
 .pronto .hero .titulo__linha:nth-child(2) { animation-delay: 0.38s; }
 .pronto .hero__sub { animation-delay: 0.55s; }
 .pronto .hero__acoes { animation-delay: 0.7s; }
-.pronto .hero__prova { animation-delay: 0.85s; }
 @keyframes surgir {
   from { opacity: 0; transform: translateY(34px); filter: blur(8px); }
   to   { opacity: 1; transform: none; filter: blur(0); }
 }
 
-/* ─── Mapa de reservas em 3D (no celular, embaixo do texto, menor e sem inclinar) ───
+/* ─── Mapa de reservas (no celular, embaixo do texto) ───
    Um painel do sistema, feito só com CSS: o calendário das unidades (linhas)
    pelos dias (colunas), com as reservas em barras, na cor de onde vieram. Por
-   cima dele flutua a etiqueta da reserva que acabou de entrar pelo site próprio.
+   cima dele fica a etiqueta da reserva que acabou de entrar pelo site próprio.
 
    As peças, de fora para dentro:
-     .mapa           reserva o lugar (aspect-ratio) e sobe com a rolagem
-     .mapa__cena     dá a perspectiva
-     .mapa__flutua   respira, devagar (só transform)
-     .mapa__inclina  a inclinação: a de descanso mais a que o mouse dá
-                     (--bx e --by, de -0,5 a 0,5: interface/mapa.js, com mola)
-     .mapa__painel   a tela (plana)    .mapa__etiqueta   à frente dela, no eixo Z
+     .mapa           reserva o lugar (aspect-ratio)
+     .mapa__inclina  de frente em repouso; com o mouse no topo, vira em 3D
+     .mapa__painel   a tela            .mapa__etiqueta   no pé dela
+
+   A nitidez: em 3D o navegador inclina uma imagem da letra, e no tamanho exato
+   ela sai embaçada. Por isso o calendário é montado no dobro do tamanho (zoom) e
+   mostrado pela metade (scale). Fica assim o tempo todo: ligar o dobro só ao
+   inclinar remontava tudo de uma vez, e a página engasgava. Em repouso não há 3D
+   nem camada: o navegador desenha a letra direto no tamanho final, nítida.
 
    --dias é quantos dias cabem no painel. Com menos largura cabem menos dias, e
    os outros ficam para fora da borda direita, cortados, como num calendário
    que continua. Cada barra leva --d (o dia da entrada; 0 é o primeiro) e --n
    (as noites): começa no meio do dia da entrada e acaba no meio do da saída. */
-/* Variáveis que mudam a cada quadro: valem só para quem as recebe, e o navegador
-   não refaz a conta de tudo o que está dentro */
-@property --hero-rolagem { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --bx { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --by { syntax: "<number>"; inherits: false; initial-value: 0; }
 .mapa {
-  --hero-rolagem: 0; /* quanto do topo já saiu da tela, de 0 a 1 (interface/cena.js) */
   --dias: 12;
-  --nome: 90px;      /* a coluna dos nomes das unidades */
+  --nome: 102px;     /* a coluna dos nomes das unidades */
   --lado: 14px;      /* o respiro dos lados do painel */
-  --sobra: 13%;      /* o que fica embaixo do painel, para a etiqueta */
+  --sobra: 62px;     /* o que fica embaixo do painel, para a etiqueta */
   --espera: 0.5s;    /* o painel entra depois do título */
   position: relative;
   /* Largura dita: com aspect-ratio e largura automática, um teto de altura
@@ -470,14 +451,12 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   width: 100%;
   min-width: 0;
   /* O lugar fica reservado antes de qualquer coisa aparecer: a página não salta */
-  aspect-ratio: 100 / 80;
-  font-size: 0.6875rem;
+  aspect-ratio: 100 / 84;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
   user-select: none;
   -webkit-user-select: none;
-  /* sobe um pouco mais depressa que a página: parece mais perto */
-  translate: 0 calc(var(--hero-rolagem, 0) * -36px);
 }
 /* Luz roxa atrás do painel: é ela que solta a tela do fundo */
 .mapa::before {
@@ -492,33 +471,30 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   background: radial-gradient(closest-side, var(--mapa-luz), transparent);
   pointer-events: none;
 }
-/* --hero-rolagem não se herda (ver @property): desce, com "inherit", só até
-   quem a usa, e o resto do desenho não é recalculado a cada quadro de rolagem */
-.mapa__cena,
-.mapa__flutua,
-.mapa__inclina,
-.mapa__etiqueta { --hero-rolagem: inherit; }
-.mapa__cena {
-  position: absolute;
-  inset: 0;
-  perspective: 1400px;
-}
-.mapa__flutua,
 .mapa__inclina {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 200%;
+  zoom: 2;
+  transform-origin: 0 0;
+  transform: scale(0.5);
+}
+/* Posta pelo interface/mapa.js só enquanto o painel está fora do repouso. O giro
+   (transform) é ele quem escreve, direto no elemento e uma
+   vez por quadro: assim a placa de vídeo só gira a imagem pronta, e o navegador
+   não refaz o estilo de tudo o que está dentro */
+.mapa--inclina { perspective: 1200px; }
+.mapa--inclina .mapa__inclina {
   transform-style: preserve-3d;
+  will-change: transform;
 }
-/* Em descanso o painel fica virado de leve para o texto. O mouse soma alguns
-   graus; a rolagem deita o painel um pouco, e a etiqueta, que está mais à
-   frente, anda mais que ele */
-.mapa__inclina {
-  transform:
-    rotateX(calc(4deg - var(--by, 0) * 7deg + var(--hero-rolagem, 0) * 5deg))
-    rotateY(calc(-9deg + var(--bx, 0) * 9deg));
+.mapa--inclina .mapa__etiqueta {
+  will-change: transform;
 }
 
-/* O painel: uma janela escura do sistema, um pouco translúcida */
+/* O painel: uma janela escura do sistema */
 .mapa__painel {
   position: absolute;
   inset: 0 0 var(--sobra);
@@ -529,7 +505,6 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   border-radius: var(--raio-xl);
   border: 1px solid var(--cartao-borda);
   background: linear-gradient(180deg, var(--mapa-fundo-1), var(--mapa-fundo-2));
-  box-shadow: 0 40px 70px -30px var(--mapa-sombra);
 }
 /* A barra da janela: os três botões, o nome da tela e a legenda */
 .mapa__barra {
@@ -549,7 +524,7 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   background: var(--desenho-linha);
 }
 .mapa__titulo {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--texto);
@@ -560,8 +535,9 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   margin: 0 0 0 auto;
   padding: 0;
   list-style: none;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: var(--texto-suave);
+  color: var(--texto-medio);
 }
 .mapa__canal {
   display: flex;
@@ -593,7 +569,7 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   min-height: 0;
   /* Sem respiro à direita: os dias e as barras vão até a borda do painel e são
      cortados por ela, como um calendário que continua para o lado */
-  padding: 0 0 8px var(--lado);
+  padding: 0 0 26px var(--lado);
 }
 .mapa__linha {
   flex: 1 1 0;
@@ -607,7 +583,7 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   align-self: center;
   overflow: hidden;
   padding-right: 8px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--desenho-tinta);
@@ -631,8 +607,9 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   justify-content: center;
   gap: 2px;
   counter-increment: mapa-dia;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: var(--texto-suave);
+  color: var(--texto-medio);
 }
 .mapa__dias li::after {
   content: counter(mapa-dia);
@@ -643,18 +620,16 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   text-align: center;
   color: var(--desenho-tinta);
 }
-/* Hoje: o número numa pastilha roxa e, linhas abaixo, a coluna de leve acesa */
+/* Hoje: o número numa pastilha roxa */
 .mapa__dias .mapa__hoje { color: var(--texto); }
 .mapa__dias .mapa__hoje::after { background: var(--desenho-cor); color: var(--sobre-roxo); }
 
-/* O trilho de cada unidade: os fios dos dias e a coluna de hoje (a quarta) são fundo */
+/* O trilho de cada unidade: os fios dos dias são fundo */
 .mapa__trilho {
   position: relative;
   overflow: hidden;
   overflow: clip;
-  background:
-    linear-gradient(90deg, transparent calc(300% / var(--dias)), var(--mapa-hoje) 0, var(--mapa-hoje) calc(400% / var(--dias)), transparent 0),
-    repeating-linear-gradient(90deg, var(--mapa-fio) 0 1px, transparent 1px calc(100% / var(--dias)));
+  background: repeating-linear-gradient(90deg, var(--mapa-fio) 0 1px, transparent 1px calc(100% / var(--dias)));
 }
 /* A reserva: fundo na cor do canal, apagada, com um filete da cor cheia à
    esquerda. A letra clara lê em todas (a cor cheia do musgo e a do roxo não
@@ -662,40 +637,38 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
 .mapa__reserva {
   position: absolute;
   left: calc((var(--d) + 0.5) * 100% / var(--dias));
-  top: 50%;
+  top: 0;
+  bottom: 0;
+  margin-block: auto;
   width: calc(var(--n) * 100% / var(--dias) - 3px);
   height: 62%;
   min-height: 18px;
-  max-height: 26px;
-  translate: 0 -50%;
+  max-height: 28px;
   display: flex;
   align-items: center;
   overflow: hidden;
   padding: 0 6px 0 10px;
   border-radius: 7px;
   background: var(--desenho-folha);
-  background: color-mix(in srgb, var(--cor) 38%, var(--desenho-fundo-1));
-  box-shadow: inset 3px 0 0 var(--cor), inset 0 0 0 1px color-mix(in srgb, var(--cor) 62%, transparent);
+  background-color: color-mix(in srgb, var(--cor) 30%, var(--desenho-fundo-1));
+  box-shadow: inset 3px 0 0 var(--cor), inset 0 0 0 1px color-mix(in srgb, var(--cor) 85%, transparent);
   white-space: nowrap;
   color: var(--texto);
   transform-origin: 0 50%;
 }
+/* A que começou antes do primeiro dia entra cortada: o nome fica na mesma margem
+   das outras, contada da borda à vista (meio dia está escondido) */
+.mapa__reserva--antes { padding-left: calc(50% / var(--dias) + 10px); }
 .mapa__reserva em {
   overflow: hidden;
   font-style: normal;
   text-overflow: ellipsis;
 }
-/* A que acabou de entrar pelo site próprio (a da etiqueta): roxo cheio */
-.mapa__reserva--nova {
-  background: var(--desenho-cor);
-  box-shadow: inset 0 0 0 1px var(--canal-direto);
-  color: var(--sobre-roxo);
-}
 
-/* A etiqueta, por cima da cena, à frente do painel: embaixo, à direita */
+/* A etiqueta, no pé do painel, à direita: pega só a faixa vazia dele */
 .mapa__etiqueta {
   position: absolute;
-  right: -10px;
+  right: 0;
   bottom: 0;
   padding: 12px 16px;
   border-radius: var(--raio-xl);
@@ -703,8 +676,6 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   background: var(--mapa-etiqueta);
   box-shadow: 0 25px 50px -12px var(--etiqueta-sombra);
   white-space: nowrap;
-  transform: translateZ(48px);
-  translate: 0 calc(var(--hero-rolagem, 0) * -14px);
 }
 .mapa__etiqueta p { margin: 0; font-size: 0.75rem; font-weight: 500; line-height: 1.4; }
 .mapa__etiqueta .mapa__estado {
@@ -744,35 +715,32 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
    A etiqueta aqui é quase da largura do painel: em vez de cobrir a última
    linha, ela desce e pega só a faixa vazia do pé do painel */
 @media (min-width: 961px) and (max-width: 1200px) {
-  .mapa { --dias: 10; --nome: 86px; --lado: 12px; --sobra: 62px; aspect-ratio: 100 / 96; max-height: 380px; }
+  .mapa { --dias: 10; --nome: 92px; --lado: 12px; aspect-ratio: 100 / 96; max-height: 400px; font-size: 0.75rem; }
   .mapa__barra { padding-block: 10px; }
-  .mapa__grade { padding-bottom: 20px; }
   .mapa__linha--dias { height: 36px; }
   .mapa__etiqueta { padding: 10px 14px; }
   .mapa__legenda { flex-basis: 100%; margin-left: 0; }
-  .mapa__unidade { font-size: 0.6875rem; }
+  .mapa__unidade { font-size: 0.75rem; }
   /* O nome some das barras que ficam cortadas na borda direita */
   .mapa__reserva--fim em { display: none; }
 }
 @media (min-width: 961px) and (max-width: 1080px) {
-  .mapa { --dias: 8; --nome: 84px; --lado: 10px; aspect-ratio: 100 / 118; }
+  .mapa { --dias: 8; --nome: 90px; --lado: 10px; aspect-ratio: 100 / 118; }
   .mapa__legenda { gap: 10px; }
   .mapa__reserva { padding: 0 4px 0 8px; }
+  .mapa__reserva--antes { padding-left: calc(50% / var(--dias) + 8px); }
   .mapa__reserva--tarde em { display: none; }
 }
 
 /* Movimento do mapa (só depois da letra carregada, como o resto do topo): o
    painel sobe e aparece; as reservas assentam uma a uma, crescendo da esquerda,
    na ordem de --i; por último entra a reserva nova e, com ela, a etiqueta.
-   Depois o conjunto respira, devagar e pouco. A opacidade vai no painel e na
-   etiqueta, que são planos: no pai, achataria o 3D. Sem JavaScript não existe a
-   classe "pronto": tudo fica à vista e parado. */
+   Sem JavaScript não existe a classe "pronto": tudo fica à vista e parado. */
 .js:not(.pronto) .mapa__painel,
 .js:not(.pronto) .mapa__etiqueta { opacity: 0; }
 .pronto .mapa__painel { animation: mapa-surgir 1.1s var(--ease-saida) var(--espera) backwards; }
 .pronto .mapa__reserva { animation: mapa-assentar 0.7s var(--ease-saida) calc(var(--espera) + 0.35s + var(--i) * 70ms) backwards; }
 .pronto .mapa__etiqueta { animation: mapa-etiqueta 0.8s var(--ease-saida) calc(var(--espera) + 1.35s) backwards; }
-.pronto .mapa__flutua { animation: mapa-flutuar 9s ease-in-out 2.8s infinite alternate; }
 .pronto .mapa__estado::after { animation: mapa-pulsar 2.6s ease-out 3s infinite; }
 @keyframes mapa-surgir {
   from { opacity: 0; translate: 0 34px; }
@@ -784,14 +752,66 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
 @keyframes mapa-etiqueta {
   from { opacity: 0; translate: 0 14px; }
 }
-@keyframes mapa-flutuar {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-7px); }
-}
 @keyframes mapa-pulsar {
   0%        { transform: scale(1); opacity: 1; }
   70%, 100% { transform: scale(3.33); opacity: 0; }
 }
+
+/* O pisca por canal: o interface/mapa.js acende um canal por vez (classe
+   mapa--vez-*, no mapa) e, com o mouse na grade, só a reserva apontada e o canal
+   dela (--acesa e --aceso, que pulsam com a classe mapa--pulso).
+   É troca de cor na própria barra, e não opacidade em camada por cima: com uma
+   camada animada por reserva a placa de vídeo empilhava 56 imagens, e o painel
+   inclinava a 31 quadros por segundo em vez de 60 */
+.mapa__canal,
+.mapa__reserva {
+  transition-property: background-color, box-shadow, color;
+  transition-duration: 0.85s;
+  transition-timing-function: steps(20);
+}
+/* A passagem é em degraus, finos demais para o olho separar: cada um redesenha o
+   painel. Inclinado, com o giro andando junto, são menos */
+.mapa--inclina :is(.mapa__canal, .mapa__reserva) { transition-timing-function: steps(12); }
+/* A reserva apontada responde mais depressa que o rodízio */
+.mapa :is(.mapa__canal--aceso, .mapa__reserva--acesa) { transition-duration: 0.6s; transition-timing-function: steps(10); }
+/* Na vez de um canal, as reservas e os nomes dos outros recuam um pouco */
+.mapa[class*="mapa--vez-"] .mapa__reserva {
+  background-color: color-mix(in srgb, var(--cor) 20%, var(--desenho-fundo-1));
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--cor) 70%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--cor) 45%, transparent);
+  color: color-mix(in srgb, var(--texto) 68%, var(--desenho-fundo-1));
+}
+.mapa[class*="mapa--vez-"] .mapa__canal { color: color-mix(in srgb, var(--texto) 68%, var(--desenho-fundo-1)); }
+/* O destaque da legenda: um só, que desliza de um canal ao outro e, do último, volta
+   ao primeiro. Cobre a legenda toda e aparece só no trecho do canal da vez (--de e
+   --ate, do interface/mapa.js), com 5 px de folga em volta */
+.mapa__legenda { position: relative; isolation: isolate; }
+.mapa__legenda::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4px -5px;
+  background-color: color-mix(in srgb, var(--marca, var(--canal-direto)) 34%, var(--mapa-fundo-1));
+  clip-path: inset(0 var(--ate, 60%) 0 var(--de, 0%) round 6px);
+  opacity: 0;
+  transition: clip-path 0.6s cubic-bezier(0.6, 0, 0.2, 1), background-color 0.6s linear, opacity 0.5s ease;
+}
+.mapa--marca .mapa__legenda::before { opacity: 1; }
+.mapa--marca.mapa--pulso .mapa__legenda::before { opacity: 0.45; }
+.mapa.mapa--vez-direto .mapa__reserva--direto,
+.mapa.mapa--vez-ota1 .mapa__reserva--ota1,
+.mapa.mapa--vez-ota2 .mapa__reserva--ota2,
+.mapa__reserva--acesa {
+  background-color: color-mix(in srgb, var(--cor) 52%, var(--desenho-fundo-1));
+  box-shadow: inset 3px 0 0 var(--cor), inset 0 0 0 1.5px var(--cor);
+  color: var(--texto);
+}
+.mapa.mapa--vez-direto .mapa__canal--direto,
+.mapa.mapa--vez-ota1 .mapa__canal--ota1,
+.mapa.mapa--vez-ota2 .mapa__canal--ota2,
+.mapa__canal--aceso {
+  color: var(--texto);
+}
+.mapa--pulso .mapa__reserva--acesa { background-color: color-mix(in srgb, var(--cor) 36%, var(--desenho-fundo-1)); }
 
 /* ─── Plataforma: as quatro funcionalidades, uma por bloco ───
    Cada bloco é uma ideia só: número, rótulo, título que diz tudo, uma frase e, do
@@ -807,24 +827,15 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: 760px;
+  max-width: 860px;
   margin: 0 0 clamp(56px, 6vw, 96px);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
+  font-size: clamp(0.9375rem, 0.3vw + 0.85rem, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--texto-medio);
 }
-.jornada span { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.jornada span::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--marca-a);
-  box-shadow: 0 0 0 4px var(--toque-fundo);
-}
-.jornada span:last-child::before { background: var(--marca-b); }
+.jornada span { white-space: nowrap; }
 .jornada i {
   flex: 1;
   min-width: 12px;
@@ -898,7 +909,7 @@ p  { margin: 0 0 16px; font-weight: 500; color: var(--texto-suave); } /* 500 é 
 .frente:nth-child(odd) > .frente__texto { justify-self: start; padding-right: clamp(8px, 2vw, 32px); }
 .frente:nth-child(even) > .frente__texto { justify-self: start; padding-left: clamp(8px, 2vw, 32px); }
 .frente__texto { max-width: 540px; padding-top: 4px; }
-.frente .tarja { margin-bottom: 14px; }
+.frente .tarja { margin-bottom: 6px; }
 .frente h3 {
   margin: 0 0 16px;
   font-size: clamp(1.5rem, 1.5vw + 1.05rem, 2.125rem);
@@ -1695,7 +1706,7 @@ html:not(.js) .conta__topo { grid-template-columns: minmax(0, 1fr); } /* a pergu
 
 .dif-aberto { max-width: 560px; }
 .dif-aberto p { margin: 16px 0 20px; font-size: 1.0625rem; line-height: 1.65; color: var(--texto-medio); }
-.dif-aberto .tarja { margin: 0 0 20px; font-size: 0.75rem; line-height: 1.6; color: var(--destaque); }
+.dif-aberto .tarja { margin: 0 0 8px; font-size: var(--tarja); line-height: 1.25; color: var(--destaque); }
 .dif-aberto .chips { margin: 0; }
 
 .dif {
@@ -1992,9 +2003,7 @@ rect.sinal__velho { stroke-dasharray: 5 5; }
     translate 0.8s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s);
 }
 .js .par:not(.visivel) .par__saida { opacity: 0; translate: 24px 0; }
-/* O nome da ferramenta pode ter duas linhas no celular: o losango fica na primeira */
-.par__saida .tarja { align-items: flex-start; margin-bottom: 10px; line-height: 1.5; letter-spacing: 0.16em; }
-.par__saida .tarja::before { margin-top: 0.5em; }
+.par__saida .tarja { margin-bottom: 6px; }
 .par__texto {
   margin: 0;
   font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
@@ -2019,9 +2028,8 @@ rect.sinal__velho { stroke-dasharray: 5 5; }
 /* Os depoimentos: três cartões lado a lado, sem carrossel, com quem fala
    alinhado no pé. Letra de leitura (17 px), reta: quem lê tem 35 anos ou mais */
 .respostas { margin-top: clamp(48px, 5vw, 88px); }
-/* A tarja deste bloco tem duas linhas no celular: o losango fica na primeira */
-.respostas .tarja { align-items: flex-start; margin-bottom: 18px; line-height: 1.5; }
-.respostas .tarja::before { margin-top: 0.5em; }
+/* Aqui a tarja faz as vezes do título dos depoimentos */
+.respostas .tarja { --tarja: clamp(1.375rem, 1.3vw + 1rem, 2.125rem); margin-bottom: clamp(20px, 1.6vw + 8px, 32px); }
 .depoimentos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 0.8vw + 8px, 20px); }
 .depoimentos > li { display: flex; }
 .depoimento {
@@ -2063,7 +2071,6 @@ rect.sinal__velho { stroke-dasharray: 5 5; }
 .depoimento__nome { font-size: 1rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--texto); }
 .depoimento__nome span { display: block; margin-top: 3px; font-size: 0.875rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--texto-suave); }
 .depoimento__nome .depoimento__empresa { margin-top: 1px; font-size: 0.875rem; }
-.depoimentos__nota { margin: 16px 0 0; font-size: 0.875rem; line-height: 1.5; }
 
 /* ─── Para quem é: três perfis e, no fecho, os tipos de hospedagem ───
    A seção vem colada na de cima (secao--fecho tira o respiro de cima): é a
@@ -3017,21 +3024,21 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .frente__lead { font-size: calc(15px + var(--cel) * 2.28); }
   .hero__acoes { gap: calc(10px + var(--cel) * 4); margin-top: calc(22px + var(--cel) * 6); }
   .hero__acoes .btn { padding-block: calc(13px + var(--cel) * 3); font-size: calc(15px + var(--cel) * 1); }
-  .hero__prova { margin-top: calc(22px + var(--cel) * 6); padding-top: calc(16px + var(--cel) * 8); font-size: calc(13px + var(--cel) * 1); }
 
   /* Seções */
   .secao { padding-block: calc(48px + var(--cel) * 38.4); }
   .secao--fecho { padding-top: 0; }
   .secao__topo { margin-bottom: calc(28px + var(--cel) * 12); }
-  .secao h2 { font-size: calc(23px + var(--cel) * 10.28); }
-  .tarja { margin-bottom: calc(14px + var(--cel) * 6); }
+  .secao h2 { font-size: calc(24px + var(--cel) * 11); }
+  .tarja { --tarja: calc(17px + var(--cel) * 4); margin-bottom: calc(6px + var(--cel) * 2); }
+  .tarja:is(.frente *, .dif-aberto *, .par__saida *) { --tarja: calc(16px + var(--cel) * 2); }
 
   /* Plataforma */
   .plataforma .secao__topo { margin-bottom: calc(20px + var(--cel) * 8); }
   .jornada { margin-bottom: calc(32px + var(--cel) * 24); }
   .frentes { --vao: calc(36px + var(--cel) * 12); }
   .frente { row-gap: calc(18px + var(--cel) * 6); }
-  .frente .tarja { margin-bottom: calc(10px + var(--cel) * 4); }
+  .frente .tarja { margin-bottom: 6px; }
   .frente h3 { margin-bottom: calc(12px + var(--cel) * 4); font-size: calc(19.5px + var(--cel) * 6.9); }
   .frente__lead { margin-bottom: calc(14px + var(--cel) * 4); }
   .frente__nota { font-size: calc(15px + var(--cel) * 1); }
@@ -3058,7 +3065,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .par { row-gap: calc(12px + var(--cel) * 4); }
   .par > .par__dor { font-size: calc(17px + var(--cel) * 2.68); }
   .par__saida { padding: calc(15px + var(--cel) * 3) calc(16px + var(--cel) * 4); border-radius: calc(16px + var(--cel) * 4); }
-  .par__saida .tarja { margin-bottom: calc(8px + var(--cel) * 2); }
   .par__texto { font-size: calc(15px + var(--cel) * 2.28); }
   .pares__fecho { margin-top: calc(28px + var(--cel) * 4); padding-top: calc(18px + var(--cel) * 2); font-size: calc(16px + var(--cel) * 0.92); }
   .respostas { margin-top: calc(40px + var(--cel) * 8); }
@@ -3105,8 +3111,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .hero__acoes .btn,
   .agende__acao .btn { width: 100%; padding-inline: 8px; white-space: normal; text-align: center; }
   .agende__acao .btn { text-wrap: balance; }
-  .jornada { gap: 10px; font-size: 0.6875rem; letter-spacing: 0.1em; }
-  .jornada span { gap: 8px; }
+  .jornada { gap: 10px; }
   .frente { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
   .frente > .frente__n { width: 34px; height: 34px; font-size: 0.75rem; box-shadow: 0 0 0 4px var(--toque-fundo), var(--cartao-sombra); }
   .frente::before { left: 17px; top: 42px; }
@@ -3155,7 +3160,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .hero__acoes { gap: 10px; margin-top: 14px; }
   /* Os dois botões numa fileira (de uns 800 px de tela para cima) */
   .hero__acoes .btn { padding: 11px 22px; font-size: 0.9375rem; }
-  .hero__prova { margin-top: 16px; padding-top: 12px; font-size: 0.8125rem; }
 
   /* Seções */
   .secao { padding-block: 52px; }
@@ -3163,7 +3167,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .secao__topo { margin-bottom: 28px; }
   .secao h2,
   .agende h2 { font-size: 1.875rem; }
-  .tarja { margin-bottom: 12px; }
+  .tarja { --tarja: 1.25rem; margin-bottom: 6px; }
   .secao__intro { font-size: 1rem; }
 
   /* Plataforma */
@@ -3232,11 +3236,10 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* ═══ ALTO CONTRASTE (cores forçadas do Windows) ═══
    O modo apaga os fundos e troca as cores do texto pelas do sistema. O que é
-   desenhado com fundo (losango da tarja, "+" das dúvidas, fios) ganha a cor do
+   desenhado com fundo ("+" das dúvidas, fios) ganha a cor do
    texto do sistema; o texto em degradê volta a ser texto comum; os
    desenhos ficam com as cores deles. */
 @media (forced-colors: active) {
-  .tarja::before { forced-color-adjust: none; background: CanvasText; }
   .pergunta summary::after { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; }
   .agende__destaque { background: none; -webkit-text-fill-color: currentColor; }
   .dif { border: 1px solid CanvasText; }
@@ -3278,10 +3281,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .agende__acao .btn { padding-inline: 20px; }
   /* Quem imprime sem mexer em nada imprime sem os fundos. O botão roxo
      tem cor de fundo que precisa ir junto para o papel, senão
-     o texto claro some; os desenhos pequenos (o losango da tarja e os fios)
-     também são fundo, e vão junto */
-  .btn--primary,
-  .tarja::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+     o texto claro some; */
+  .btn--primary { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* Texto pintado com degradê é um fundo recortado na forma da letra: sem os
      fundos, a letra some. O fim do título do cartão
      volta a ser texto comum, na cor da marca */
@@ -3305,8 +3306,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   *,
   *::before,
   *::after { transition: none !important; animation: none !important; }
-  .hero :is(.tarja, .titulo__linha, .hero__sub, .hero__acoes, .hero__prova) { opacity: 1 !important; }
-  .tarja::before { scale: none !important; }
+  .hero :is(.titulo__linha, .hero__sub, .hero__acoes) { opacity: 1 !important; }
   /* As dúvidas fechadas saem abertas (onde o navegador deixa), sem o "+" de abrir */
   .pergunta summary::after { display: none; }
   .pergunta::details-content { content-visibility: visible !important; block-size: auto !important; opacity: 1 !important; }
@@ -3351,34 +3351,27 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 /* ─── Topo, por largura: o mapa de reservas ─── */
 
 /* Tablet e celular: o topo vira uma coluna (bloco geral, mais acima) e o mapa vai
-   para baixo do texto, menor, centrado e de frente: sem a inclinação, que numa
-   tela estreita só roubava largura e deixava a letra menos nítida. A etiqueta
-   deixa de ficar à frente no eixo Z, porque sem inclinação isso só a aumentaria */
+   para baixo do texto, menor, centrado */
 @media (max-width: 960px) {
   .mapa {
     justify-self: center;
     width: min(100%, 520px);
     margin-top: clamp(4px, 2vw - 4px, 12px);
   }
-  .mapa__cena { perspective: none; }
-  .mapa__inclina,
-  .mapa__etiqueta { transform: none; }
-  .mapa__etiqueta { right: -8px; }
 }
 
 /* Celular: cabem dez dias. O nome da tela e a legenda vão em duas linhas. A
    etiqueta aqui é quase da largura do painel: em vez de cobrir a última linha,
    ela desce e pega só a faixa vazia do pé do painel */
 @media (max-width: 520px) {
-  .mapa { --dias: 10; --nome: 84px; --lado: 12px; --sobra: 62px; aspect-ratio: 100 / 109; max-height: 380px; }
+  .mapa { --dias: 10; --nome: 90px; --lado: 12px; aspect-ratio: 100 / 109; max-height: 380px; font-size: 0.75rem; }
   .mapa__barra { padding-block: 10px; }
   .mapa__legenda { flex-basis: 100%; margin-left: 0; }
-  .mapa__grade { padding-bottom: 20px; }
   .mapa__linha--dias { height: 36px; }
-  .mapa__unidade { font-size: 0.6875rem; }
+  .mapa__unidade { font-size: 0.75rem; }
   /* O nome some das barras que ficam cortadas na borda direita */
   .mapa__reserva--fim em { display: none; }
-  .mapa__etiqueta { right: -6px; padding: 10px 14px; }
+  .mapa__etiqueta { padding: 10px 14px; }
 }
 
 /* Celular pequeno: oito dias, para o número e o nome continuarem legíveis */
@@ -3386,6 +3379,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .mapa { --dias: 8; --lado: 10px; aspect-ratio: 100 / 116; }
   .mapa__legenda { gap: 10px; }
   .mapa__reserva { padding: 0 4px 0 8px; }
+  .mapa__reserva--antes { padding-left: calc(50% / var(--dias) + 8px); }
   .mapa__reserva--tarde em { display: none; }
 }
 
@@ -3393,13 +3387,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
    não cabe ao lado deles num tamanho que se leia, e some */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
   .mapa { display: none; }
-}
-
-/* Menos movimento: o mapa não acompanha a rolagem (o interface/cena.js também
-   não escreve a variável) nem o mouse (interface/mapa.js) */
-@media (prefers-reduced-motion: reduce) {
-  .mapa,
-  .mapa__etiqueta { translate: none; }
 }
 
 /* Alto contraste: o mapa é enfeite e depende de cor de fundo para dizer alguma
@@ -3560,7 +3547,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .conta__valores dd { font-size: calc(19px + var(--cel) * 3); }
   .conta .conta__fecho { font-size: calc(15px + var(--cel) * 2); }
 
-  .dif-aberto .tarja { margin-bottom: calc(14px + var(--cel) * 6); }
   /* O número e os sinais, na mesma altura (a dos sinais está no bloco geral) */
   .dif .dif__numero { font-size: calc(44px + var(--cel) * 8); }
   .difs--grade .sinal-site { width: calc(100px + var(--cel) * 16); }
@@ -3664,8 +3650,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 @media (max-width: 640px) {
   .ouvimos .secao__topo { margin-bottom: calc(24px + var(--cel) * 12); }
-  /* Só as duas tarjas de bloco: a de dentro do cartão de cada solução tem a sua medida */
-  .ouvimos :is(.secao__topo, .respostas) .tarja { margin-bottom: calc(14px + var(--cel) * 4); }
+  .respostas .tarja { --tarja: calc(20px + var(--cel) * 6); margin-bottom: calc(14px + var(--cel) * 6); }
   .depoimentos { gap: calc(12px + var(--cel) * 4); }
   .depoimento { padding: calc(20px + var(--cel) * 6); border-radius: calc(18px + var(--cel) * 2); }
   .depoimento__aspas { width: 26px; height: 19.5px; margin-bottom: 12px; }

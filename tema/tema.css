@@ -40,12 +40,10 @@
    --ok-halo, das cores fixas, mais abaixo. */
 :root {
   --mapa-etiqueta: rgba(18, 18, 26, 0.97);      /* a etiqueta: quase opaca, para as barras de baixo não aparecerem através dela */
-  --mapa-fundo-1: rgba(36, 33, 50, 0.92);       /* o painel, em cima: deixa a luz de trás passar um pouco */
-  --mapa-fundo-2: rgba(19, 17, 27, 0.96);       /* e embaixo */
+  --mapa-fundo-1: #232031;                       /* o painel, em cima: opaco, para a letra sair nítida */
+  --mapa-fundo-2: #13111b;                       /* e embaixo */
   --mapa-luz: rgba(118, 57, 180, 0.3);          /* luz roxa atrás do painel: solta ele do fundo */
-  --mapa-sombra: rgba(0, 0, 0, 0.55);
   --mapa-fio: rgba(255, 255, 255, 0.07);        /* as linhas da grade */
-  --mapa-hoje: rgba(165, 81, 251, 0.14);        /* a coluna de hoje */
 }
 
 /* ─── Os desenhos da Plataforma ───

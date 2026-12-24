@@ -18,7 +18,7 @@
 // Todas as molas andam num laço só, medido por tempo (igual em telas de 60 e
 // de 144 Hz), que para sozinho quando todas chegam. Quem pede "reduzir
 // movimento" vê o valor ir direto ao alvo. Usado por mapa.js (a inclinação
-// do mapa de reservas do topo), conta.js (a conta da comissão), vitrine.js e duvidas.js.
+// do calendário do topo), conta.js (a conta da comissão), vitrine.js e duvidas.js.
 
 (() => {
   'use strict';

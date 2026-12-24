@@ -45,7 +45,6 @@
     contaDeProva: { valor: 1000, diaria: 'R$ 1.000', voce: 'R$ 850', ota: 'R$ 150', direta: 'R$ 1.000' },
     // Frases com número ou nome próprio, e as seções em que cada uma tem de estar
     frases: [
-      ['A partir de R$ 147 por mês', ['topo']],
       ['15% de comissão', ['reservas']],
       ['(15%)', ['reservas']],
       ['48 horas', ['reservas', 'duvidas']],
@@ -665,7 +664,7 @@
     async topo() {
       await pronto();
       const entrada = await fimDaEntrada();
-      const blocos = $$('.hero__texto .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova');
+      const blocos = $$('.hero .titulo__linha, .hero__sub, .hero__acoes');
       const apagados = blocos.filter((el) => opacidadeReal(el) < 0.99).length;
       const linhas = $$('.titulo__linha').map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)));
       const mapa = $('.mapa');
@@ -684,7 +683,7 @@
         ok = ok && mapaOk && !letrasApagadas;
         if (innerWidth <= 960 && !deitado && mapaOk) {
           // Tela estreita: o mapa vem embaixo do texto, sem sair do topo
-          const fimTexto = $('.hero__prova').getBoundingClientRect().bottom;
+          const fimTexto = $('.hero__acoes').getBoundingClientRect().bottom;
           const caixa = mapa.getBoundingClientRect();
           const embaixo = caixa.top >= fimTexto - 1 && caixa.bottom <= $('.hero').getBoundingClientRect().bottom + 1;
           detalhe += `; mapa embaixo do texto e dentro do topo: ${simNao(embaixo)}`;
@@ -710,26 +709,57 @@
       return r(ok, `janela de ${innerWidth} × ${innerHeight} px: título de ${Math.round(titulo.top)} a ${Math.round(titulo.bottom)} px (o cabeçalho acaba em ${Math.round(teto)}); os ${botoes.length} botões acabam em ${Math.round(fimBotoes)} px; tudo dentro da primeira tela: ${simNao(ok)}`);
     },
 
-    /* ── O mouse inclina o mapa de reservas, com mola, e ele volta quando o mouse sai ── */
-    async mapa(esqueleto) {
+    /* ── O calendário: letra nítida (sem 3D nem camada movida) e a reserva apontada acende com o canal dela ── */
+    async mapa() {
       await pronto();
       const mapa = $('.mapa');
-      if (!comMouse() || !exibido(mapa)) return r(true, 'sem mouse ou sem o mapa nesta tela: não se aplica');
-      if (esqueleto) return r(true, 'ainda não implementado: interface/mapa.js é só o esqueleto', true);
+      if (!exibido(mapa)) return r(true, 'sem o calendário nesta tela: não se aplica');
       await rolarAte(0, 1);
-      await esperar(300);
-      const parado = variaveisDoTopo();
-      mouseNoTopo(0.9, 0.2);
-      await esperar(1400);
-      const com = variaveisDoTopo();
-      mouseForaDoTopo();
-      await esperar(1800);
-      const sem = variaveisDoTopo();
-      const mudou = Object.keys(com).filter((k) => Math.abs(com[k] - (parado[k] || 0)) > 0.05);
-      const voltou = mudou.every((k) => Math.abs((sem[k] || 0) - (parado[k] || 0)) < 0.02);
-      return r(mudou.length && voltou, mudou.length
-        ? `com o mouse no canto de cima, à direita: ${mudou.map((k) => `${k} foi de ${fmt(parado[k] || 0)} a ${fmt(com[k])}`).join('; ')}; com o mouse fora, voltou ao lugar: ${simNao(voltou)}`
-        : 'com o mouse no canto de cima, à direita, NENHUMA variável do topo mudou (o mapa não inclinou)');
+      await esperar(3000);
+      // A letra é desenhada como a do texto fixo só se nada em volta dela a move ou amplia
+      const letras = $$('*', mapa).filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && el.getClientRects().length);
+      // (o scale(0.5) do .mapa__inclina passa: é a metade do desenho em dobro)
+      const vistos = () => {
+      const movidos = new Set();
+      letras.forEach((letra) => {
+        for (let el = letra; el && el !== mapa.parentElement; el = el.parentElement) {
+          const s = getComputedStyle(el);
+          if (['transform', 'translate', 'rotate', 'scale', 'perspective', 'filter'].some((p) => s[p] !== 'none' && !(p === 'transform' && el.matches('.mapa__inclina') && s[p] === 'matrix(0.5, 0, 0, 0.5, 0, 0)'))) movidos.add(nome(el));
+        }
+      });
+      return movidos;
+      };
+      // Em repouso, nada em 3D; com o mouse no canto do topo, inclina; fora, volta ao repouso
+      let inclinou = 'não se aplica (sem mouse)';
+      let inclinaOk = true;
+      if (comMouse()) {
+        mouseNoTopo(0.9, 0.2);
+        await esperar(1400);
+        const giro = $('.mapa__inclina').style.transform;
+        const foi = mapa.classList.contains('mapa--inclina') && parseFloat((/rotateY\(([-\d.]+)/.exec(giro) || [])[1]) > 7;
+        mouseForaDoTopo();
+        await ate(() => !mapa.classList.contains('mapa--inclina'), 6000);
+        const voltou = !mapa.classList.contains('mapa--inclina');
+        inclinaOk = foi && voltou;
+        inclinou = `${simNao(foi)}; com o mouse fora, volta a ficar de frente: ${simNao(voltou)}`;
+      }
+      const movidos = vistos();
+      const menor = Math.min(...letras.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      const grade = $('.mapa__grade');
+      const errados = [];
+      const reservas = $$('.mapa__reserva');
+      for (const reserva of reservas) {
+        reserva.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+        const canal = /--(direto|ota1|ota2)/.exec(reserva.className)[1];
+        const certo = !/mapa--vez/.test(mapa.className) && $$('.mapa__reserva--acesa').length === 1 && reserva.classList.contains('mapa__reserva--acesa')
+          && $$('.mapa__canal--aceso').length === 1 && $(`.mapa__canal--${canal}`).classList.contains('mapa__canal--aceso');
+        if (!certo) errados.push(limpo(reserva.textContent) || 'sem nome');
+      }
+      grade.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      const largou = !$('.mapa__reserva--acesa') && !$('.mapa__canal--aceso');
+      return r(inclinaOk && !movidos.size && menor >= 12 && reservas.length > 0 && !errados.length && largou,
+        `${letras.length} textos, o menor com ${fmt(menor, 1)} px (mínimo 12); inclina com o mouse: ${inclinou}; em repouso, em 3D, movidos ou ampliados: ${[...movidos].join(', ') || 'nenhum'}; ` +
+        `${reservas.length - errados.length} de ${reservas.length} reservas acendem só elas e o canal delas${errados.length ? ` (erradas: ${errados.join(', ')})` : ''}; com o mouse fora, tudo apaga: ${simNao(largou)}`);
     },
 
     // Rolando, o cabeçalho da Homio vira uma barra escura solta, que acaba em 84 px
@@ -854,8 +884,6 @@
       const partes = pares.map((p) => ({ dor: p.querySelector('.par__dor'), saida: p.querySelector('.par__saida') }));
       const caixas = $$('#depoimento .depoimento');
       const aVista = (lista) => lista.filter((el) => el.getClientRects().length && opacidadeReal(el) >= 0.99).length;
-      const nota = $('#depoimento .depoimentos__nota');
-      const notaOk = !!nota && /Aura for Stay é o nome anterior da Homio Stay/.test(limpo(nota.textContent)) && opacidadeReal(nota) >= 0.99;
       // Par completo: a situação e a solução escritas e à vista (a solução chega um
       // instante depois da situação), e a solução com o nome da ferramenta
       const completos = partes.filter(({ dor, saida }) => dor && saida && limpo(dor.textContent) && limpo(saida.textContent)
@@ -874,8 +902,8 @@
       const fechoOk = !!fecho && opacidadeReal(fecho) >= 0.99;
       const porLinha = colunas('#depoimento .depoimentos');
       const esperadas = innerWidth > 960 ? 3 : 1;
-      const ok = pares.length === 5 && completos === 5 && naOrdem === 5 && fechoOk && caixas.length === 3 && aVista(caixas) === 3 && notaOk && porLinha === esperadas;
-      return r(ok, `${completos} de ${pares.length} pares completos e à vista (esperado 5), ${naOrdem} com a situação ${aoLado ? 'ao lado' : 'em cima'} da solução; o fecho à vista: ${simNao(fechoOk)}; ${aVista(caixas)} de ${caixas.length} depoimentos à vista (esperado 3), ${porLinha} por linha (esperado ${esperadas}); a nota do nome anterior: ${simNao(notaOk)}`);
+      const ok = pares.length === 5 && completos === 5 && naOrdem === 5 && fechoOk && caixas.length === 3 && aVista(caixas) === 3 && porLinha === esperadas;
+      return r(ok, `${completos} de ${pares.length} pares completos e à vista (esperado 5), ${naOrdem} com a situação ${aoLado ? 'ao lado' : 'em cima'} da solução; o fecho à vista: ${simNao(fechoOk)}; ${aVista(caixas)} de ${caixas.length} depoimentos à vista (esperado 3), ${porLinha} por linha (esperado ${esperadas})`);
     },
 
     /* ── Para quem: três perfis e os seis tipos de hospedagem ── */
@@ -1250,7 +1278,7 @@
       const D = DADOS_DO_AURA;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 1).length;
       const apagados = textosApagados();
-      const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
+      const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
       const numeros = $$('[data-contar]').map((n) => limpo(n.textContent)).join(' / ');
       const numerosOk = numeros === D.numeros.join(' / ');
       // O mouse não inclina o mapa
@@ -1307,7 +1335,7 @@
       const classes = document.documentElement.className;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99);
       const apagados = textosApagados();
-      const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
+      const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
       const numeros = $$('[data-contar]').map((n) => limpo(n.textContent)).join(' / ');
       const numerosOk = numeros === D.numeros.join(' / ');
       const conta = lerConta();

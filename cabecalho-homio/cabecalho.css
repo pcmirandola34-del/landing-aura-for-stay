@@ -95,6 +95,40 @@
 .cabecalho__logo img { width: auto; height: 28px; }
 .cabecalho__logo .cabecalho__logo-papel { display: none; }
 
+/* "Stay", ao lado do logotipo, na letra do logotipo do Aura: a Cormorant reta e fina,
+   em maiúsculas espaçadas. O arquivo só tem as letras de "Stay" (2 KB). As contas
+   partem da altura do logotipo (--logo): a imagem tem 36 px vazios de cada lado e a
+   linha de base das letras em 59 dos seus 84 px. O corpo deixa as maiúsculas com a
+   altura do H da Homio.
+   ATENÇÃO: isto é só da prévia. No site quem manda é o cabeçalho dele. */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../assets/fontes/cormorant-garamond-stay.woff2') format('woff2');
+  unicode-range: U+41, U+53-54, U+59, U+61, U+74, U+79;
+}
+.cabecalho__logo,
+.gaveta__logo { --logo: 28px; display: flex; align-items: baseline; }
+.gaveta__logo img { flex: none; }
+.marca-stay {
+  position: relative;
+  top: calc(var(--logo) * -0.298);
+  margin: 0 0 0 calc(var(--logo) * -0.15);
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: calc(var(--logo) * 0.86);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: inherit;
+}
+.cabecalho__logo .marca-stay { color: var(--cab-vivo); }
+/* No menu do celular o logotipo é menor e roxo */
+.gaveta__logo { --logo: 24.5px; }
+.gaveta__logo .marca-stay { color: #5417b2; }
+
 /* ─── Menu ─── */
 .cabecalho__menu { display: none; align-items: center; gap: 35px; }
 .cabecalho__item,
@@ -288,6 +322,11 @@ html:not(.js) .cabecalho__produto:is(:hover, :focus-within) .cabecalho__painel {
   .gaveta * { transition: none !important; }
 }
 
+/* Com "Stay" ao lado do logotipo, o menu chegava nele nas janelas mais estreitas */
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .cabecalho__menu { gap: 20px; }
+}
+
 /* Cores forçadas do Windows: o fundo passa a ser o do sistema, e o logo o segue */
 @media (forced-colors: active) {
   .cabecalho.rolou { border-color: CanvasText; }
@@ -297,6 +336,7 @@ html:not(.js) .cabecalho__produto:is(:hover, :focus-within) .cabecalho__painel {
 @media (forced-colors: active) and (prefers-color-scheme: light) {
   .cabecalho__logo img { display: none; }
   .cabecalho__logo .cabecalho__logo-papel { display: block; }
+  .cabecalho__logo .marca-stay { color: CanvasText; }
 }
 
 /* No papel, só o logo */
@@ -310,4 +350,5 @@ html:not(.js) .cabecalho__produto:is(:hover, :focus-within) .cabecalho__painel {
   .gaveta { display: none; }
   .cabecalho__logo img { display: none; }
   .cabecalho__logo .cabecalho__logo-papel { display: block; }
+  .cabecalho__logo .marca-stay { color: #5417b2; }
 }

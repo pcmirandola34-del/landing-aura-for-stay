@@ -123,7 +123,7 @@ function comPrazo(promessa, oQue) {
     if (SO_LEITURA) throw new FimDaLeitura();
     await conferir('Entrada do topo', onde, 'topo');
     await foto('topo');
-    await conferir('Mouse inclina o mapa', onde, 'mapa', semMapa);
+    await conferir('Calendário do topo', onde, 'mapa', semMapa);
     await conferir('Cabeçalho e anel', onde, 'cabecalho');
     await foto('cabecalho');
     await conferir('Plataforma', onde, 'plataforma');

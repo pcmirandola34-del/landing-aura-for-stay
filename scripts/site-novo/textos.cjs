@@ -35,7 +35,6 @@ module.exports = {
   Topo: {
     secao: 'topo',
     textos: [
-      ['tarja', 'Homio Stay', 'Homio Stay'],
       ['titulo1', 'Toda hospedagem', 'Every property'],
       ['titulo2', 'precisa de', 'runs better with'],
       ['grifo', 'Homio Stay.', 'Homio Stay.'],
@@ -44,9 +43,6 @@ module.exports = {
         'Complete PMS, channel manager, your own direct-booking website and financial management. All in one platform, built for every type of accommodation.'],
       ['botao', 'Conhecer os planos', 'See the plans'],
       ['botaoComo', 'Ver como funciona', 'See how it works'],
-      ['prova',
-        'A partir de R$ 147 por mês, sem contrato de fidelidade. Para a sua hospedagem, para os seus hóspedes e para você, gestor.',
-        'From R$ 147 per month, with no lock\u2011in contract. For your property, your guests, and you, the manager.'],
 
       // O mapa de reservas: nomes, datas e canais de exemplo
       ...exemplos('mapa', [
@@ -56,12 +52,12 @@ module.exports = {
         // de sábado, e cada um tem a sua letra no inglês
         ['S', 'M'], 'T', ['Q', 'W'], ['Q', 'T'], ['S', 'F'], ['S', 'S'], ['D', 'S'],
         ['S', 'M'], ['Q', 'W'], ['Q', 'T'], ['S', 'F'],
-        ['Chalé 01', 'Chalet 01'], 'Ana', 'Pedro',
-        ['Chalé 02', 'Chalet 02'], 'Júlia', 'Rafael',
-        ['Suíte Jardim', 'Garden Suite'], 'Carla', 'Marina',
-        ['Cabana 01', 'Cabin 01'], 'Bruno', 'Helena',
-        ['Cabana 02', 'Cabin 02'], 'Lucas', 'Sofia',
-        ['Bangalô', 'Bungalow'], 'Teresa',
+        ['Chalé 01', 'Chalet 01'], 'Nina', 'Ana', 'Pedro',
+        ['Chalé 02', 'Chalet 02'], 'Caio', 'Júlia', 'Rafael',
+        ['Suíte Jardim', 'Garden Suite'], 'Carla', 'Marina', 'Davi',
+        ['Cabana 01', 'Cabin 01'], 'Lia', 'Bruno', 'Helena',
+        ['Cabana 02', 'Cabin 02'], 'Lucas', 'Igor', 'Sofia',
+        ['Bangalô', 'Bungalow'], 'Teresa', 'Bia', 'Vitor',
         ['Reserva direta', 'Direct booking'],
         ['Chalé 02 · 3 noites', 'Chalet 02 · 3 nights'],
         ['R$ 1.500 · sem comissão de OTA', 'R$ 1,500 · no OTA commission'],
@@ -314,7 +310,6 @@ module.exports = {
       ['depoimentos.2.nome', 'Julio Lira', 'Julio Lira'],
       ['depoimentos.2.cargo', 'Gerente', 'Manager'],
       ['depoimentos.2.empresa', 'Cabin Folk, em Pedra Azul, ES', 'Cabin Folk, in Pedra Azul, ES'],
-      ['nota', 'Aura for Stay é o nome anterior da Homio Stay. O sistema é o mesmo.', 'Aura for Stay is the former name of Homio Stay. The system is the same.'],
     ],
   },
 

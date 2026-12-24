@@ -125,6 +125,7 @@
         document.fonts.load('500 1em Montserrat'), // subtítulo
         document.fonts.load('700 1em Montserrat'), // tarja e botões
         document.fonts.load('italic 600 1em "Cormorant Garamond"'), // o grifo do título
+        document.fonts.load('300 1em "Cormorant Garamond"', 'STAY'), // o "Stay" da marca
       ]),
       new Promise((ok) => H.depois(ok, 1000)),
     ]).then(liberar, liberar);

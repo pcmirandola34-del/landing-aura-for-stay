@@ -66,8 +66,8 @@ Três pontos a olhar na aprovação (TAREFAS 1.12):
 
 - A âncora `#depoimento`, o título, as cinco situações e a frase de fecho, que são as do
   site do Aura.
-- Os três depoimentos, palavra por palavra, e a nota do nome anterior
-  ([decisão](depoimentos-literais.md)).
+- Os três depoimentos, palavra por palavra ([decisão](depoimentos-literais.md)). A nota
+  do nome anterior, que ficava abaixo deles, saiu no mesmo dia, em outro pedido.
 - O HTML continua convertível: o pacote do site foi refeito e o inglês dos textos novos
   está em `scripts/site-novo/textos.cjs`.
 

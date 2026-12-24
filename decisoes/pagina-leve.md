@@ -44,6 +44,7 @@ O que a página pede hoje, sem compressão (1 KB = mil bytes):
 | Folhas de estilo: `css/style.css` (151 KB, depois da limpeza), o tema, o sistema de interface e a réplica do menu | 4 | 176 KB |
 | JavaScript: os doze de `interface/` e o da réplica do menu | 13 | 82 KB |
 | A letra do destaque dos títulos | 1 | 39 KB |
+| A letra do "Stay" do cabeçalho (desde 24/12/2026) | 1 | 2 KB |
 | A tela real do financeiro, no tamanho de celular | 1 | 20 KB |
 | Logos e ícone da aba | 3 | 34 KB |
 | **Soma** | **23** | **451 KB** |
@@ -99,7 +100,7 @@ prints. Aqui só um print entrou. O resto é desenho:
 
 | Onde | Como é feito |
 | --- | --- |
-| Mapa de reservas do topo | HTML e CSS, com leve 3D. Os números dos dias saem de um contador do CSS |
+| Mapa de reservas do topo | HTML e CSS. Os números dos dias saem de um contador do CSS |
 | Plataforma, frentes 02 a 04 (mensagens, limpeza, tarifas) | HTML e CSS, nas cores do sistema por dentro: creme, carvão e verde |
 | Conta da comissão | HTML e CSS. As barras só mudam por `transform` |
 | Extranet do proprietário e os quatro sinais dos cartões | HTML, CSS e SVG pequeno |

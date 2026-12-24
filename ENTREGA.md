@@ -74,10 +74,10 @@ planos.
 
 | # | Âncora | O que tem | De onde vem o dado |
 | --- | --- | --- | --- |
-| 1 | `#topo` | Título "Toda hospedagem precisa de Homio Stay.", a frase que diz o que é o sistema, os botões "Conhecer os planos" e "Ver como funciona", a linha do preço de entrada e o mapa de reservas, que o mouse inclina | abertura do site do Aura; menor preço dos planos. O mapa é desenho, com rótulos de exemplo |
+| 1 | `#topo` | Título "Toda hospedagem precisa de Homio Stay.", a frase que diz o que é o sistema, os botões "Conhecer os planos" e "Ver como funciona", e o calendário de reservas, em que os três canais piscam em rodízio e que o mouse inclina | abertura do site do Aura. O mapa é desenho, com rótulos de exemplo |
 | 2 | `#plataforma` | Quatro frentes numeradas, cada uma com um desenho ao lado: gestão financeira, comunicação automatizada, housekeeping (limpeza) e manutenção, e revenue management (regras de preço) | seção "Funcionalidades" do Aura. A frente 01 mostra a tela real do financeiro; as outras três são desenhos |
 | 3 | `#reservas` | Faixa escura. A conta da comissão, com um controle para a diária; a extranet do proprietário (a área em que o dono do imóvel acompanha ocupação, receita e repasses); e seis cartões: channel manager, operando em 48 horas, site próprio, migração, suporte e sem fidelidade | seção "Reservas diretas" e as dúvidas do Aura. A conta de R$ 500 é a do Aura |
-| 4 | `#depoimento` | Cinco pares, um por linha: a situação de quem gere no improviso e, ao lado, a ferramenta que a resolve. Depois, a frase de fecho e os três depoimentos, com a inicial do nome no lugar da foto, e a nota do nome anterior | seções "O problema" e "Depoimentos" do Aura. A frase de cada solução é a do Aura, encurtada ([decisão](decisoes/problema-e-solucao.md)) |
+| 4 | `#depoimento` | Cinco pares, um por linha: a situação de quem gere no improviso e, ao lado, a ferramenta que a resolve. Depois, a frase de fecho e os três depoimentos, com a inicial do nome no lugar da foto | seções "O problema" e "Depoimentos" do Aura. A frase de cada solução é a do Aura, encurtada ([decisão](decisoes/problema-e-solucao.md)) |
 | 5 | `#para-quem` | Três perfis (dono e gestor, administradora de imóveis, rede ou portfólio) e, em pílulas, os seis tipos de hospedagem | seção "Para quem" do Aura |
 | 6 | `#resultados` | Carrossel com doze fichas, uma por ferramenta dos planos, cada uma com um desenho e a etiqueta do plano em que ela entra | listas "Incluído" dos três planos. Os desenhos têm rótulos de exemplo |
 | 7 | `#planos` | Start, Core ("Mais escolhido") e Max, com preço por mês e por ano, o botão que abre o checkout do Aura, o onboarding assistido (a implantação com acompanhamento) e a nota do checkout | "Planos e preços" e o checkout do Aura |
@@ -104,8 +104,8 @@ site do Aura diz e a página não repete.
 | `interface/nucleo.js` | base comum: ligar e desligar, pontos de quebra, curvas |
 | `interface/fisica.js` | molas |
 | `interface/rolagem.js` | rolagem suave até a seção |
-| `interface/cena.js` | o que segue a rolagem: o botão de voltar ao topo com o anel de leitura, o brilho do fundo e o mapa do topo |
-| `interface/mapa.js` | o mouse inclina o mapa de reservas do topo |
+| `interface/cena.js` | o que segue a rolagem: o botão de voltar ao topo com o anel de leitura e o brilho do fundo |
+| `interface/mapa.js` | no calendário do topo, a reserva sob o mouse acende com o canal dela, e o painel inclina |
 | `interface/conta.js` | a conta da comissão: o controle muda a diária, e os valores e as barras seguem |
 | `interface/adaptacao.js` | janela mudando de tamanho sem tranco |
 | `interface/vitrine.js` | o carrossel das ferramentas |
@@ -141,8 +141,9 @@ escrito).
   regra do site da Homio, nos dois idiomas.
 - **Sem superlativo** e sem promessa que o site do Aura não publica.
 - **"Aura" vira "Homio Stay"** no título, nos textos de seção e nos botões. Os
-  três depoimentos ficam palavra por palavra e dizem "Aura". Onde o visitante
-  encontra o nome antigo (depoimentos e checkout), a página avisa.
+  três depoimentos ficam palavra por palavra e dizem "Aura". Junto dos planos, a
+  página avisa que o checkout é o do Aura for Stay. Junto dos depoimentos não há
+  aviso, a pedido do dono do projeto em 24/12/2026.
 - **Uma expressão em destaque por título**, na classe `grifo`. Não se cria
   destaque novo em texto corrido, botão ou desenho.
 - **Rótulo de desenho é exemplo e parece exemplo**: nome de chalé, de hóspede,
@@ -177,6 +178,9 @@ escrito).
 
 - **Montserrat** em tudo: título em 800 com o espaço entre letras fechado,
   parágrafo em 500 com entrelinha 1,6.
+- **Marca do cabeçalho** (classe `marca-stay`): "Stay" em Cormorant Garamond reta, a
+  letra do logotipo do Aura, ao lado do logotipo da Homio. Só na prévia: o pacote não
+  leva o cabeçalho.
 - **Cormorant Garamond itálica** só na classe `grifo`
   ([decisão](decisoes/tipografia.md)).
 
@@ -256,8 +260,11 @@ gerador confere que os três dizem a mesma coisa.
 ### À mão, pelo Live Server
 
 - **Recarregar no meio da página:** volta ao topo.
-- **Topo:** o texto entra em sequência, as reservas do mapa assentam uma a uma e
-  o mouse inclina o painel. No celular o mapa fica embaixo do texto, de frente.
+- **Topo:** o texto entra em sequência, as reservas do mapa assentam uma a uma. Os
+  três canais se revezam em fade, uma volta a cada 3,9 s, e o destaque da legenda
+  desliza de um ao outro. O mouse inclina o
+  painel, que em repouso fica de frente; com o mouse dentro da grade, pisca só a reserva
+  apontada e o canal dela. No celular o mapa fica embaixo do texto.
   Os dois botões cabem na primeira tela.
 - **Plataforma:** cada frente chega com o número, e o desenho se monta. A
   primeira mostra a tela real do financeiro.
@@ -487,9 +494,16 @@ O passo a passo de quando o ramo for liberado está em
   do maior para o menor. Com o mesmo peso vale a regra que vem depois. O celular
   deitado é uma regra por altura (`(orientation: landscape) and (max-height:
   500px) and (max-width: 960px)`).
-- **O mapa do topo em 3D.** Opacidade no pai achata o 3D: ela vai nas partes, e
-  não na caixa que inclina. A etiqueta se move com `translate`, e não com
-  `transform`, para não perder o lugar na profundidade. O mapa some de propósito
+- **O calendário do topo em 3D e a letra nítida.** Em 3D o navegador inclina uma
+  imagem da letra, e no tamanho exato ela sai embaçada. Por isso
+  o calendário é montado no dobro do tamanho e mostrado pela metade, o tempo
+  todo; em repouso não há 3D nenhum. Não pôr inclinação de
+  repouso, sobe e desce nem paralaxe nele. A conferência ("Calendário do topo")
+  acusa 3D em repouso e letra menor que 12 px.
+  **O pisca é troca de cor na barra, nunca uma camada animada por reserva:** com
+  uma camada em cada uma, a placa de vídeo empilhava 56 imagens e o painel
+  inclinava a 32 quadros por segundo. Mexeu no calendário: medir com
+  `node scripts/sonda/fps.cjs`, que anda com o mouse (o `peso.cjs` mede parado). Ele some de propósito
   no celular deitado, no alto contraste e na impressão.
 - **Números escritos pelo CSS.** Os dias do mapa do topo saem de um contador do
   CSS, e os dias e as diárias do calendário de tarifas vêm de atributos `data-*`.
@@ -607,8 +621,8 @@ dois idiomas.
 - Barra do painel: Calendário. Legenda: Site próprio, Airbnb, Booking.
 - Dias: as iniciais S, T, Q, Q, S, S, D, S, T, Q, Q, S, com os números 9 a 20.
 - Unidades: Chalé 01, Chalé 02, Suíte Jardim, Cabana 01, Cabana 02, Bangalô.
-- Hóspedes: Ana, Pedro, Júlia, Rafael, Carla, Marina, Bruno, Helena, Lucas,
-  Sofia, Teresa.
+- Hóspedes: Nina, Ana, Pedro, Caio, Júlia, Rafael, Carla, Marina, Davi, Lia,
+  Bruno, Helena, Lucas, Igor, Sofia, Teresa, Bia, Vitor.
 - Etiqueta: "Reserva direta", "Chalé 02 · 3 noites", "R$ 1.500 · sem comissão de
   OTA" (três diárias de R$ 500).
 
@@ -698,10 +712,8 @@ escritos para esta página, e que também esperam aprovação:
   Homio Stay", e o nome da ferramenta e a frase de cada uma das cinco soluções.
   As frases são as do Aura, encurtadas; a tabela com cada uma e de onde ela vem
   está em [decisoes/problema-e-solucao.md](decisoes/problema-e-solucao.md);
-- as duas notas do nome anterior: "Aura for Stay é o nome anterior da Homio Stay.
-  O sistema é o mesmo." e "A contratação acontece no checkout do Aura for Stay, o
+- a nota do nome anterior, junto dos planos: "A contratação acontece no checkout do Aura for Stay, o
   nome anterior da Homio Stay.";
-- a linha do topo: "A partir de R$ 147 por mês, sem contrato de fidelidade.";
 - o título das ferramentas, "O que a Homio Stay põe na sua operação", e a
   etiqueta de plano de cada ficha;
 - a mensagem que já vai escrita no WhatsApp: "Olá! Quero conhecer a Homio Stay.";
@@ -977,6 +989,13 @@ repetidos, depois dele. Os números acima são os da última vez de cada um.
 **Não rodado neste dia:** `scripts/idioma/provar.cjs` (o cabeçalho, o botão de
 idioma e o `interface/chegada.js` não mudaram), `aparelhos.cjs` e
 `provar-instalador.cjs`.
+
+**À tarde, duas frases saíram,** a pedido do dono do projeto: a linha do preço no
+topo e a nota do nome anterior abaixo dos depoimentos. Depois disso: conferência
+52 de 52, varredura sem achado, 83 larguras sem transbordo e sem salto de letra,
+casos sem defeito, e página em inglês e pacote em dia. Não foram repetidos:
+Firefox, peso, a rodada inteira dos defeitos plantados e a prova do pacote na
+cópia do site.
 
 ### No Firefox
 

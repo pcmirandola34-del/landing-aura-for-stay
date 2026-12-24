@@ -351,7 +351,6 @@
       };
       // O que na página é desenhado só com cor de fundo e carrega sentido
       const lista = [
-        ['o losango das tarjas', '.tarja', '::before'],
         ['o "+" das dúvidas', '.pergunta summary', '::after'],
         ['as barras da conta da comissão', '.conta__parte'],
         ['a moldura do plano em destaque', '.plano--destaque'],
@@ -424,9 +423,9 @@
       const claros = textos.filter((el) => !fundoVaiJunto(el) &&
         luminancia(sobre(cor(getComputedStyle(el).color), BRANCO)) > 0.6).map(nome);
       const pintados = textos.filter((el) => getComputedStyle(el).webkitTextFillColor === 'rgba(0, 0, 0, 0)').map(nome);
-      const doTopo = $$('.hero .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova').filter((el) => opacidade(el) < 0.99).length;
+      const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes').filter((el) => opacidade(el) < 0.99).length;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
-      const fios = $$('.tarja').filter((el) => escala(el, '::before') < 0.99).length;
+      const fios = $$('.jornada i').filter((el) => escala(el) < 0.99).length;
       // O que só serve na tela: os menus, o botão de voltar ao topo, o mapa do topo (enfeite),
       // o controle da conta e as setas do carrossel
       const controles = ['.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.mapa', '.conta__controle', '.setas'].filter((s) => exibido($(s)));
@@ -441,7 +440,7 @@
       if (pintados.length) partes.push(`${pintados.length} texto(s) em degradê, que somem sem os fundos: ${pintados.slice(0, 3).join(', ')}`);
       if (doTopo) partes.push(`${doTopo} blocos do topo apagados`);
       if (escondidos) partes.push(`${escondidos} blocos invisíveis`);
-      if (fios) partes.push(`${fios} fios e losangos por desenhar`);
+      if (fios) partes.push(`${fios} fios por desenhar`);
       if (controles.length) partes.push(`controles e enfeites de tela no papel: ${controles.join(', ')}`);
       if (cabecalho !== 'static') partes.push(`o cabeçalho continua preso ("${cabecalho}")`);
       if (cenas.length) partes.push(`cena com fundo escuro no papel: ${cenas.join(', ')}`);

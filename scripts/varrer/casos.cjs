@@ -385,7 +385,7 @@ const casos = {
         return {
           classes: document.documentElement.className,
           escondidos: q('[data-revelar]').filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length,
-          apagados: q('.hero__texto .tarja, .hero .titulo__linha, .hero__sub, .hero__acoes, .hero__prova, .mapa')
+          apagados: q('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa')
             .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).opacity) < 0.5).length,
           numeros: q('[data-contar]').map((el) => el.textContent.trim()).join(', '),
           conta: [lido('.conta__diaria'), lido('.conta__voce'), lido('.conta__ota'), lido('.conta__direta')].join(' / '),

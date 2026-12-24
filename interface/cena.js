@@ -7,9 +7,7 @@
 //     até faltarem 60 px para o fim (ali o rodapé já abriu lugar para ele, e ele
 //     não cobre a dúvida do cartão de agendar; com 97% lidos, como era até
 //     22/12/2026, a página mais curta do celular o punha em cima dela);
-//   - as manchas de luz do fundo sobem devagar;
-//   - no topo, o mapa de reservas sobe um pouco mais depressa que a página
-//     (--hero-rolagem, de 0 a 1, usado no CSS).
+//   - as manchas de luz do fundo sobem devagar.
 
 (() => {
   'use strict';
@@ -19,7 +17,6 @@
   const hero = H.achar('.hero');
   const brilho = H.achar('.fundo-brilho');
   const botaoTopo = H.achar('.topo');
-  const mapa = H.achar('.mapa');
 
   // Escreve uma variável só quando ela muda. As casas decimais são as que se
   // enxergam: um passo a menos que isso não move nada na tela e custaria um
@@ -46,7 +43,6 @@
       alturaTela,
       lido: H.limitar(y / Math.max(1, pagina.scrollHeight - alturaTela), 0, 1),
       falta: pagina.scrollHeight - alturaTela - y, // quanto ainda dá para descer, em px
-      alturaHero: hero ? hero.offsetHeight : 1,
     };
   }
 
@@ -57,12 +53,6 @@
       botaoTopo.classList.toggle('mostrar', m.y > m.alturaTela * 0.9);
       botaoTopo.classList.toggle('descendo', descendo && m.falta > 60);
       variavel(botaoTopo, '--lido', m.lido, 3);
-    }
-
-    // Topo: quanto dele já saiu da tela. O mapa usa no CSS para andar numa
-    // velocidade diferente da página (paralaxe).
-    if (hero && !H.midia.reduzir.matches) {
-      variavel(mapa, '--hero-rolagem', H.limitar(m.y / Math.max(1, m.alturaHero), 0, 1), 4);
     }
   }
 

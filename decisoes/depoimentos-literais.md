@@ -11,8 +11,9 @@ e nas partes mais importantes". Os três depoimentos são falas de pessoas reais
 ## Por quê
 
 Trocar "Aura" por "Homio Stay" dentro de uma fala seria pôr na boca da pessoa uma frase
-que ela não disse. A página resolve com uma nota logo abaixo: "Aura for Stay é o nome
-anterior da Homio Stay. O sistema é o mesmo."
+que ela não disse. Até 24/12/2026 havia uma nota logo abaixo: "Aura for Stay é o nome
+anterior da Homio Stay. O sistema é o mesmo." O dono do projeto pediu para tirá-la, e as
+falas seguem dizendo "Aura". A troca de nome continua explicada junto dos planos.
 
 ## O que mudou no texto deles
 

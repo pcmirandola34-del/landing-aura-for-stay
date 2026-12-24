@@ -36,10 +36,9 @@ const SAIDA = pedido ? path.resolve(RAIZ, pedido) : path.join(RAIZ, 'assets', 'm
     }
     if (!(await page.$('.hero')) || !(await page.$('.titulo'))) throw new Error('A página não tem o topo (.hero com .titulo): a foto é dele');
     await page.addStyleTag({ content: `
-      .cabecalho, .topo, .hero__sub, .hero__acoes, .hero__prova { display: none !important; }
+      .cabecalho, .topo, .hero__sub, .hero__acoes { display: none !important; }
       .hero { box-sizing: border-box; height: 630px; min-height: 0 !important; padding: 132px 0 0 !important; }
       .hero__inner { padding-inline: 56px !important; max-width: none !important; gap: 40px !important; align-items: center !important; grid-template-columns: minmax(0, 1fr) 470px !important; }
-      .hero .tarja { font-size: 18px !important; }
       .titulo { font-size: 56px !important; line-height: 1.08 !important; }
       /* O arquivo do logo tem margem transparente: 20 px dela ficam para fora da coluna */
       #logo-da-previa { position: absolute; left: 36px; top: 44px; height: 48px; width: auto; z-index: 5; }` });
