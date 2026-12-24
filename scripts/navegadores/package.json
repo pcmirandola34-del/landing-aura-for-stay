@@ -1,0 +1,9 @@
+{
+  "name": "navegadores-portateis",
+  "private": true,
+  "description": "A Playwright, que a medição de scripts/navegadores/ usa para baixar e abrir o WebKit, o motor do Safari. Instalar na primeira vez neste computador, a partir da raiz do projeto: npm install --prefix scripts/navegadores. Depois, baixar o WebKit: node scripts/navegadores/baixar.cjs webkit",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

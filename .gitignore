@@ -7,6 +7,9 @@ scripts/sonda/node_modules/
 # Dependências do gerador do pacote para o site da Homio: npm install --prefix scripts/site-novo
 scripts/site-novo/node_modules/
 
+# Dependência da medição em vários navegadores (a Playwright, que comanda o WebKit): npm ci --prefix scripts/navegadores
+scripts/navegadores/node_modules/
+
 # Arquivos do sistema e do editor
 Thumbs.db
 .DS_Store
