@@ -5,7 +5,9 @@ página vai para o site da Homio, as armadilhas, os rótulos de exemplo que espe
 aprovação e o que foi e não foi conferido. O que falta está no
 [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 23/12/2026, o dia em que a página foi construída.
+Última atualização: 24/12/2026. A página foi construída em 23/12/2026. Em
+24/12/2026 a seção do problema passou a mostrar um problema e uma solução por
+vez ([decisão](decisoes/problema-e-solucao.md)).
 
 ## Para retomar
 
@@ -75,7 +77,7 @@ planos.
 | 1 | `#topo` | Título "Toda hospedagem precisa de Homio Stay.", a frase que diz o que é o sistema, os botões "Conhecer os planos" e "Ver como funciona", a linha do preço de entrada e o mapa de reservas, que o mouse inclina | abertura do site do Aura; menor preço dos planos. O mapa é desenho, com rótulos de exemplo |
 | 2 | `#plataforma` | Quatro frentes numeradas, cada uma com um desenho ao lado: gestão financeira, comunicação automatizada, housekeeping (limpeza) e manutenção, e revenue management (regras de preço) | seção "Funcionalidades" do Aura. A frente 01 mostra a tela real do financeiro; as outras três são desenhos |
 | 3 | `#reservas` | Faixa escura. A conta da comissão, com um controle para a diária; a extranet do proprietário (a área em que o dono do imóvel acompanha ocupação, receita e repasses); e seis cartões: channel manager, operando em 48 horas, site próprio, migração, suporte e sem fidelidade | seção "Reservas diretas" e as dúvidas do Aura. A conta de R$ 500 é a do Aura |
-| 4 | `#depoimento` | As cinco situações de quem gere no improviso e os três depoimentos, com a inicial do nome no lugar da foto, e a nota do nome anterior | seções "O problema" e "Depoimentos" do Aura |
+| 4 | `#depoimento` | Cinco pares, um por linha: a situação de quem gere no improviso e, ao lado, a ferramenta que a resolve. Depois, a frase de fecho e os três depoimentos, com a inicial do nome no lugar da foto, e a nota do nome anterior | seções "O problema" e "Depoimentos" do Aura. A frase de cada solução é a do Aura, encurtada ([decisão](decisoes/problema-e-solucao.md)) |
 | 5 | `#para-quem` | Três perfis (dono e gestor, administradora de imóveis, rede ou portfólio) e, em pílulas, os seis tipos de hospedagem | seção "Para quem" do Aura |
 | 6 | `#resultados` | Carrossel com doze fichas, uma por ferramenta dos planos, cada uma com um desenho e a etiqueta do plano em que ela entra | listas "Incluído" dos três planos. Os desenhos têm rótulos de exemplo |
 | 7 | `#planos` | Start, Core ("Mais escolhido") e Max, com preço por mês e por ano, o botão que abre o checkout do Aura, o onboarding assistido (a implantação com acompanhamento) e a nota do checkout | "Planos e preços" e o checkout do Aura |
@@ -262,8 +264,13 @@ gerador confere que os três dizem a mesma coisa.
 - **Reservas diretas:** arrastar o controle da diária faz os valores rolarem e
   as barras seguirem. Pelo teclado, as setas mudam de R$ 10 em R$ 10, Home vai a
   R$ 150 e End a R$ 2.000. "+40" e "48 h" contam do zero ao aparecer.
-- **Depoimentos:** as cinco situações de um lado e os três depoimentos do outro.
-  Até 860 px, uma coluna.
+- **Problema e solução:** cinco pares, um por linha. A situação fica à esquerda,
+  o número no meio, sobre o fio, e a solução à direita, num cartão, que chega um
+  instante depois da situação. Em cima, a legenda "No improviso" e "Com a Homio
+  Stay". Até 960 px o número vai para a esquerda e a solução desce para baixo da
+  situação.
+- **Depoimentos:** depois dos pares e do fecho, os três lado a lado, com quem
+  fala alinhado no pé do cartão. Até 960 px, um embaixo do outro.
 - **Para quem:** com o mouse em cima, o cartão sobe um pouco; as pílulas também,
   e o visto se escreve de novo.
 - **Ferramentas:** as fichas passam sozinhas, devagar, em laço. Param com o
@@ -460,6 +467,15 @@ O passo a passo de quando o ramo for liberado está em
   o `.setas { display: none }` da impressão, e as setas do carrossel saem no
   papel. É defeito aberto (TAREFAS). Toda regra que liga algo com `.js` precisa
   do par dela no bloco de impressão, com o mesmo peso.
+- **Os pares de problema e solução repetem peças da Plataforma.** O fio e o
+  número de cada par (`.par::before` e `.par__n`) são cópia dos da Plataforma
+  (`.frente::before` e `.frente__n`), com as mesmas medidas em cada largura:
+  mudou um, mudar o outro. A legenda dos pares usa a classe `.jornada`, a mesma
+  de "Reserva" e "Pós-estadia".
+- **A solução de cada par tem a sua própria entrada.** O cartão (`.par__saida`)
+  fica apagado enquanto o par não ganha a classe `visivel`, e chega 0,35 s depois
+  da situação. O bloco de impressão o põe à vista à força. Quem criar outro
+  estado escondido dentro de um `data-revelar` precisa do mesmo par de regras.
 - **Nada entra nos 6% de baixo da janela** (`interface/revelar.js`). Um
   `data-revelar` no pé de um bloco que cabe inteiro na tela pode ficar à vista e
   apagado até a pessoa rolar.
@@ -673,11 +689,15 @@ O inglês dos rótulos do topo, da Plataforma e das Reservas diretas fica no fim
 bloco de cada componente, em `scripts/site-novo/textos.cjs`. O das fichas, em
 `scripts/desenhos/fichas.cjs`.
 
-### Depoimentos, planos, dúvidas e agendar
+### Problema e solução, depoimentos, planos, dúvidas e agendar
 
 Não têm rótulo de exemplo. Têm textos que não estão no site do Aura e foram
 escritos para esta página, e que também esperam aprovação:
 
+- na seção do problema, desde 24/12/2026: a legenda "No improviso" e "Com a
+  Homio Stay", e o nome da ferramenta e a frase de cada uma das cinco soluções.
+  As frases são as do Aura, encurtadas; a tabela com cada uma e de onde ela vem
+  está em [decisoes/problema-e-solucao.md](decisoes/problema-e-solucao.md);
 - as duas notas do nome anterior: "Aura for Stay é o nome anterior da Homio Stay.
   O sistema é o mesmo." e "A contratação acontece no checkout do Aura for Stay, o
   nome anterior da Homio Stay.";
@@ -691,7 +711,8 @@ escritos para esta página, e que também esperam aprovação:
 
 ## 8. O que foi conferido e o que não foi
 
-Tudo abaixo é de 23/12/2026, no Chrome 159, sem janela.
+Tudo abaixo é de 23/12/2026, no Chrome 159, sem janela, menos "A rodada de
+24/12/2026", que conta a conferência feita depois de a seção do problema mudar.
 
 ### Cada parte, olhando as fotos
 
@@ -886,6 +907,76 @@ final):
   aberto e o OneDrive sincronizando, as duas versões ficaram em volta do limite.
   Não é defeito novo, mas a rolagem no celular lento tem pouca folga
   (TAREFAS 0.6).
+
+### A rodada de 24/12/2026, depois da seção do problema refeita
+
+Feita na manhã de 24/12/2026, depois de a seção "O problema" passar a mostrar um
+problema e uma solução por vez
+([decisão](decisoes/problema-e-solucao.md)). Chrome sem janela, e o Firefox sem
+janela. As ferramentas rodaram com o Node portátil da pasta temporária, porque o
+Node continua sem instalar (TAREFAS 1.11).
+
+- **A seção, olhando as fotos:** em 1920, 1366, 1024, 768, 390, 320 e 300 px, no
+  celular deitado (844 por 390) e em inglês em 1366 px. No computador a situação
+  fica à esquerda, o número no meio e a solução à direita; do tablet para baixo o
+  número vai para a esquerda e a solução fica embaixo da situação.
+- **Desenhos, página em inglês e pacote:** em dia. A página em inglês tem 556
+  textos. O pacote continua com 31 arquivos, e três mudaram.
+- **Texto:** 1.959 palavras na página, 386 na seção. Nenhum travessão; o nome
+  antigo só nas notas e nos depoimentos.
+- **Conferência:** 52 de 52, com a página final. O item "Problema e depoimentos"
+  agora exige os cinco pares completos e à vista, a situação ao lado da solução
+  no computador e em cima dela no celular, o fecho, os três depoimentos e a nota.
+- **Varredura:** nove larguras, 0 achados, em português (com a página final) e
+  em inglês.
+- **83 larguras:** nenhum transbordo e nenhum salto de letra, nos dois idiomas,
+  **depois de um conserto**. A primeira rodada acusou transbordo em 300 e em
+  280 px: a legenda "No improviso / Com a Homio Stay" não cabia numa linha. Em
+  telas de até 380 px ela passou a quebrar em duas.
+- **Casos:** 25 medidas de 15 casos, nenhum defeito e as duas notas de sempre (a
+  imagem do link e o peso: 24 arquivos, 458 KB, página pronta em 0,6 s). A
+  rolagem no celular lento passou nas duas vezes em que rodou: 29 ms por quadro
+  em média, com 18 quadros acima de 50 ms em 208, e depois 28 ms, com 13 em 217.
+  A impressão saiu em 14 folhas, todas com tinta. Na véspera eram 13; a causa
+  provável é a seção do problema, que ganhou conteúdo, mas isso não foi medido.
+- **Peso:** 60 quadros por segundo em 1440 px, parada em cada uma das nove
+  seções e rolando. Nenhuma animação rodando fora da tela.
+- **Firefox:** 70 de 70.
+- **O pacote**, instalado por cima na cópia descartável do site: tipos sem erro,
+  48 páginas montadas e 42 no mapa do site, acessibilidade sem violação, e
+  `node scripts/site-novo/provar.cjs` com 143 conferências certas e nenhuma a
+  rever. O detalhe, e o que mudou na forma de rodar, está no
+  [LEIA-ME do pacote](site-novo/LEIA-ME.md). Nada foi enviado, nenhum ramo foi
+  criado, e o registro de instalação voltou a ficar vazio.
+
+**As ferramentas postas à prova.** O `plantados.cjs` ganhou o décimo sexto
+defeito, o `n`: um problema sem a solução dele.
+
+- A primeira rodada inteira deu 24 provas, 23 como deviam. A que não deu foi a
+  do defeito novo: na primeira versão ele escondia o cartão da solução pelo CSS,
+  e a prova roda a conferência no modo de leitura, que não abre a página para
+  olhar.
+- O conserto foi nas duas pontas. O item "Estrutura", que faz parte do modo de
+  leitura, passou a exigir os cinco pares completos no HTML (a situação, o nome
+  da ferramenta e a frase). E o defeito passou a tirar a frase da solução do
+  terceiro par.
+- Repetida a rodada inteira, com o código final: 24 provas, todas como deviam.
+  Os dezesseis defeitos foram acusados, e na cópia sem defeito as ferramentas
+  passam.
+- O cartão escondido pelo CSS foi provado à parte, com a conferência completa
+  numa cópia: o item "Problema e depoimentos" falhou no computador e no celular,
+  com "4 de 5 pares completos", e os outros 50 itens passaram. Essa prova rodou
+  duas vezes. Na primeira falhou também o carrossel das ferramentas, que é
+  medida de tempo ("4 de 5 fichas à vista montadas"); repetida sozinha, o
+  carrossel passou, e na página de verdade ele passou nas duas rodadas do dia.
+
+**Tudo com o código final.** O último conserto do dia no CSS foi o da legenda.
+Conferência, varredura, 83 larguras, casos, peso e Firefox rodaram, ou foram
+repetidos, depois dele. Os números acima são os da última vez de cada um.
+
+**Não rodado neste dia:** `scripts/idioma/provar.cjs` (o cabeçalho, o botão de
+idioma e o `interface/chegada.js` não mudaram), `aparelhos.cjs` e
+`provar-instalador.cjs`.
 
 ### No Firefox
 

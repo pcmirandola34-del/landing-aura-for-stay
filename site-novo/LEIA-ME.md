@@ -172,6 +172,36 @@ Numa cópia descartável do site (clone da `main`, commit `04d037c`, com
   altura do conteúdo é a mesma, 12.204 px e 15.118 px). O inglês cabe, sem corte.
   O menu e o rodapé são os do site.
 
+### A prova repetida em 24/12/2026, com a seção do problema refeita
+
+A seção "O problema" passou a mostrar um problema e uma solução por vez
+([decisoes/problema-e-solucao.md](../decisoes/problema-e-solucao.md)). No pacote
+mudaram três arquivos: `components/homio-stay/Depoimento.tsx`,
+`components/homio-stay/estilo.css` e `i18n/homioStay.ts`. A prova foi repetida na
+mesma cópia descartável do site.
+
+- **Gerar.** Nenhum texto apontado; o pacote continua com 31 arquivos.
+- **Instalar.** O instalador recusou de início, dizendo que os três arquivos
+  tinham sido editados no site. Era esperado: o registro de instalação está
+  vazio (a cópia de prova não conta), e sem registro ele não tem como saber que
+  a versão antiga era dele. Com `--por-cima`: 3 atualizados, 28 iguais, nenhum
+  novo.
+- **Montar.** Tipos sem erro; build com 48 páginas e 42 no mapa do site;
+  acessibilidade em 48 páginas, sem violação. `dist/stay` e `dist/en/stay` saem
+  com os cinco pares.
+- **Igual à página avulsa.** `node scripts/site-novo/provar.cjs <cópia>`: 143
+  conferências certas, nenhuma a rever.
+- **Uma diferença na forma de rodar.** Neste dia, `npm run tipos` e
+  `npm run build` saíram com erro sem dizer nada no terminal do Claude Code. A
+  causa não foi investigada. Os mesmos passos rodaram direto pelo Node e
+  passaram: `node node_modules/typescript/bin/tsc --noEmit`,
+  `node node_modules/vite/bin/vite.js build`, `node scripts/prerender.js` e
+  `node scripts/acessibilidade.js`. Quem tiver o Node instalado deve usar o
+  `npm run` de sempre.
+- **Não repetido neste dia:** `provar-instalador.cjs` (o instalador não mudou) e
+  `scripts/contraste.js`.
+- Nada foi enviado, nenhum ramo foi criado, e o `instalados.json` voltou a `{}`.
+
 ### O que a prova mudou
 
 - **Foco duplo no controle da diária** (defeito do pacote, consertado). O site

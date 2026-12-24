@@ -20,7 +20,7 @@ copiar nenhum.
 | 1 | `#topo` | Título, dois botões, preço de entrada e o mapa de reservas | hero |
 | 2 | `#plataforma` | Quatro frentes: financeiro, comunicação, housekeeping, tarifas | "Funcionalidades" |
 | 3 | `#reservas` | A conta da comissão, extranet do proprietário e seis cartões | "Reservas diretas" e dúvidas |
-| 4 | `#depoimento` | As cinco situações do improviso e os três depoimentos | "O problema" e "Depoimentos" |
+| 4 | `#depoimento` | As cinco situações do improviso, cada uma ao lado da ferramenta que a resolve, e os três depoimentos ([desde 24/12/2026](problema-e-solucao.md)) | "O problema" e "Depoimentos" |
 | 5 | `#para-quem` | Três perfis e os tipos de hospedagem | "Para quem" |
 | 6 | `#resultados` | Carrossel com as doze ferramentas dos planos | listas "Incluído" dos planos |
 | 7 | `#planos` | Start, Core e Max, onboarding e a nota do checkout | "Planos e preços" |
