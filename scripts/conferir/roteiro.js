@@ -450,7 +450,8 @@
       return r(scrollY === 0, `rolagem ${scrollY} depois de recarregar`);
     },
 
-    /* ── Estrutura: as seções na ordem, um h1, títulos ligados, nenhum id repetido ── */
+    /* ── Estrutura: as seções na ordem, um h1, títulos ligados, nenhum id repetido e
+       os cinco pares de problema e solução completos ── */
     estrutura() {
       const falhas = [];
       const ordem = $$('main > section').map((s) => s.id || '(sem id)');
@@ -467,8 +468,18 @@
       $$('[id]').forEach((el) => { ids[el.id] = (ids[el.id] || 0) + 1; });
       const repetidos = Object.keys(ids).filter((id) => ids[id] > 1);
       if (repetidos.length) falhas.push(`id repetido: ${repetidos.map((id) => `#${id} (${ids[id]} vezes)`).join(', ')}`);
+      // O problema e a solução: cinco pares, e nenhum problema sem a solução dele
+      // (a situação, o nome da ferramenta e a frase, os três escritos no HTML)
+      const pares = $$('#depoimento .pares .par');
+      const PARTES = [['.par__dor', 'a situação'], ['.par__saida .tarja', 'o nome da ferramenta'], ['.par__saida .par__texto', 'a frase da solução']];
+      const incompletos = pares.map((p, i) => {
+        const faltam = PARTES.filter(([s]) => { const el = p.querySelector(s); return !el || !limpo(el.textContent); }).map(([, oQue]) => oQue);
+        return faltam.length ? `o ${i + 1} está sem ${faltam.join(' e sem ')}` : '';
+      }).filter(Boolean);
+      if (pares.length !== 5) falhas.push(`${pares.length} pares de problema e solução em #depoimento (o certo são 5)`);
+      if (incompletos.length) falhas.push(`par de problema e solução incompleto: ${incompletos.join('; ')}`);
       return r(!falhas.length, falhas.length ? falhas.join('; ')
-        : `${ordem.length} seções na ordem (${ordem.join(', ')}); um h1 ("${limpo(h1[0].textContent)}"); cada seção com o título ligado; ${Object.keys(ids).length} ids, nenhum repetido`);
+        : `${ordem.length} seções na ordem (${ordem.join(', ')}); um h1 ("${limpo(h1[0].textContent)}"); cada seção com o título ligado; ${Object.keys(ids).length} ids, nenhum repetido; ${pares.length} pares de problema e solução, todos completos`);
     },
 
     /* ── Dados reais: os planos, cartão por cartão ── */
@@ -833,20 +844,38 @@
       return r(ok, `${acesos} de ${cartoes.length} cartões à vista (esperado 6), ${porLinha} por linha${falta.length ? '; ' + falta.join('; ') : '; todos com sinal, e a extranet com desenho'}`, ok && falta.length > 0);
     },
 
-    /* ── O problema e quem já saiu dele: cinco situações e três depoimentos à vista ── */
+    /* ── O problema e a solução: cinco pares (a situação e a ferramenta que a resolve),
+       um por linha, o fecho e os três depoimentos, tudo à vista ── */
     async depoimento() {
       await pronto();
       await lerBloco($('#depoimento'));
       await assentarBloco($('#depoimento'));
-      const dores = $$('#depoimento .dores__lista li');
+      const pares = $$('#depoimento .pares .par');
+      const partes = pares.map((p) => ({ dor: p.querySelector('.par__dor'), saida: p.querySelector('.par__saida') }));
       const caixas = $$('#depoimento .depoimento');
       const aVista = (lista) => lista.filter((el) => el.getClientRects().length && opacidadeReal(el) >= 0.99).length;
       const nota = $('#depoimento .depoimentos__nota');
       const notaOk = !!nota && /Aura for Stay é o nome anterior da Homio Stay/.test(limpo(nota.textContent)) && opacidadeReal(nota) >= 0.99;
-      const lados = colunas('.ouvimos__lados');
-      const esperadas = innerWidth > 960 ? 2 : innerWidth <= 640 ? 1 : lados;
-      const ok = dores.length === 5 && aVista(dores) === 5 && caixas.length === 3 && aVista(caixas) === 3 && notaOk && lados === esperadas;
-      return r(ok, `${aVista(dores)} de ${dores.length} situações à vista (esperado 5); ${aVista(caixas)} de ${caixas.length} depoimentos à vista (esperado 3); a nota do nome anterior: ${simNao(notaOk)}; situações e depoimentos em ${lados} coluna(s) (esperado ${esperadas})`);
+      // Par completo: a situação e a solução escritas e à vista (a solução chega um
+      // instante depois da situação), e a solução com o nome da ferramenta
+      const completos = partes.filter(({ dor, saida }) => dor && saida && limpo(dor.textContent) && limpo(saida.textContent)
+        && aVista([dor, saida]) === 2 && saida.querySelector('.tarja')).length;
+      // A situação vem antes da solução dela: ao lado no computador (e no celular
+      // deitado largo), em cima no tablet e no celular
+      const deitado = matchMedia('(orientation: landscape) and (max-height: 500px) and (min-width: 641px) and (max-width: 960px)').matches;
+      const aoLado = innerWidth > 960 || deitado;
+      const naOrdem = partes.filter(({ dor, saida }) => {
+        if (!dor || !saida) return false;
+        const a = dor.getBoundingClientRect();
+        const b = saida.getBoundingClientRect();
+        return aoLado ? a.right <= b.left + 1 && a.top < b.bottom && b.top < a.bottom : a.bottom <= b.top + 1;
+      }).length;
+      const fecho = $('#depoimento .pares__fecho');
+      const fechoOk = !!fecho && opacidadeReal(fecho) >= 0.99;
+      const porLinha = colunas('#depoimento .depoimentos');
+      const esperadas = innerWidth > 960 ? 3 : 1;
+      const ok = pares.length === 5 && completos === 5 && naOrdem === 5 && fechoOk && caixas.length === 3 && aVista(caixas) === 3 && notaOk && porLinha === esperadas;
+      return r(ok, `${completos} de ${pares.length} pares completos e à vista (esperado 5), ${naOrdem} com a situação ${aoLado ? 'ao lado' : 'em cima'} da solução; o fecho à vista: ${simNao(fechoOk)}; ${aVista(caixas)} de ${caixas.length} depoimentos à vista (esperado 3), ${porLinha} por linha (esperado ${esperadas}); a nota do nome anterior: ${simNao(notaOk)}`);
     },
 
     /* ── Para quem: três perfis e os seis tipos de hospedagem ── */
@@ -1168,7 +1197,8 @@
         planos: colunas('#planos .planos__lista'),
         perfis: colunas('#para-quem .perfis'),
         cartoes: colunas('#reservas .difs--grade'),
-        lados: colunas('.ouvimos__lados'),
+        lados: colunas('#depoimento .par'),
+        falas: colunas('#depoimento .depoimentos'),
         mapa: exibido($('.mapa')),
         sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };

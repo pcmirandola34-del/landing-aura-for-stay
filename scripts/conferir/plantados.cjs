@@ -121,6 +121,12 @@ const DEFEITOS = {
     (p) => trocar(p, 'index.html', 'Cada ferramenta foi pensada para eliminar', 'Cada ferramenta foi feita para eliminar'),
     [[CONFERIR, /FALHOU\s+Página em inglês/]]],
 
+  // (O mesmo defeito feito pelo CSS, com o cartão escondido, quem acusa é a conferência
+  // completa, no item "Problema e depoimentos": leva cinco minutos, e por isso não mora aqui)
+  n: ['um problema sem a solução dele (o terceiro par de #depoimento sem a frase da solução)',
+    (p) => trocar(p, 'index.html', 'A ocupação de todas as unidades em um calendário. Com o channel manager, <strong>sincronização bidirecional</strong> com Airbnb, Booking, Expedia e mais 40 canais.', ''),
+    [[CONFERIR, /FALHOU\s+Estrutura.*par de problema e solução incompleto: o 3 está sem a frase da solução/]]],
+
   // Sem defeito: a ferramenta tem de passar (a prova de que não acusa sempre)
   controle: ['cópia sem defeito nenhum: a ferramenta tem de passar',
     () => {},

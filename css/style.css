@@ -1896,33 +1896,81 @@ rect.sinal__velho { stroke-dasharray: 5 5; }
 .extranet__pago::before { content: ''; width: 4px; height: 8px; margin: -2px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
 .js .dif:not(.visivel) .extranet__pago { scale: 0; }
 
-/* ─── O problema e quem já saiu dele ───
-   De um lado, as cinco situações do improviso, numeradas; do outro, três falas de
-   quem já opera com o sistema. No computador os dois lados têm a mesma altura: o
-   que sobra no lado das dores se divide por igual entre as cinco linhas, e o fecho
-   termina na altura do último depoimento. No celular, um embaixo do outro. */
-.ouvimos .secao__topo { margin-bottom: clamp(32px, 2.6vw + 14px, 56px); }
+/* ─── O problema e a solução, um par por vez ───
+   Cinco pares, um por linha: à esquerda a situação do improviso, no meio o número
+   sobre o fio (o mesmo da Plataforma) e à direita, num cartão, a ferramenta que a
+   resolve. A legenda de cima diz o que é cada lado. Depois dos pares vêm o fecho
+   e os três depoimentos, lado a lado. No tablet e no celular o número vai para a
+   esquerda e a solução desce para baixo da situação. */
+.ouvimos .secao__topo { margin-bottom: clamp(28px, 2.6vw + 10px, 44px); }
 .ouvimos h2 { margin: 0; }
 .ouvimos__fim { display: block; }
-.ouvimos__lados {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  gap: clamp(32px, 5vw, 80px);
-}
 
-/* As dores: frase grande, de ler de uma vez. Cada uma começa logo abaixo do seu
-   fio; a sobra de altura fica no pé da linha, e não em volta do texto */
-.dores { display: flex; flex-direction: column; }
-.dores__lista { flex: 1; display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
-.dores__lista li {
-  flex: 1 0 auto;
+/* A legenda, "No improviso → Com a Homio Stay": o segundo rótulo começa onde
+   começa a coluna das soluções (metade da largura, menos meia coluna do número) */
+.ouvimos .jornada { max-width: none; margin-bottom: clamp(28px, 2.4vw + 8px, 44px); }
+.ouvimos .jornada span:last-child { flex: 0 0 calc(50% - 36px); }
+
+.pares {
+  --vao: clamp(24px, 2.2vw, 40px);   /* espaço entre um par e o seguinte */
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: start;
-  align-items: baseline;
-  column-gap: clamp(14px, 1vw + 8px, 22px);
-  padding: clamp(18px, 1vw + 12px, 28px) 0;
-  border-top: 1px solid var(--borda-forte);
+  gap: var(--vao);
+}
+.par {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+  align-items: start;
+}
+.par > .par__dor { grid-column: 1; grid-row: 1; }
+.par > .par__n { grid-column: 2; grid-row: 1; justify-self: center; }
+.par > .par__saida { grid-column: 3; grid-row: 1; }
+
+/* O fio e o número: os mesmos da Plataforma */
+.par::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 60px;
+  bottom: calc(8px - var(--vao));
+  width: 2px;
+  translate: -1px 0;
+  border-radius: 2px;
+  background: linear-gradient(var(--marca-a), var(--marca-b));
+  opacity: 0.5;
+  transform-origin: 50% 0;
+  transition: scale 1.3s var(--ease-saida) 0.5s;
+}
+.par:last-child::before { display: none; }
+.js .par:not(.visivel)::before { scale: 1 0; }
+.par__n {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--cartao-borda-ativa);
+  background: var(--cartao-fundo);
+  box-shadow: 0 0 0 6px var(--toque-fundo), var(--cartao-sombra);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--destaque);
+  transition: scale 0.8s var(--ease-mola) 0.25s;
+}
+.js .par:not(.visivel) .par__n { scale: 0.5; }
+
+/* A situação: frase grande, de ler de uma vez. A primeira linha fica na altura
+   do meio do número */
+.par__dor {
+  max-width: 520px;
+  margin: 0;
+  padding: 10px clamp(8px, 2vw, 32px) 0 0;
   font-size: clamp(1.125rem, 0.7vw + 0.95rem, 1.4375rem);
   font-weight: 600;
   line-height: 1.4;
@@ -1930,32 +1978,56 @@ rect.sinal__velho { stroke-dasharray: 5 5; }
   text-wrap: pretty;
   color: var(--texto);
 }
-.dores__n {
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-  color: var(--destaque);
+
+/* A solução: um cartão com o nome da ferramenta e uma frase. Chega um instante
+   depois da situação, do lado dela: primeiro se lê o problema, depois a saída */
+.par__saida {
+  padding: clamp(18px, 0.8vw + 12px, 24px) clamp(20px, 1.2vw + 10px, 28px);
+  border-radius: 20px;
+  border: 1px solid var(--cartao-borda);
+  background: var(--cartao-fundo);
+  box-shadow: var(--cartao-sombra);
+  transition:
+    opacity 0.8s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s),
+    translate 0.8s var(--ease-saida) calc(var(--atraso, 0ms) + 0.35s);
 }
-/* O fecho: a virada da seção. A segunda frase, a da Homio Stay, em linha própria */
-.dores__fecho {
+.js .par:not(.visivel) .par__saida { opacity: 0; translate: 24px 0; }
+/* O nome da ferramenta pode ter duas linhas no celular: o losango fica na primeira */
+.par__saida .tarja { align-items: flex-start; margin-bottom: 10px; line-height: 1.5; letter-spacing: 0.16em; }
+.par__saida .tarja::before { margin-top: 0.5em; }
+.par__texto {
   margin: 0;
+  font-size: clamp(1rem, 0.4vw + 0.92rem, 1.125rem);
+  font-weight: 500;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--texto-medio);
+}
+.par__texto strong { font-weight: 700; color: var(--texto); }
+
+/* O fecho: a virada da seção. A segunda frase, a da Homio Stay, em linha própria */
+.pares__fecho {
+  margin: clamp(32px, 3vw, 52px) 0 0;
   padding-top: clamp(20px, 1vw + 12px, 26px);
   border-top: 1px solid var(--borda-forte);
   font-size: clamp(1rem, 0.3vw + 0.94rem, 1.125rem);
   line-height: 1.55;
   text-wrap: pretty;
 }
-.dores__fecho strong { display: block; margin-top: 6px; font-weight: 700; color: var(--texto); }
+.pares__fecho strong { display: block; margin-top: 6px; font-weight: 700; color: var(--texto); }
 
-/* Os depoimentos: três cartões, um embaixo do outro, sem carrossel. Letra de
-   leitura (17 px), reta: quem lê tem 35 anos ou mais */
-.respostas { display: flex; flex-direction: column; }
-/* A tarja deste lado tem duas linhas no celular: o losango fica na primeira */
+/* Os depoimentos: três cartões lado a lado, sem carrossel, com quem fala
+   alinhado no pé. Letra de leitura (17 px), reta: quem lê tem 35 anos ou mais */
+.respostas { margin-top: clamp(48px, 5vw, 88px); }
+/* A tarja deste bloco tem duas linhas no celular: o losango fica na primeira */
 .respostas .tarja { align-items: flex-start; margin-bottom: 18px; line-height: 1.5; }
 .respostas .tarja::before { margin-top: 0.5em; }
-.depoimentos { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(14px, 0.8vw + 8px, 20px); }
+.depoimentos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 0.8vw + 8px, 20px); }
+.depoimentos > li { display: flex; }
 .depoimento {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: clamp(22px, 1.2vw + 12px, 30px);
   border-radius: 20px;
@@ -1964,7 +2036,7 @@ rect.sinal__velho { stroke-dasharray: 5 5; }
   box-shadow: var(--cartao-sombra);
 }
 .depoimento__aspas { display: block; width: 28px; height: 21px; margin-bottom: 14px; fill: var(--destaque); }
-.depoimento__fala { margin: 0; }
+.depoimento__fala { flex: 1; margin: 0; }
 .depoimento__fala p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; text-wrap: pretty; color: var(--texto); }
 .depoimento__quem {
   display: flex;
@@ -2886,6 +2958,19 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .frente:nth-child(n) > .frente__arte { grid-column: 2; grid-row: 2; max-width: 580px; }
   .frente::before { left: 22px; top: 52px; }
 
+  /* O problema e a solução: o mesmo caminho. O número vai para a esquerda e a
+     solução desce para baixo da situação; os depoimentos, um embaixo do outro */
+  .ouvimos .jornada { max-width: 760px; }
+  .ouvimos .jornada span:last-child { flex: none; }
+  .pares { --vao: clamp(32px, 5vw, 44px); }
+  .par { grid-template-columns: 44px minmax(0, 1fr); column-gap: clamp(14px, 3vw, 24px); row-gap: 16px; }
+  .par > .par__n { grid-column: 1; grid-row: 1 / span 2; width: 44px; height: 44px; font-size: 0.8125rem; }
+  .par > .par__dor { grid-column: 2; grid-row: 1; max-width: 640px; padding: 6px 0 0; }
+  .par > .par__saida { grid-column: 2; grid-row: 2; max-width: 640px; }
+  .par::before { left: 22px; top: 52px; }
+  .js .par:not(.visivel) .par__saida { translate: 0 16px; }
+  .depoimentos { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+
   /* Ferramentas: duas fichas por vez */
   .vitrine { --ficha: calc((var(--fileira) - 2 * var(--canto) - var(--vao-fichas)) / 2); }
 
@@ -2897,7 +2982,6 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* Tablet retrato e celular: colunas viram linhas */
 @media (max-width: 860px) {
-  .ouvimos__lados { grid-template-columns: minmax(0, 1fr); gap: clamp(36px, 6vw, 48px); }
   /* Ferramentas: a ficha nunca fica mais estreita que 300 px (ou que 88% da
      fileira, em tela mais estreita que isso), e a seguinte aparece na borda. O
      desenho tem letra: com a ficha menor, o rótulo pequeno teria menos de 8 px */
@@ -2969,7 +3053,15 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .difs--grade .dif__sinal:not(.desenho) { height: calc(50px + var(--cel) * 14); }
 
   /* O problema e a solução */
-  .ouvimos__lados { gap: calc(28px + var(--cel) * 10.4); }
+  .ouvimos .jornada { margin-bottom: calc(24px + var(--cel) * 8); }
+  .pares { --vao: calc(28px + var(--cel) * 4); }
+  .par { row-gap: calc(12px + var(--cel) * 4); }
+  .par > .par__dor { font-size: calc(17px + var(--cel) * 2.68); }
+  .par__saida { padding: calc(15px + var(--cel) * 3) calc(16px + var(--cel) * 4); border-radius: calc(16px + var(--cel) * 4); }
+  .par__saida .tarja { margin-bottom: calc(8px + var(--cel) * 2); }
+  .par__texto { font-size: calc(15px + var(--cel) * 2.28); }
+  .pares__fecho { margin-top: calc(28px + var(--cel) * 4); padding-top: calc(18px + var(--cel) * 2); font-size: calc(16px + var(--cel) * 0.92); }
+  .respostas { margin-top: calc(40px + var(--cel) * 8); }
 
   /* Para quem é: o fecho */
   .fecho { padding: calc(20px + var(--cel) * 11.2); }
@@ -3018,6 +3110,10 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .frente { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
   .frente > .frente__n { width: 34px; height: 34px; font-size: 0.75rem; box-shadow: 0 0 0 4px var(--toque-fundo), var(--cartao-sombra); }
   .frente::before { left: 17px; top: 42px; }
+  .par { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
+  .par > .par__n { width: 34px; height: 34px; font-size: 0.75rem; box-shadow: 0 0 0 4px var(--toque-fundo), var(--cartao-sombra); }
+  .par > .par__dor { padding-top: 3px; }
+  .par::before { left: 17px; top: 42px; }
   .arte__corpo { padding: 14px; }
   /* Pílula de duas linhas ou mais: canto de cartão, e não de cápsula */
   .fecho__lista li { border-radius: 20px; font-size: 0.875rem; }
@@ -3032,6 +3128,13 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .frente { grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; }
   .frente > .frente__n { width: 30px; height: 30px; font-size: 0.6875rem; box-shadow: 0 0 0 3px var(--toque-fundo), var(--cartao-sombra); }
   .frente::before { left: 15px; top: 38px; }
+  /* O problema e a solução: o mesmo. A legenda tem dois rótulos que não quebram:
+     quando os dois não cabem na linha (abaixo de uns 320 px), o segundo desce */
+  .ouvimos .jornada { flex-wrap: wrap; row-gap: 8px; }
+  .par { grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; }
+  .par > .par__n { width: 30px; height: 30px; font-size: 0.6875rem; box-shadow: 0 0 0 3px var(--toque-fundo), var(--cartao-sombra); }
+  .par > .par__dor { padding-top: 1px; }
+  .par::before { left: 15px; top: 38px; }
   .arte__corpo { padding: 12px; }
   .btn__whats { width: 18px; height: 18px; margin-right: 8px; }
 }
@@ -3090,8 +3193,15 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   /* Reservas diretas: o texto e a tela da extranet lado a lado */
   .difs--lado { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-bottom: 32px; }
 
-  /* O problema e a solução: lado a lado */
-  .ouvimos__lados { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; }
+  /* O problema e a solução: lado a lado, com o número e o fio à esquerda. O
+     segundo rótulo da legenda volta a começar na coluna das soluções */
+  .ouvimos .jornada { max-width: none; }
+  .ouvimos .jornada span:last-child { flex: 0 0 calc(50% - 40px); }
+  .par { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
+  .par > .par__n { grid-row: 1; width: 40px; height: 40px; }
+  .par > .par__dor { grid-column: 2; grid-row: 1; max-width: none; padding-top: 4px; }
+  .par > .par__saida { grid-column: 3; grid-row: 1; max-width: none; }
+  .par::before { left: 20px; top: 48px; }
 
   /* Ferramentas: três fichas por vez, nunca mais estreitas que 240 px */
   .vitrine { --ficha: max(240px, calc((var(--fileira) - 2 * var(--canto) - 2 * var(--vao-fichas)) / 3)); }
@@ -3137,7 +3247,9 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .agende__acao::before { display: none; }
   /* O fio e a linha da jornada também são fundo; os desenhos ficam com as cores deles */
   .frente::before,
+  .par::before,
   .jornada i { forced-color-adjust: none; background: CanvasText; opacity: 1; }
+  .par__saida { border-color: CanvasText; }
   .frente__arte,
   .desenho { forced-color-adjust: none; }
   .agende__cartao { border: 1px solid CanvasText; }
@@ -3183,9 +3295,9 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
   .difs--lado { margin-bottom: 14px; }
   .dif,
   .dif--roxo { padding: 16px; background: none; border: 1px solid var(--borda-forte); }
-  /* Um embaixo do outro: lado a lado, a fala ficava alta demais e ia sozinha para
-     outra folha, deixando mais de meia em branco */
-  .ouvimos__lados { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  /* Os depoimentos saem um embaixo do outro (a folha tem a largura de um
+     tablet), na largura toda */
+  .depoimentos { max-width: none; }
   .depoimento { padding: 20px; box-shadow: none; }
 
   /* O papel não rola nem espera: tudo sai como se a página já tivesse sido
@@ -3203,9 +3315,14 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
      jornada; o número volta a aparecer inteiro */
   .frente__arte,
   .jornada,
-  .frente::before { display: none; }
+  .frente::before,
+  .par::before { display: none; }
   .frentes { gap: 40px; }
-  .frente__n { scale: none !important; box-shadow: none !important; } /* o halo aparecia no pé da folha anterior */
+  .frente__n,
+  .par__n { scale: none !important; box-shadow: none !important; } /* o halo aparecia no pé da folha anterior */
+  /* A solução de cada par sai à vista, mesmo que a pessoa não tenha rolado até ela */
+  .par__saida { opacity: 1 !important; translate: none !important; max-width: none; box-shadow: none; }
+  .par > .par__dor { max-width: none; }
   /* O papel não passa de lado: as doze ferramentas saem em grade, só o texto */
   .desenho { display: none; }
   .fichas-janela { overflow: visible; -webkit-mask-image: none; mask-image: none; }
@@ -3227,7 +3344,7 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
      folha nova e sobrava meia folha em branco). O que não se parte é cada
      cartão, cada dúvida, o desenho da tela e o cartão de agendar; e o título
      de uma seção não fica sozinho no pé da folha. */
-  .pergunta, .agende__cartao, .dif, .depoimento, .secao__topo, .frente, .fecho, .ficha { break-inside: avoid; }
+  .pergunta, .agende__cartao, .dif, .depoimento, .secao__topo, .frente, .par, .fecho, .ficha { break-inside: avoid; }
   .secao__topo, .tarja, h2 { break-after: avoid; }
 }
 
@@ -3538,8 +3655,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 /* ─── O problema, os depoimentos e para quem é, por largura ─── */
 
-/* Tablet retrato e celular: os perfis, um embaixo do outro (as dores e os
-   depoimentos já viram uma coluna no bloco geral, mais acima) */
+/* Tablet retrato e celular: os perfis, um embaixo do outro (os pares e os
+   depoimentos já viram uma coluna no bloco geral de 960 px, mais acima) */
 @media (max-width: 860px) {
   .perfis { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
   .perfil { grid-row: auto; display: flex; }
@@ -3547,9 +3664,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 
 @media (max-width: 640px) {
   .ouvimos .secao__topo { margin-bottom: calc(24px + var(--cel) * 12); }
-  .ouvimos .tarja { margin-bottom: calc(14px + var(--cel) * 4); }
-  .dores__lista li { column-gap: calc(12px + var(--cel) * 6); padding-block: calc(16px + var(--cel) * 4); font-size: calc(17px + var(--cel) * 2); }
-  .dores__fecho { padding-top: calc(18px + var(--cel) * 4); font-size: calc(16px + var(--cel) * 1); }
+  /* Só as duas tarjas de bloco: a de dentro do cartão de cada solução tem a sua medida */
+  .ouvimos :is(.secao__topo, .respostas) .tarja { margin-bottom: calc(14px + var(--cel) * 4); }
   .depoimentos { gap: calc(12px + var(--cel) * 4); }
   .depoimento { padding: calc(20px + var(--cel) * 6); border-radius: calc(18px + var(--cel) * 2); }
   .depoimento__aspas { width: 26px; height: 19.5px; margin-bottom: 12px; }
@@ -3585,7 +3701,8 @@ html:not(.js) .fichas-janela { padding-bottom: 20px; }
 @media print {
   .depoimento__foto { width: 40px; }
   .depoimento__quem { margin-top: 12px; padding-top: 12px; }
-  .dores__lista li { flex: none; padding-block: 10px; break-inside: avoid; }
+  .pares { gap: 18px; }
+  .par__saida { padding: 12px 16px; }
   .perfil { break-inside: avoid; box-shadow: none; }
 }
 

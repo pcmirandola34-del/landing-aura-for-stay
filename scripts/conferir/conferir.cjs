@@ -198,7 +198,7 @@ function comPrazo(promessa, oQue) {
         const por = (campo) => [1000, 920, 840, 480].map((l) => (layouts[l] ? layouts[l][campo] : '?')).join('/');
         anotar('Janela mudando de tamanho', nome, { ok: marca.ok && maior <= 6 && final <= 3 && sobra <= 1,
           detalhe: `${marca.detalhe}; arrastando de 1440 a 400 px e de volta, a leitura saiu no máximo ${maior} px do lugar${maior > 6 ? `, em ${pior} px de largura` : ''} (até 6) e terminou a ${final} px (até 3)${semAviso ? `; ${semAviso} larguras ficaram sem medida (o Chrome não avisou a página a tempo)` : ''}; a página passou da janela em ${sobra} px; ` +
-            `em 1000, 920, 840 e 480 px: fichas por tela ${por('fichas')}, planos por linha ${por('planos')}, perfis ${por('perfis')}, cartões de reservas ${por('cartoes')}, colunas do problema e dos depoimentos ${por('lados')}, mapa à vista ${por('mapa')}` });
+            `em 1000, 920, 840 e 480 px: fichas por tela ${por('fichas')}, planos por linha ${por('planos')}, perfis ${por('perfis')}, cartões de reservas ${por('cartoes')}, colunas de cada par de problema e solução ${por('lados')}, depoimentos por linha ${por('falas')}, mapa à vista ${por('mapa')}` });
       } catch (e) {
         anotar('Janela mudando de tamanho', nome, { ok: false, detalhe: 'parou: ' + e.message.split('\n')[0] });
       }

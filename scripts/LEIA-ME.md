@@ -53,7 +53,7 @@ de confiar nela.
 | `idioma/provar.cjs` | O botão de idioma troca o idioma desta página? Clica nele: ida e volta no computador e no celular, no meio da leitura (tem de continuar na mesma seção), sem JavaScript e do disco | `node scripts/idioma/provar.cjs` | 1 min |
 | `idioma/ingles.cjs --conferir` | O `en/index.html` é o que sai do `index.html` e do dicionário de hoje? | `node scripts/idioma/ingles.cjs --conferir` | 1 s |
 | `firefox/firefox.cjs` | A página funciona no Firefox? Abre o Firefox sem janela (o caminho dele mora nesse arquivo; `FIREFOX="C:/caminho/firefox.exe"` troca) em 1366 e 390 px, em português e em inglês: erro de JavaScript, transbordo, letra, grifo de título partido em duas linhas, mapa do topo, conta da comissão, dúvidas, carrossel, planos e botão de idioma. Depois fotografa tela por tela em `.tmp/firefox/`, para olhar | `node scripts/firefox/firefox.cjs`; `--ingles` ou `--portugues` para uma página só; `--sem-fotos`; `--medir "conta"` imprime uma medida avulsa, como o `sonda/medir.cjs` faz no Chrome | 3 a 6 min (sem fotos: 2 a 3 min) |
-| `conferir/plantados.cjs` | As ferramentas acima acusam um defeito quando ele existe? Planta quinze defeitos, um por vez, em cópias da página, e roda uma cópia sem defeito como controle | `node scripts/conferir/plantados.cjs`; `--lista` mostra os defeitos | 6 min |
+| `conferir/plantados.cjs` | As ferramentas acima acusam um defeito quando ele existe? Planta dezesseis defeitos, um por vez, em cópias da página, e roda uma cópia sem defeito como controle | `node scripts/conferir/plantados.cjs`; `--lista` mostra os defeitos | 6 min |
 
 ## Medida e foto: só informam
 

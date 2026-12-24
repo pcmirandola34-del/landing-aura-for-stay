@@ -244,6 +244,11 @@ module.exports = {
       ['titulo1', 'Gerir uma hospedagem no improviso cansa.', 'Running a property on improvisation is exhausting.'],
       ['titulo2', 'E todo mundo sabe que não precisa ser', 'And everyone knows it doesn’t have to be'],
       ['grifo', 'assim.', 'this way.'],
+      // A legenda de cima dos pares: o que é cada lado
+      ['legenda.antes', 'No improviso', 'Improvising'],
+      ['legenda.depois', 'Com a Homio Stay', 'With Homio Stay'],
+
+      // As cinco situações, como o Aura as escreve
       ['dores.0',
         'Você ainda fecha o mês numa planilha que você mesmo não confia mais.',
         'You still close the month on a spreadsheet you no longer trust.'],
@@ -259,6 +264,29 @@ module.exports = {
       ['dores.4',
         'A equipe de limpeza precisa limpar dois quartos, mas você não sabe se já foi concluído ou não.',
         'The cleaning team needs to clean two rooms, but you don’t know if it’s been done yet.'],
+
+      // A solução de cada situação: o nome da ferramenta e uma frase. O português é o
+      // do Aura, encurtado (as mesmas afirmações da Plataforma, das Reservas e das
+      // fichas); o inglês segue o que o Aura publica para essas frases
+      ['saidas.0.tarja', 'Gestão financeira', 'Financial management'],
+      ['saidas.0.texto', 'Receitas, despesas e repasses para proprietários em um só lugar.', 'Revenue, expenses and owner payouts in one place.'],
+      ['saidas.0.destaque', 'Sem planilha paralela.', 'No parallel spreadsheet.'],
+      ['saidas.1.tarja', 'Respostas automáticas com IA', 'AI-powered auto-replies'],
+      ['saidas.1.texto1', 'As mensagens dos hóspedes são', 'Guest messages are'],
+      ['saidas.1.destaque', 'respondidas de forma automática', 'answered automatically'],
+      ['saidas.1.texto2', ', e o motor de reservas do site é integrado ao calendário.', ', and the website’s booking engine is integrated with the calendar.'],
+      ['saidas.2.tarja', 'Calendário e channel manager', 'Calendar and channel manager'],
+      ['saidas.2.texto1', 'A ocupação de todas as unidades em um calendário. Com o channel manager,', 'Occupancy for every unit on one calendar. With the channel manager,'],
+      ['saidas.2.destaque', 'sincronização bidirecional', 'two-way sync'],
+      ['saidas.2.texto2', 'com Airbnb, Booking, Expedia e mais 40 canais.', 'with Airbnb, Booking, Expedia and 40+ channels.'],
+      ['saidas.3.tarja', 'Extranet do proprietário', 'Owner portal'],
+      ['saidas.3.texto1', 'Ocupação, receitas e repasses', 'Occupancy, revenue and payouts'],
+      ['saidas.3.destaque', 'em tempo real', 'in real time'],
+      ['saidas.3.texto2', ', sem depender de você montar relatório nenhum.', ', without you preparing a single report.'],
+      ['saidas.4.tarja', 'Housekeeping e manutenção', 'Housekeeping & maintenance'],
+      ['saidas.4.texto1', 'O sistema gera o resumo de quartos que devem ser limpos.', 'The system generates the summary of rooms to be cleaned.'],
+      ['saidas.4.destaque', 'Você acompanha tudo', 'You track everything'],
+      ['saidas.4.texto2', 'sem precisar ligar para ninguém.', 'without calling anyone.'],
       ['fecho1', 'Cada uma dessas situações custa tempo, dinheiro e energia.', 'Every one of these situations costs time, money and energy.'],
       ['fecho2', 'A Homio Stay foi desenvolvida por quem opera na prática.', 'Homio Stay was built by people who operate in practice.'],
 

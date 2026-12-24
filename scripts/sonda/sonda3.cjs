@@ -142,7 +142,7 @@ const CASOS = {
           // fichas inteiras à vista, por tela
           fichas: ficha && janela ? Math.max(1, Math.floor((janela.clientWidth + 2) / (ficha.getBoundingClientRect().width || 1))) : 0,
           mapa: !!mapa && getComputedStyle(mapa).display !== 'none' && mapa.getClientRects().length > 0,
-          planos: colunas('.planos__lista'), perfis: colunas('.perfis'), cartoes: colunas('.difs--grade'), lados: colunas('.ouvimos__lados'), frentes: colunas('.frente'),
+          planos: colunas('.planos__lista'), perfis: colunas('.perfis'), cartoes: colunas('.difs--grade'), lados: colunas('#depoimento .par'), falas: colunas('#depoimento .depoimentos'), frentes: colunas('.frente'),
         };
       }, largura));
     }
@@ -160,7 +160,7 @@ const CASOS = {
     log(saltos.length ? 'larguras: saltos de tamanho de letra:\n   ' + saltos.join('\n   ') : 'larguras: nenhum salto de tamanho de letra entre larguras vizinhas');
     const trocas = [];
     const ARRANJOS = [['fichas', 'resultados', 'fichas por tela'], ['planos', 'planos', 'lado a lado'], ['perfis', 'para quem', 'perfis lado a lado'],
-      ['cartoes', 'reservas diretas', 'cartões lado a lado'], ['lados', 'problema e solução', 'colunas'], ['frentes', 'frente da plataforma (texto e desenho)', 'colunas']];
+      ['cartoes', 'reservas diretas', 'cartões lado a lado'], ['lados', 'par de problema e solução', 'colunas'], ['falas', 'depoimentos', 'por linha'], ['frentes', 'frente da plataforma (texto e desenho)', 'colunas']];
     for (let i = 1; i < medidas.length; i++) {
       const a = medidas[i - 1], b = medidas[i];
       for (const [chave, nome, unidade] of ARRANJOS) if (a[chave] !== b[chave]) trocas.push(`${nome} ${a[chave]} -> ${b[chave]} ${unidade} em ${b.largura}px`);
