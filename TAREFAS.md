@@ -13,9 +13,11 @@ no navegador ou no aparelho, `operação` é máquina ou conta.
 **Tamanho**: P até 2 horas, M meio dia, G um dia ou mais.
 
 Última atualização: 24/12/2026, quando a seção do problema passou a mostrar um
-problema e uma solução por vez (entraram textos novos na 1.12 e na 1.3). A
-página foi construída em 23/12/2026. **Quase tudo o que sobrou aqui depende de
-uma resposta, de uma aprovação, de um material ou de um aparelho.**
+problema e uma solução por vez (entraram textos novos na 1.12 e na 1.3) e, à
+noite, a página publicada foi medida em nove navegadores (fechou a 1.10, mudaram
+a 0.1, a 0.2 e a 0.3, e entraram a 1.16, a 2.3 e a 2.4). A página foi construída
+em 23/12/2026. **Quase tudo o que sobrou aqui depende de uma resposta, de uma
+aprovação, de um material ou de um aparelho.**
 
 ---
 
@@ -28,24 +30,28 @@ uma resposta, de uma aprovação, de um material ou de um aparelho.**
    página sem origem.
 4. **1.15**: aprovar a tela do financeiro em inglês, que é uma reprodução da
    tela real.
-5. **0.2** e **0.3**: abrir a página no Safari e em celulares de verdade. Nada
-   disso foi visto. O Firefox já tem ferramenta e passou (sobra a **0.1**, que é
-   olhar de gente). No celular, reparar na rolagem (**0.6**).
+5. **0.2** e **0.3**: abrir a página no Safari e em celulares de verdade. Em
+   24/12/2026 ela foi medida em nove navegadores, imitando celular, e passou em
+   todos ([ENTREGA.md](ENTREGA.md), seção 8), mas aparelho de verdade ninguém
+   usou. Do Firefox sobra a **0.1**, que é olhar de gente. No celular, reparar
+   na rolagem (**0.6**).
 6. **1.9**: liberar o ramo `pagina-homio-stay`. Só depois dele vêm a **3.1**, a
    **3.2** e a **3.3**.
-7. **1.10**: publicar na Vercel e dizer o endereço.
+7. **1.16**: decidir quando as mudanças do fim da tarde de 24/12/2026 vão para a
+   `main`. A Vercel publica o que está lá, e a página publicada ainda é a de
+   antes delas.
 
 ## Fase 0. Conferir
 
 | # | Tarefa | Onde | Tam. | Depende de |
 | --- | --- | --- | --- | --- |
-| 0.1 | Abrir a página num Firefox de verdade, com janela, e no Firefox do Android, do topo ao fim. A ferramenta `node scripts/firefox/firefox.cjs` já passou em 23/12/2026 (70 de 70, em 1366 e 390 px, nos dois idiomas), mas ela comanda o Firefox sem janela: falta o olhar de gente, com o mouse e com o dedo. Aproveitar para apagar as sete pastas de perfil que os testes deixaram na pasta temporária do Windows (`puppeteer_dev_firefox_profile-*` e `homio-firefox-teste-*`, cerca de 230 MB) | conferência | P | livre |
-| 0.2 | O mesmo no Safari, num Mac ou num iPhone. Somam-se: a letra do destaque dos títulos e as cores feitas com `color-mix` | conferência | P | um Mac ou iPhone |
-| 0.3 | Abrir a página num iPhone e num Android de verdade, em pé e deitado: o toque nos botões, o arrastar do carrossel e do controle da diária com o dedo, a barra de endereço que encolhe e a letra dos desenhos (no celular a menor tem perto de 9 px) | conferência | P | 1.10, ou o celular na mesma rede do Live Server |
+| 0.1 | Abrir a página num Firefox de verdade, com as extensões de quem usa, e no Firefox do Android, do topo ao fim. Por automação ele já passou: em 23/12/2026 com `node scripts/firefox/firefox.cjs` (70 de 70, em 1366 e 390 px, nos dois idiomas) e em 24/12/2026 com a janela aberta (52 de 52 conferências e 60 quadros por segundo no computador). Falta o olhar de gente, com o mouse e com o dedo. Reparar, girando a roda do mouse depressa, se a página dá pequenos passos para trás (2.3). Aproveitar para apagar as pastas de perfil que os testes deixaram na pasta temporária do Windows (`puppeteer_dev_chrome_profile-*`, `puppeteer_dev_firefox_profile-*` e `homio-firefox-teste-*`: em 24/12/2026 eram 38 pastas, cerca de 1 GB. A medição em nove navegadores não deixa nenhuma, porque apaga o perfil que cria) | conferência | P | livre |
+| 0.2 | Abrir a página no Safari, num Mac ou num iPhone, do topo ao fim. Em 24/12/2026 ela passou no WebKit, que é o motor do Safari, na versão para Windows: a letra do destaque dos títulos, as cores feitas com `color-mix`, a conta e o carrossel funcionaram. Essa versão não diz a velocidade nem desenha o 3D do calendário: reparar nos dois, e no toque. Reparar também se a página dá pequenos passos para trás enquanto se rola: no WebKit de teste ela recua de 2 a 32 px quando um bloco entra na tela, e as tabelas públicas de compatibilidade dizem que o Safari que já chegou aos aparelhos ainda não tem o recurso que causa isso (2.3) | conferência | P | um Mac ou iPhone |
+| 0.3 | Abrir a página num iPhone e num Android de verdade, em pé e deitado: o toque nos botões, o arrastar do carrossel e do controle da diária com o dedo, a barra de endereço que encolhe e a letra dos desenhos (no celular a menor tem perto de 9 px) | conferência | P | livre: a página está em <https://homiostay.vercel.app> (a versão nova, só depois da 1.16) |
 | 0.4 | Ouvir a página com um leitor de tela (NVDA no Windows, VoiceOver no iPhone). Em especial: o preço dos planos (os trechos "R$", "147" e "por mês" são três pedaços separados por espaço: ver se saem como uma frase só), a conta da comissão pelo controle, as dúvidas, os botões dos planos, que avisam ", no checkout, em outra aba", e o botão de idioma | conferência | P | livre |
 | 0.5 | Imprimir a página em papel. O PDF foi gerado e fotografado (13 folhas, todas com tinta); nenhuma folha saiu de uma impressora | conferência | P | livre |
 | 0.6 | Dar folga à rolagem no celular lento, ou decidir que está bom. A medida limpa foi feita na noite de 23/12/2026, com o jogo fechado: em 1440 px a página rola a 60 quadros por segundo, e a versão de antes e a de depois da última mudança medem o mesmo, então a página não ficou mais pesada. Mas `node scripts/varrer/casos.cjs rolagem` (390 px, processador quatro vezes mais lento) fica na beira do critério: de 27 a 30 ms por quadro em média, com cerca de 10% dos quadros acima de 50 ms, ora passando, ora acusando. Quase um terço do tempo vai em layout e estilo. O primeiro passo é ver num celular modesto de verdade (0.3) se a rolagem incomoda; se incomodar, procurar o que refaz o layout durante a rolagem | conferência e site | M | 0.3 |
-| 0.8 | Olhar de gente: o dono do projeto rolar a página inteira no computador e no celular e dizer o que não ficou bom. Em 24/12/2026 veio o primeiro retorno, sobre a seção do problema, que foi refeita em pares de problema e solução ([decisão](decisoes/problema-e-solucao.md)): falta quem pediu ver como ficou. As outras seções ainda esperam esse olhar | conferência | P | livre |
+| 0.8 | Olhar de gente: o dono do projeto rolar a página inteira no computador e no celular e dizer o que não ficou bom. Em 24/12/2026 veio o primeiro retorno, sobre a seção do problema, que foi refeita em pares de problema e solução ([decisão](decisoes/problema-e-solucao.md)): falta quem pediu ver como ficou. As outras seções ainda esperam esse olhar. As fotos da medição em nove navegadores, de 24/12/2026, deixaram uma lista de pontos de acabamento para ele ([ENTREGA.md](ENTREGA.md), seção 8, "Em nove navegadores") | conferência | P | livre |
 
 ## Fase 1. O que o dono do projeto precisa fornecer ou decidir
 
@@ -60,18 +66,20 @@ uma resposta, de uma aprovação, de um material ou de um aparelho.**
 | 1.7 | Decidir se a barra "AURA powered by Homio", que aparece na tela real do financeiro (frente 01 da Plataforma), fica à vista. A tela também tem travessões dentro da imagem. Dá para esconder a barra com um recorte, como já se faz no celular, ou trocar o print (1.6) | decisão | P | livre |
 | 1.8 | Decidir o domínio de exemplo do desenho do site próprio: "suapousada.com.br", e "yourinn.com" no inglês. Os dois podem ser de alguém. A saída segura é um nome que não seja domínio de verdade | decisão | P | livre |
 | 1.9 | **Liberar o ramo `pagina-homio-stay`** no repositório do site da Homio. Enquanto ele não disser que pode, ninguém cria ramo nem envia nada para lá ([decisão](decisoes/site-da-homio.md)). O ramo pode existir antes das aprovações; o que espera por elas (1.1, 1.2 e 1.3) é a página ir ao ar | decisão | P | livre |
-| 1.10 | Publicar a página avulsa na Vercel e dizer o endereço. É dele, com a conta dele. Com o endereço, entram no `<head>` as linhas `og:url` e `og:image` (2.2). O `vercel.json` já deixa a página fora da busca | operação | P | livre |
 | 1.11 | Instalar o Node no computador, versão 20 ou mais nova (nodejs.org, instalador comum). As ferramentas rodaram em 23/12/2026 com um Node portátil numa pasta temporária, que pode sumir. Depois: `npm install --prefix scripts/sonda` e `npm install --prefix scripts/site-novo` | operação | P | livre |
 | 1.12 | Aprovar os textos escritos para esta página, que não estão no site do Aura: a nota do nome anterior junto dos planos, o título das ferramentas, a mensagem pronta do WhatsApp ("Olá! Quero conhecer a Homio Stay."), o rodapé e a página 404. A lista está no fim da seção 7 do [ENTREGA.md](ENTREGA.md). Desde 24/12/2026 entram a legenda "No improviso" e "Com a Homio Stay" e as cinco soluções da seção do problema: o nome da ferramenta e a frase de cada uma, que é a do Aura, encurtada. A tabela com as cinco, e os três pontos a olhar (o par 02 junta duas ferramentas do plano Max, o 03 cita o channel manager, que é adicional, e o 04 responde ao "sócio" com a extranet do proprietário), está em [decisoes/problema-e-solucao.md](decisoes/problema-e-solucao.md) | texto | P | livre |
 | 1.13 | Decidir de que lugar do site da Homio o visitante chega a esta página. Ela entra fora do menu, como as páginas de segmento (ver 3.4) | decisão | P | livre |
 | 1.14 | Decidir o que fazer com a letra pequena dos desenhos das fichas em telas médias. Em 1024 px, com três fichas por vez, o menor rótulo tem 9,4 px, e as setas cobrem cerca de 27 px do primeiro e do último desenho. As saídas: duas fichas por vez até uns 1180 px, ou as setas embaixo da fileira | decisão e site | P | livre |
 | 1.15 | Aprovar a tela do financeiro em inglês. O sistema só existe em português, então a página em inglês mostra uma reprodução da tela real com os textos e os números traduzidos (`assets/telas/financeiro-en-*.webp`, feita por `node scripts/marca/tela-em-ingles.cjs`), com a legenda "System screen, translated". Para ver: abrir o `index.html`, clicar em "EN" e ir até a Plataforma, ou rodar a ferramenta com `--conferir`, que grava as duas telas lado a lado em `.tmp/tela-en/`. Uma escolha a confirmar: a inicial do círculo do usuário passou de "N" para "U" ("User Name"). Se o sistema ganhar inglês, trocar por um print de verdade. Se a reprodução não agradar, a saída é mostrar a tela em português também no inglês | decisão | P | livre |
+| 1.16 | Decidir quando as mudanças do fim da tarde de 24/12/2026 (as cenas dos seis cartões de Reservas diretas, o título "Gerir no improviso cansa." e a conta que começa em R$ 1.000) vão para a `main`. A Vercel publica o que está na `main`: enquanto elas não forem gravadas e enviadas, <https://homiostay.vercel.app> mostra a página de antes. Na cópia desta pasta elas passaram no Chrome, no Firefox e no WebKit ([ENTREGA.md](ENTREGA.md), seção 8) | decisão | P | livre |
 
 ## Fase 2. Na página
 
 | # | Tarefa | Onde | Tam. | Depende de |
 | --- | --- | --- | --- | --- |
-| 2.2 | Pôr no `<head>` do `index.html` as linhas `og:url` e `og:image`, e gravar a imagem com `node scripts/marca/previa-do-link.cjs`. Hoje quem compartilha o link não vê imagem | site | P | 1.10 |
+| 2.2 | Pôr no `<head>` do `index.html` as linhas `og:url` e `og:image`, e gravar a imagem com `node scripts/marca/previa-do-link.cjs`. Hoje quem compartilha o link não vê imagem | site | P | livre: o endereço é <https://homiostay.vercel.app> |
+| 2.3 | Decidir o que fazer com a rolagem que recua no WebKit e, em passos menores, no Firefox. Descendo com a roda do mouse, a página anda de 2 a 32 px para trás quando um bloco entra na tela: é a âncora de rolagem do navegador, que segue o bloco que está entrando ([decisão](decisoes/navegadores.md), "A rolagem que recua sozinha"). Duas saídas foram provadas na página aberta, sem mexer em arquivo: `overflow-anchor: none` no `html` e no `body` tira o recuo e desliga a âncora na página toda, em todos os navegadores; a mesma regra só nos blocos que entram (`[data-revelar]`) também tirou o recuo, no WebKit e no Firefox, e deixa a âncora valendo no que não está dentro deles. Antes de mexer, vale olhar com os olhos, porque a ferramenta mede a posição da rolagem, e não o que se percebe: no Firefox, girando a roda depressa (0.1), e no Safari de verdade (0.2), que pelas tabelas públicas ainda não tem esse recurso nos aparelhos. Depois de mudar o CSS, `node scripts/navegadores/roda.cjs` tem de sair sem recuo nos três motores | decisão e site | P | livre |
+| 2.4 | Segurar "R$" e o número na mesma linha. No WebKit, como Pixel 7, o preço do channel manager se partiu: "Módulo adicional de R$" numa linha e "97 por mês" na outra. O espaço entre "R$" e o número é um espaço comum em todos os preços do `index.html`. Trocar por um espaço que não quebra (`&nbsp;`), ver se o gerador do pacote aceita ([ENTREGA.md](ENTREGA.md), seção 3) e acertar o mesmo texto em `scripts/site-novo/textos.cjs` | site e texto | P | livre |
 
 ## Fase 3. Site da Homio e checkout do Aura
 

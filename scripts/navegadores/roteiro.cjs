@@ -11,6 +11,11 @@
 //   const roteiro = require('./roteiro.cjs');
 //   const resultado = await roteiro.rodar(sessao, { url, aparelho, pastaDasFotos });
 //   const reduzido = await roteiro.rodarReduzido(sessao, { url });
+//   const telas = await roteiro.rodarTelas(sessao, { url, aparelho, pastaDasFotos });
+//
+// rodar() fotografa cada passo e a primeira tela de cada seção. rodarTelas() é
+// outra rodada, mais curta: desce a página de tela em tela, do topo ao rodapé, e
+// fotografa todas, para se ver também o que fica abaixo da primeira tela.
 //
 // Como os quadros são contados: dentro da página, um pedido de quadro
 // (requestAnimationFrame) atrás do outro. É a mesma conta em todo navegador, e
@@ -74,11 +79,15 @@ const INSTALAR = () => {
   })();
   m.grosso = m.relogio >= 4;
 
-  // Leva a seção para o alto da tela, logo abaixo do cabeçalho, sem animação
+  // Leva a seção para o alto da tela, sem animação, com a folga que a página pede para quem chega
+  // por um link (scroll-margin-top). Quase sempre é a altura do cabeçalho. "Para quem é" pede 28 px
+  // a mais: sem eles, a tarja da seção sairia na foto colada no cabeçalho, como nenhum visitante vê
   m.irPara = (id) => {
     const el = document.getElementById(id);
     if (!el) return false;
-    const y = id === 'topo' ? 0 : el.getBoundingClientRect().top + window.scrollY - m.fixo();
+    const pedida = parseFloat(getComputedStyle(el).scrollMarginTop);
+    const folga = pedida > 0 ? pedida : m.fixo();
+    const y = id === 'topo' ? 0 : el.getBoundingClientRect().top + window.scrollY - folga;
     window.scrollTo({ top: Math.max(0, y), left: 0, behavior: 'instant' });
     return true;
   };
@@ -141,10 +150,14 @@ const INSTALAR = () => {
   // animado: um ponto que pulsa 70 px acima da tela, dentro de um calendário que
   // ainda está a 20 px dela, está dentro da regra. A lista de blocos é a do
   // descanso.js. Se ela mudar lá e não aqui, a animação do bloco novo passa a ser
-  // medida pelo próprio elemento, que é a régua mais dura: no máximo acusa à toa
+  // medida pelo próprio elemento, que é a régua mais dura: no máximo acusa à toa.
+  // Fora desses blocos, só a animação sem fim conta como falha. A que tem começo e
+  // fim (a dica de dois toques da seta do carrossel, por exemplo) acaba sozinha em
+  // poucos segundos e não pesa: se tocou com o elemento ainda longe da tela, vai
+  // para a lista das curtas, que vira nota, porque quem estava olhando não viu
   m.BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .extranet__vivo, .plano, .agende__cartao';
   m.animacoes = () => {
-    if (!document.getAnimations) return { rodando: 0, fora: 0, quais: [], nomes: [] };
+    if (!document.getAnimations) return { rodando: 0, fora: 0, quais: [], nomes: [], naBeira: 0, beira: [], curtas: [] };
     const lista = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target);
     const longe = (el) => { const r = el.getBoundingClientRect(); return r.bottom < -50 || r.top > window.innerHeight + 50; };
     const blocos = (el) => {
@@ -152,12 +165,16 @@ const INSTALAR = () => {
       for (let b = el.closest(m.BLOCOS); b; b = b.parentElement && b.parentElement.closest(m.BLOCOS)) achados.push(b);
       return achados.length ? achados : [el];
     };
-    const fora = lista.filter((a) => blocos(a.effect.target).some(longe));
+    // Sem fim é a que repete para sempre. Se o navegador não disser quantas vezes ela repete, conta como sem fim
+    const semFim = (a) => { try { return a.effect.getComputedTiming().iterations === Infinity; } catch (e) { return true; } };
+    const longeDoBloco = lista.filter((a) => blocos(a.effect.target).some(longe));
+    const curtas = longeDoBloco.filter((a) => !semFim(a) && !a.effect.target.closest(m.BLOCOS));
+    const fora = longeDoBloco.filter((a) => !curtas.includes(a));
     // Na beira: o elemento já saiu da tela, e o bloco dele ainda está na folga. Não é defeito, é o custo da folga
-    const beira = lista.filter((a) => !fora.includes(a) && longe(a.effect.target));
+    const beira = lista.filter((a) => !longeDoBloco.includes(a) && longe(a.effect.target));
     const como = (a) => `${a.animationName || a.transitionProperty || 'sem nome'} em ${m.nome(a.effect.target)}`;
     const unicos = (l, n) => [...new Set(l.map(como))].slice(0, n);
-    return { rodando: lista.length, fora: fora.length, quais: unicos(fora, 6), nomes: unicos(lista, 12), naBeira: beira.length, beira: unicos(beira, 4) };
+    return { rodando: lista.length, fora: fora.length, quais: unicos(fora, 6), nomes: unicos(lista, 12), naBeira: beira.length, beira: unicos(beira, 4), curtas: unicos(curtas, 6) };
   };
 
   // O que está à vista e tem entrada (data-revelar): já entrou e ficou inteiro?
@@ -295,15 +312,22 @@ function separarErros(R, sessao) {
   R.erros = R.erros.filter((e) => !casos.some((caso) => caso.padrao.test(e)));
 }
 
-/* ── A rodada completa ───────────────────────────────────────────── */
+// A régua: quantos quadros o navegador desenha por segundo numa página em branco. Roda dentro da página
+const REGUA = () => new Promise((ok) => {
+  let n = 0;
+  const r0 = Date.now();
+  const contar = () => { n++; if (Date.now() - r0 < 1500) requestAnimationFrame(contar); else ok((1000 * n) / (Date.now() - r0)); };
+  requestAnimationFrame(contar);
+});
 
-async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = console.log }) {
+/**
+ * Devolve o medir(nome, fazer, { anim }) de uma rodada: roda fazer(), que devolve
+ * a contagem de quadros feita dentro da página, e guarda a linha no caderno, com
+ * o processador do computador e, se pedido, as animações que rodavam.
+ */
+function medidor(sessao, R, dizer) {
   const { pagina } = sessao;
-  const R = caderno(dizer);
-  R.erros = escutarErros(pagina);
-  const fotografar = !!pastaDasFotos;
-
-  const medir = async (nome, fazer, { anim = false } = {}) => {
+  return async (nome, fazer, { anim = false } = {}) => {
     const antes = cpu();
     const animacoes = anim ? await pagina.evaluate(() => window.__m.animacoes()) : null;
     if (sessao.rastro) await sessao.rastro.comecar();
@@ -321,6 +345,7 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
       animacoes: animacoes ? animacoes.nomes : [],
       foraDaTela: animacoes && animacoes.fora ? animacoes.quais : [],
       naBeira: animacoes && animacoes.naBeira ? { quantas: animacoes.naBeira, quais: animacoes.beira } : null,
+      curtas: animacoes && animacoes.curtas ? animacoes.curtas : [],
       maquina: ocupacao(antes, cpu()),
       grosso: !!r.grosso,
     };
@@ -328,6 +353,43 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     dizer(`    quadros  ${nome.padEnd(46)} ${String(Math.round(linha.qps)).padStart(3)} qps${linha.lentos === null ? '' : `, ${Math.round(linha.lentos)}% lentos, pior ${Math.round(linha.pior)} ms`}${linha.imagens === null ? '' : `, ${linha.imagens} imagens/s`}${linha.anim ? `, anim ${linha.anim}` : ''}, máq. ${linha.maquina}%`);
     return r;
   };
+}
+
+/**
+ * Fecha a conta das animações de uma rodada, pelo que cada medida guardou.
+ * Falha: animação rodando com o bloco dela longe da tela, que é o que a página
+ * promete não deixar. Notas: a que segue rodando na folga de 50 px, e o movimento
+ * curto, com começo e fim, que tocou com o elemento ainda fora da tela.
+ * `limite` é quantas linhas da nota da folga vão para o relatório.
+ */
+function conferirAnimacoes(R, oQue, limite = Infinity) {
+  const fora = R.quadros.filter((q) => q.foraDaTela.length);
+  R.conferir(fora.length === 0, oQue, fora.length ? fora.map((q) => `${q.nome}: ${q.foraDaTela.join('; ')}`).slice(0, 5) : undefined);
+  const beira = R.quadros.filter((q) => q.naBeira);
+  if (beira.length) R.nota('animações que seguem rodando com o elemento já fora da tela, porque o bloco delas ainda está na folga de 50 px que a página usa', beira.map((q) => `${q.nome}: ${q.naBeira.quantas} (${q.naBeira.quais.join('; ')})${q.imagens === null ? '' : `, ${q.imagens} imagens por segundo`}`).slice(0, limite));
+  R.curtas = R.quadros.filter((q) => q.curtas && q.curtas.length).map((q) => `${q.nome}: ${q.curtas.join('; ')}`);
+  if (R.curtas.length) R.nota('movimento curto, com começo e fim, que tocou com o elemento ainda fora da tela. Não entra na conferência acima, que trata das animações que não param sozinhas: este acaba em poucos segundos e não pesa. Fica anotado porque quem estava olhando não viu', R.curtas.slice(0, 8));
+}
+
+/** Devolve o foto(nome, legenda) de uma rodada: fotografa a tela e guarda o arquivo no caderno. Sem pasta, não faz nada. */
+function fotografo(pagina, R, pastaDasFotos) {
+  let fotos = 0;
+  return async (nome, legenda) => {
+    if (!pastaDasFotos) return;
+    const arquivo = path.join(pastaDasFotos, `${String(++fotos).padStart(2, '0')}-${nome}.jpg`);
+    try { await pagina.screenshot({ path: arquivo, type: 'jpeg', quality: 72 }); R.fotos.push({ arquivo, legenda: legenda || nome }); } catch (e) { R.nota(`não deu para fotografar "${nome}"`, e.message.split('\n')[0]); }
+  };
+}
+
+/* ── A rodada completa ───────────────────────────────────────────── */
+
+async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = console.log }) {
+  const { pagina } = sessao;
+  const R = caderno(dizer);
+  R.erros = escutarErros(pagina);
+  const fotografar = !!pastaDasFotos;
+  const medir = medidor(sessao, R, dizer);
+  const foto = fotografo(pagina, R, pastaDasFotos);
   // Uma medida que corre enquanto se faz alguma coisa de fora (clicar, arrastar, mover o mouse)
   const medirDurante = (nome, ms, agir, opcoes) => medir(nome, async () => {
     const contando = pagina.evaluate((ms) => window.__m.medir(ms), ms);
@@ -336,13 +398,6 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     await agir();
     return contando;
   }, opcoes);
-
-  let fotos = 0;
-  const foto = async (nome, legenda) => {
-    if (!fotografar) return;
-    const arquivo = path.join(pastaDasFotos, `${String(++fotos).padStart(2, '0')}-${nome}.jpg`);
-    try { await pagina.screenshot({ path: arquivo, type: 'jpeg', quality: 72 }); R.fotos.push({ arquivo, legenda: legenda || nome }); } catch (e) { R.nota(`não deu para fotografar "${nome}"`, e.message.split('\n')[0]); }
-  };
 
   // Num celular de verdade não há ponteiro de mouse. Em tela de toque o roteiro só
   // usa o mouse quando o navegador não sabe tocar ou arrastar com o dedo por
@@ -403,13 +458,7 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
 
   /* A régua: quantos quadros este navegador desenha numa página em branco */
   await pagina.goto('about:blank').catch(() => {});
-  const regua = await pagina.evaluate(() => new Promise((ok) => {
-    let n = 0;
-    const r0 = Date.now();
-    const contar = () => { n++; if (Date.now() - r0 < 1500) requestAnimationFrame(contar); else ok((1000 * n) / (Date.now() - r0)); };
-    requestAnimationFrame(contar);
-  }));
-  R.regua = Math.round(regua);
+  R.regua = Math.round(await pagina.evaluate(REGUA));
   dizer(`  régua: numa página em branco, ${R.regua} quadros por segundo`);
 
   let base = null;
@@ -529,7 +578,31 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
       };
     });
     R.nota('a rolagem', `${Math.round(r.alto)} px em ${(r.ms / 1000).toFixed(1).replace('.', ',')} s`);
-    R.conferir(fim.quantas === 0, `depois de rolar até o fim, as ${fim.total} entradas da página aconteceram`, fim.quantas ? fim.semEntrar : undefined);
+    if (fim.quantas === 0) {
+      R.conferir(true, `depois de rolar até o fim, as ${fim.total} entradas da página aconteceram`);
+    } else {
+      // Com poucos quadros por segundo, a rolagem corrida salta um bloco inteiro entre um
+      // quadro e o seguinte: ele não chega a aparecer na tela, e a página não tem por que
+      // fazê-lo entrar. Isso é do navegador (ou da máquina ocupada), e já aparece nos
+      // quadros por segundo. O que cabe à página se vê tela por tela, de meia em meia
+      // altura, com dois quadros de parada em cada uma: assim todo bloco aparece, e o
+      // que não entrar é defeito dela
+      const depois = await pagina.evaluate(async () => {
+        const m = window.__m;
+        const fundo = document.documentElement.scrollHeight - window.innerHeight;
+        const meia = Math.max(120, window.innerHeight * 0.5);
+        for (let y = 0; y < fundo + meia; y += meia) {
+          window.scrollTo({ top: Math.min(y, fundo), left: 0, behavior: 'instant' });
+          await m.quadro(); await m.quadro(); await m.pausa(200);
+        }
+        await m.pausa(1300);
+        const semEntrar = [...document.querySelectorAll('[data-revelar]:not(.visivel)')].map((el) => m.nome(el));
+        return { semEntrar: semEntrar.slice(0, 8), quantas: semEntrar.length };
+      });
+      R.conferir(depois.quantas === 0, `depois de rolar até o fim, as ${fim.total} entradas da página aconteceram`, depois.quantas
+        ? depois.semEntrar
+        : `na rolagem corrida, a ${Math.round(r.qps)} quadros por segundo, ${fim.quantas} blocos passaram sem aparecer em nenhum quadro; tela por tela, todos entraram`);
+    }
     if (fim.botao) R.conferir(fim.botao.mostrar && fim.botao.lido >= 0.97, 'no fim da página o botão de voltar ao topo está à vista, com o anel de leitura cheio', fim.botao);
 
     // Com o dedo, como quem lê no celular: doze passadas de baixo para cima, uma atrás da outra.
@@ -550,6 +623,17 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
       const y = await pagina.evaluate(() => Math.round(window.scrollY));
       const pedido = PASSADAS * (de - ate);
       R.conferir(y >= pedido * 0.7, 'a rolagem com o dedo desce a página', `${PASSADAS} passadas de ${de - ate} px: desceu ${y} px em ${segundos.toFixed(1).replace('.', ',')} s`);
+      // Solto o dedo, a página segue rolando por inércia. Um toque dado nessa hora só
+      // para a rolagem, e não aciona o botão: é assim em qualquer celular. O passo
+      // seguinte toca num botão, e por isso se espera a página parar. Sem esta espera,
+      // o toque em "Conhecer os planos" se perdeu no iPhone 14 Pro Max (24/12/2026)
+      let antes = -1;
+      for (const t0 = Date.now(); Date.now() - t0 < 5000;) {
+        const agora = await pagina.evaluate(() => Math.round(window.scrollY));
+        if (agora === antes) break;
+        antes = agora;
+        await esperar(300);
+      }
     }
   });
 
@@ -641,22 +725,31 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
       ota: document.querySelector('.conta__ota').textContent.trim(),
     }));
 
-    await medirDurante('conta da comissão, os valores correndo', 1800, () => pagina.evaluate(() => {
+    // O menor e o maior valor do controle saem do HTML: a página já teve o controle
+    // de 150 a 2000 e de 150 a 4000, e o roteiro serve às duas
+    const faixa = await pagina.evaluate(() => { const f = document.getElementById('conta-diaria'); return { min: Number(f.min), max: Number(f.max), passo: Number(f.step) || 1 }; });
+    const curso = faixa.max - faixa.min;
+    // Um valor no alto do controle, que não é o do HTML (1500, quando o controle vai de 150 a 2000)
+    const alto = Math.round((faixa.min + curso * 0.73) / faixa.passo) * faixa.passo;
+    // A agência fica com 15% da diária, arredondados para o real, e o dono com o resto (interface/conta.js)
+    const agencia = Math.round(faixa.min * 0.15);
+
+    await medirDurante('conta da comissão, os valores correndo', 1800, () => pagina.evaluate((alto) => {
       const f = document.getElementById('conta-diaria');
-      f.value = '1500';
+      f.value = String(alto);
       f.dispatchEvent(new Event('input', { bubbles: true }));
-    }));
-    let c = await ate(lida, (v) => v.diaria === reais(1500), 7000);
-    R.conferir(c.chegou, `a conta: com a diária em 1500, o valor corre até "${reais(1500)}"`, { ...c.visto, levou: `${(1.8 + c.ms / 1000).toFixed(1).replace('.', ',')} s` });
+    }, alto));
+    let c = await ate(lida, (v) => v.diaria === reais(alto), 7000);
+    R.conferir(c.chegou, `a conta: com a diária em ${alto}, o valor corre até "${reais(alto)}"`, { ...c.visto, levou: `${(1.8 + c.ms / 1000).toFixed(1).replace('.', ',')} s` });
 
     // Pelo teclado, com o foco no controle: End vai ao máximo e Home ao mínimo
     await pagina.evaluate(() => document.getElementById('conta-diaria').focus({ preventScroll: true }));
     await pagina.keyboard.press('End');
-    c = await ate(lida, (v) => v.diaria === reais(2000), 7000);
-    R.conferir(c.chegou && c.visto.valor === '2000', `pelo teclado, a tecla End leva a diária a "${reais(2000)}"`, c.visto);
+    c = await ate(lida, (v) => v.diaria === reais(faixa.max), 7000);
+    R.conferir(c.chegou && c.visto.valor === String(faixa.max), `pelo teclado, a tecla End leva a diária a "${reais(faixa.max)}"`, c.visto);
     await pagina.keyboard.press('Home');
-    c = await ate(lida, (v) => v.diaria === reais(150) && v.voce === reais(127) && v.ota === reais(23), 7000);
-    R.conferir(c.chegou, `a tecla Home leva a "${reais(150)}", com ${reais(127)} para o dono e ${reais(23)} para a agência`, c.visto);
+    c = await ate(lida, (v) => v.diaria === reais(faixa.min) && v.voce === reais(faixa.min - agencia) && v.ota === reais(agencia), 7000);
+    R.conferir(c.chegou, `a tecla Home leva a "${reais(faixa.min)}", com ${reais(faixa.min - agencia)} para o dono e ${reais(agencia)} para a agência`, c.visto);
 
     // Arrastando o botão do controle, do começo até uns 60% do trilho
     const trilho = await pagina.evaluate(() => {
@@ -666,7 +759,13 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     await medirDurante('conta da comissão, arrastando o controle', 1500, () => arrastar(trilho.x + 13, trilho.y, trilho.x + trilho.w * 0.6, trilho.y, 500));
     await esperar(900);
     c = await lida();
-    R.conferir(Number(c.valor) > 700 && Number(c.valor) < 1700, `arrastar o botão do controle (${comoArrasta}) muda a diária`, c);
+    // Solto a 60% do trilho, o botão para entre 30% e 84% do curso (de 700 a 1700, quando o controle vai de 150 a 2000)
+    R.conferir(Number(c.valor) > faixa.min + curso * 0.3 && Number(c.valor) < faixa.min + curso * 0.84, `arrastar o botão do controle (${comoArrasta}) muda a diária`, c);
+    // A foto espera os três valores pararem no que o controle diz: tirada com a contagem ainda
+    // correndo, mostra um número um passo antes do fim, e isso já foi lido como defeito
+    const soltou = Number(c.valor);
+    const parada = await ate(lida, (v) => v.diaria === reais(soltou) && v.ota === reais(Math.round(soltou * 0.15)) && v.voce === reais(soltou - Math.round(soltou * 0.15)), 4000);
+    if (!parada.chegou) R.nota('4 s depois de soltar o controle, os valores da conta ainda não tinham parado no que ele diz', parada.visto);
     await foto('conta', 'conta da comissão, depois de arrastar');
   });
 
@@ -731,10 +830,16 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     await tirarMouse();
     await esperar(2200);
     const a = await pagina.evaluate(() => window.__m.fichas());
-    await medir('carrossel, andando sozinho', () => pagina.evaluate(() => window.__m.medir(3000)), { anim: true });
+    const andando = await medir('carrossel, andando sozinho', () => pagina.evaluate(() => window.__m.medir(3000)), { anim: true });
     const b = await pagina.evaluate(() => ({ fichas: window.__m.fichas(), passo: window.__m.passo() }));
     const sozinho = await pagina.evaluate((p) => window.__m.andou(p.a, p.b), { a, b: b.fichas });
-    if (!base.reduzir) R.conferir(sozinho > 20, 'o carrossel anda sozinho', `${Math.round(sozinho)} px em 3 s (uma ficha tem ${b.passo} px)`);
+    // Em 3 s a fileira anda mais de 20 px. Só que ela ganha velocidade quadro a quadro, e cada
+    // quadro conta no máximo 0,05 s (interface/vitrine.js, para não dar salto depois de uma pausa):
+    // navegador que desenha menos de 20 quadros por segundo a vê andar mais devagar que o relógio,
+    // de propósito. O piso desce junto, e nunca a zero: fileira parada continua sendo falha
+    const lento = andando.qps < 20;
+    const piso = lento ? Math.max(4, andando.qps) : 20;
+    if (!base.reduzir) R.conferir(sozinho > piso, 'o carrossel anda sozinho', `${Math.round(sozinho)} px em 3 s (uma ficha tem ${b.passo} px)${lento ? `. A ${Math.round(andando.qps)} quadros por segundo o piso é de ${Math.round(piso)} px, e não de 20: a fileira conta no máximo 0,05 s por quadro` : ''}`);
 
     const setas = await pagina.evaluate(() => [...document.querySelectorAll('#resultados [data-passar]')].map((s) => {
       const c = s.getBoundingClientRect();
@@ -802,6 +907,7 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
       await pagina.hover('.cabecalho__produto');
       const abriu = await ate(() => pagina.evaluate(() => document.querySelector('.cabecalho__produto').classList.contains('aberto')), (v) => v === true, 2500);
       R.conferir(abriu.chegou, 'com o mouse em "Produto", o submenu do cabeçalho abre', `levou ${abriu.ms} ms`);
+      await esperar(450); // o painel leva 0,2 s para aparecer e a seta, 0,3 s: a foto é do submenu já aberto, e não no meio do caminho
       await foto('submenu', 'submenu do cabeçalho');
       await pagina.mouse.move(Math.round(aparelho.largura / 2), Math.round(aparelho.altura * 0.8));
       const fechou = await ate(() => pagina.evaluate(() => document.querySelector('.cabecalho__produto').classList.contains('aberto')), (v) => v === false, 2500);
@@ -903,10 +1009,118 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
 
   separarErros(R, sessao);
   R.conferir(R.erros.length === 0, 'nenhum erro de JavaScript e nenhum arquivo que não carregou, do começo ao fim', R.erros.length ? R.erros.slice(0, 8) : undefined);
-  const fora = R.quadros.filter((q) => q.foraDaTela.length);
-  R.conferir(fora.length === 0, 'nenhuma animação rodando fora da tela', fora.length ? fora.map((q) => `${q.nome}: ${q.foraDaTela.join('; ')}`).slice(0, 5) : undefined);
-  const beira = R.quadros.filter((q) => q.naBeira);
-  if (beira.length) R.nota('animações que seguem rodando com o elemento já fora da tela, porque o bloco delas ainda está na folga de 50 px que a página usa', beira.map((q) => `${q.nome}: ${q.naBeira.quantas} (${q.naBeira.quais.join('; ')})${q.imagens === null ? '' : `, ${q.imagens} imagens por segundo`}`));
+  conferirAnimacoes(R, 'nenhuma animação rodando fora da tela');
+  return R;
+}
+
+/* ── A página inteira, tela por tela ─────────────────────────────── */
+
+// A rodada completa fotografa cada passo e a primeira tela de cada seção. Num
+// celular a página passa de 15.000 px, e mais da metade dela fica sem foto: os
+// depoimentos, o segundo e o terceiro plano, os cartões de baixo, o rodapé. Esta
+// rodada desce do topo ao rodapé parando de tela em tela. Em cada parada conta os
+// quadros na chegada, espera o que está à vista terminar de entrar, conta os
+// quadros com a tela parada e fotografa. Não usa nada da página: só rola.
+async function rodarTelas(sessao, { url, aparelho, pastaDasFotos = '', dizer = console.log }) {
+  const { pagina } = sessao;
+  const R = caderno(dizer);
+  R.erros = escutarErros(pagina);
+  const medir = medidor(sessao, R, dizer);
+  const foto = fotografo(pagina, R, pastaDasFotos);
+  try {
+    await pagina.goto('about:blank').catch(() => {});
+    R.regua = Math.round(await pagina.evaluate(REGUA));
+    dizer(`  régua: numa página em branco, ${R.regua} quadros por segundo`);
+
+    dizer('  Abertura');
+    const resposta = await pagina.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    R.estado = resposta ? resposta.status() : 0;
+    await instalar(pagina);
+    await ate(() => pagina.evaluate(() => document.readyState === 'complete' && window.homioPronto === true && document.documentElement.classList.contains('pronto')), (v) => v === true, 20000);
+    await pagina.evaluate(() => Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 12000))]).then(() => true));
+    await esperar(600);
+    await ate(() => pagina.evaluate(() => { const t = document.querySelector('.hero h1'); return t ? parseFloat(getComputedStyle(t).opacity) : 1; }), (v) => v > 0.99, 8000);
+    const base = await pagina.evaluate(() => {
+      const raiz = document.documentElement;
+      return {
+        pronto: window.homioPronto === true, js: raiz.classList.contains('js'), classePronto: raiz.classList.contains('pronto'),
+        lang: raiz.lang, janela: `${window.innerWidth} x ${window.innerHeight}`, larguraJanela: window.innerWidth, alturaJanela: window.innerHeight,
+        largura: raiz.clientWidth, rolavel: raiz.scrollWidth, altura: raiz.scrollHeight, fixo: window.__m.fixo(),
+        densidade: window.devicePixelRatio, relogio: window.__m.relogio, grosso: window.__m.grosso,
+        reduzir: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        entradas: document.querySelectorAll('[data-revelar]').length,
+      };
+    });
+    R.base = base;
+    R.conferir(R.estado === 200, 'a página respondeu 200', R.estado);
+    R.conferir(base.pronto && base.js && base.classePronto, 'o sistema de interface ligou (homioPronto, classes "js" e "pronto")', { homioPronto: base.pronto, js: base.js, pronto: base.classePronto });
+    R.conferir(base.larguraJanela === aparelho.largura, `a página tem a largura do aparelho (${aparelho.largura} px)`, base.janela);
+    if (base.grosso) R.nota('o relógio que a página enxerga anda aos saltos', `de ${Math.round(base.relogio * 10) / 10} em ${Math.round(base.relogio * 10) / 10} ms: os quadros foram contados pela quantidade no intervalo`);
+
+    // De uma parada para a seguinte anda-se nove décimos do que a tela mostra abaixo do cabeçalho:
+    // o fim de uma foto aparece de novo no começo da outra, e nada fica sem foto
+    const avanco = Math.max(200, Math.round((base.alturaJanela - base.fixo) * 0.9));
+    R.nota('como a página é percorrida', `página de ${base.altura} px, tela de ${base.alturaJanela} px, cabeçalho de ${Math.round(base.fixo)} px: uma parada a cada ${avanco} px`);
+
+    dizer('  Do topo ao rodapé');
+    const atrasadas = [];
+    const largas = [];
+    const desvios = [];
+    let y = 0;
+    let n = 0;
+    for (;;) {
+      n++;
+      // Onde esta parada cai: a seção que vai ficar no meio da tela. O fundo da página é lido de
+      // novo a cada volta, porque a altura dela muda um pouco quando um bloco entra
+      const onde = await pagina.evaluate((y) => {
+        const fundo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const alvo = Math.min(y, fundo);
+        const meio = alvo + window.innerHeight / 2;
+        let secao = '';
+        document.querySelectorAll('main section[id], footer').forEach((s) => {
+          const c = s.getBoundingClientRect();
+          const alto = c.top + window.scrollY;
+          if (c.height > 0 && alto <= meio && alto + c.height > meio) secao = s.id || 'rodape';
+        });
+        return { y: Math.round(alvo), fundo: Math.round(fundo), secao: secao || 'entre-secoes' };
+      }, y);
+      const nome = `tela ${String(n).padStart(2, '0')}, ${onde.secao}`;
+      await medir(`${nome}, chegando`, () => pagina.evaluate((y) => { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); return window.__m.medir(1200); }, onde.y));
+      const e = await ate(() => pagina.evaluate(() => window.__m.entradas()), (v) => v.quantas === 0, 6000);
+      if (!e.chegou) atrasadas.push(`${nome}: ${e.visto ? e.visto.faltam.join('; ') : 'a página não respondeu'}`);
+      await esperar(300);
+      await medir(`${nome}, parada`, () => pagina.evaluate(() => window.__m.medir(1200)), { anim: true });
+      // A largura e a rolagem, lidas logo antes da foto. A ferramenta rolou até onde.y e não mexeu
+      // mais: se a página está em outro ponto, quem moveu foi o navegador ou a página, e a foto desta
+      // parada mostra outro trecho. Visto no WebKit, que recua a rolagem quando um bloco entra na tela
+      const agora = await pagina.evaluate(() => ({ sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth, y: Math.round(window.scrollY) }));
+      if (agora.sobra > 0) largas.push(`${nome}: ${agora.sobra} px`);
+      if (Math.abs(agora.y - onde.y) > 2) desvios.push(`${nome}: pedida a ${onde.y} px do alto, estava a ${agora.y} px na hora da foto (${agora.y < onde.y ? `${onde.y - agora.y} px acima` : `${agora.y - onde.y} px abaixo`})`);
+      await foto(onde.secao, `${nome}, a ${onde.y} px do alto`);
+      if (onde.y >= onde.fundo - 2 || n >= 90) break;
+      y = Math.min(onde.fundo, onde.y + avanco);
+    }
+    R.paradas = n;
+    R.avanco = avanco;
+
+    // Não entra nas conferências: é do encontro do navegador com a página, e não da rodada. Fica em
+    // nota, para quem compara as fotos, e vai para o resumo. O roda.cjs conta esses recuos com a roda
+    R.desvios = desvios;
+    if (desvios.length) R.nota('a página não ficou onde a rolagem foi pedida, e a foto dessas paradas mostra outro trecho. A ferramenta rola e não mexe mais: quem moveu foi o navegador ou a página. Para contar os recuos com a roda do mouse: node scripts/navegadores/roda.cjs', desvios.slice(0, 8));
+
+    R.conferir(atrasadas.length === 0, `nas ${n} paradas, o que estava à vista terminou de entrar`, atrasadas.length ? atrasadas.slice(0, 6) : undefined);
+    R.conferir(largas.length === 0, `em nenhuma das ${n} paradas a página passa da largura da tela`, largas.length ? largas.slice(0, 6) : undefined);
+    const fim = await pagina.evaluate(() => {
+      const semEntrar = [...document.querySelectorAll('[data-revelar]:not(.visivel)')].map((el) => window.__m.nome(el));
+      return { total: document.querySelectorAll('[data-revelar]').length, semEntrar: semEntrar.slice(0, 8), quantas: semEntrar.length };
+    });
+    R.conferir(fim.quantas === 0, `vista tela por tela, a página fez as ${fim.total} entradas dela`, fim.quantas ? fim.semEntrar : undefined);
+    separarErros(R, sessao);
+    R.conferir(R.erros.length === 0, 'nenhum erro de JavaScript e nenhum arquivo que não carregou, da primeira à última tela', R.erros.length ? R.erros.slice(0, 8) : undefined);
+    conferirAnimacoes(R, 'nenhuma animação rodando fora da tela, em nenhuma parada', 8);
+  } catch (e) {
+    R.conferir(false, 'a rodada tela por tela chegou ao fim', String(e && e.message ? e.message : e).split('\n')[0]);
+  }
   return R;
 }
 
@@ -936,6 +1150,13 @@ async function rodarReduzido(sessao, { url, dizer = console.log }) {
         sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
+    if (!v.reduzir && sessao.escondeReduzir) {
+      // Navegador que esconde esse pedido da página de propósito (a receita dele diz qual e por quê):
+      // não há o que conferir, e não conta como falha. Fica dito, para quem lê o resumo
+      R.naoRepassa = true;
+      R.nota(`este navegador não repassa à página o pedido de "reduzir movimento": ${sessao.escondeReduzir}`);
+      return R;
+    }
     R.conferir(v.reduzir, 'o navegador diz à página que o visitante pediu "reduzir movimento"', v.reduzir);
     if (!v.reduzir) {
       // Sem a preferência chegar à página, ela se comporta como na rodada normal: o resto desta rodada não diria nada
@@ -965,4 +1186,4 @@ async function rodarReduzido(sessao, { url, dizer = console.log }) {
   return R;
 }
 
-module.exports = { SECOES, cpu, ocupacao, rodar, rodarReduzido };
+module.exports = { SECOES, cpu, ocupacao, rodar, rodarReduzido, rodarTelas };

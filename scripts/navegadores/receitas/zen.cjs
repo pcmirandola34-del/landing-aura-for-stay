@@ -234,7 +234,10 @@ module.exports = {
 
   // Conferido em 24/12/2026 com o Zen 1.28b, sem janela, em 390 x 844: a página
   // abriu inteira, sem erro, e desenhou 120 quadros em 1983 ms. Não precisou de
-  // argumento nem de preferência a mais. Com janela não foi conferido.
+  // argumento nem de preferência a mais. Com janela (--janela), no mesmo dia e no
+  // tamanho de computador: 52 conferências certas de 52, 59 quadros por segundo
+  // rolando a página e 60 no calendário com o mouse e no carrossel, também sem
+  // preferência a mais.
   semJanela: true,
   args: [],
   prefs: {},
@@ -242,7 +245,7 @@ module.exports = {
     'O motor tem de chamar receita.antesDeAbrir(puppeteer()) antes de abrir o Zen. Sem isso o Zen não abre pelo Puppeteer 23: ele se apresenta com o nome "zen", o Puppeteer não o trata como Firefox e pede eventos do Chrome, que o Zen recusa (erro "Module cdp does not exist").',
     'A versão que o Zen informa à automação é a dele (zen/1.28b). A do Firefox em que ele se baseia fica no receita.json da pasta dele (campo firefox) e aparece no User-Agent da página (Firefox/162.0).',
     'O Zen abre com 3 abas dele. A aba pedida pela automação é a quarta, e veio com o tamanho pedido.',
-    'Sem janela, o Zen pula sozinho a tela de boas-vindas. Com janela e perfil novo, o código dele mostra essa tela, que esconde a página: nesse caso, passar a preferência zen.welcome-screen.seen com true. Com janela não foi conferido.',
+    'Sem janela, o Zen pula sozinho a tela de boas-vindas. Com janela e perfil novo, o código dele mostra essa tela por cima da página. Na medida com janela de 24/12/2026 a página respondeu a tudo e desenhou a 59 quadros por segundo na rolagem e a 60 no calendário com o mouse e no carrossel, sem preferência a mais. As fotos da medição são só da página: não mostram se a tela de boas-vindas ficou por cima dela na janela. Se ela atrapalhar, passar a preferência zen.welcome-screen.seen com true.',
     'O Zen demora a sair: nas duas vezes medidas não saiu nos 5 s que o Puppeteer espera depois do pedido de fechar. Por isso o motor (motores/gecko.cjs) cria ele mesmo o perfil, espera o Zen sair de verdade e só então apaga o perfil. Com o perfil temporário do Puppeteer, a pasta ficava para trás e a limpeza soltava um erro de arquivo ocupado que derrubava a ferramenta.',
     'Só de rodar, mesmo com perfil temporário, o Zen escreve fora da pasta dele: o atalho Zen.lnk no menu Iniciar do usuário, criado de novo a cada abertura (a medição apaga depois de cada rodada), a chave HKCU\\Software\\Mozilla\\Zen no registro, as pastas vazias %APPDATA%\\zen e %LOCALAPPDATA%\\zen e arquivos de controle em C:\\ProgramData\\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38. Apagar a pasta dos navegadores não desfaz isso. O segundo atalho, o da navegação privativa (que saía com o nome quebrado, "{-brand-shortcut-name} Private Browsing.lnk"), deixou de ser criado com a preferência browser.privacySegmentation.createdShortcut, que o motor passa: visto em 24/12/2026.',
     'As preferências de fábrica do Zen mudam a rolagem em relação ao Firefox: o passo da roda do mouse é o dobro (mousewheel.default.delta_multiplier_y = 200) e a rolagem suave usa outra física (general.smoothScroll.msdPhysics). Pesa em medida feita com a roda.',

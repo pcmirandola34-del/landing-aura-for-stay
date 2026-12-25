@@ -187,7 +187,7 @@ module.exports = {
   notas: [
     'A medição abre o Vivaldi com a interface própria dele desligada (argumento --disable-vivaldi). No Vivaldi a interface (abas, barra de endereço, painéis) é ela mesma uma página, e a aba do site fica dentro dela, sem poder passar do tamanho da janela: com a interface ligada, a foto da página inteira sai repetida em faixas. Quem desenha o site é o mesmo motor nos dois casos, o Chromium que vem dentro do Vivaldi.',
     'Fica de fora o que a interface do Vivaldi gasta do processador. Na prova de 24/12/2026, numa rodada só e com o computador ocupado, num celular de 390 por 844, a página fez 1 e depois 27 quadros nos dois primeiros períodos de 2 segundos com a interface ligada, contra 70 e 118 com ela desligada. Depois de uns 4 segundos as duas ficaram em 60 quadros por segundo.',
-    'A versão que o relatório mostra é a do Chromium de dentro do Vivaldi (156 no Vivaldi 8.3), e não a do Vivaldi. O User-Agent diz Chrome e não cita o Vivaldi.',
+    'O relatório traz duas versões: ao lado do nome do navegador, a do próprio Vivaldi (8.3 em 24/12/2026), e na linha que começa com "Chromium", a do Chromium que vem dentro dele (156 na mesma data, três versões atrás do Chrome medido no mesmo dia). O User-Agent diz Chrome e não cita o Vivaldi.',
     'A cópia não se atualiza sozinha, porque não leva o programa de atualização: a versão medida é a do dia em que foi baixada. Para trocar pela versão nova: node scripts/navegadores/baixar.cjs vivaldi --de-novo.',
     'Fora da pasta, o Vivaldi só deixa anotações de estado no registro do usuário, em HKCU\\Software\\Vivaldi, como o Chrome deixa na chave dele. Não houve instalação, atalho, tarefa agendada nem troca do navegador padrão.',
   ],

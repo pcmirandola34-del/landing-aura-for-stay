@@ -42,7 +42,8 @@
 // EM QUE PONTO ESTÁ (24/12/2026). Baixar, conferir e desempacotar funcionam, do
 // zero. O LibreWolf abre sem janela, obedece à automação e carrega a página. A
 // armadilha dele é a primeira navegação de um perfil novo, que fica presa para
-// sempre: ver depoisDeAbrir, mais abaixo, que é quem a contorna.
+// sempre: ver depoisDeAbrir, mais abaixo, que é quem a contorna. Ele também
+// esconde da página o pedido de "reduzir movimento": ver escondeReduzirMovimento.
 
 const crypto = require('crypto');
 const fs = require('fs');
@@ -220,8 +221,8 @@ module.exports = {
   },
 
   /**
-   * O que o motor chama logo depois de abrir, antes de criar a aba da página:
-   * await receita.depoisDeAbrir(navegador).
+   * O que o motor chama logo depois de abrir, com a aba da página já criada:
+   * await receita.depoisDeAbrir(navegador, pagina).
    *
    * O motivo. O LibreWolf baixa e instala sozinho o bloqueador uBlock Origin em
    * todo perfil novo (distribution/policies.json). Enquanto o bloqueador carrega
@@ -237,11 +238,18 @@ module.exports = {
    * de o navegador abrir.
    *
    * O que a função faz: gasta essa primeira navegação num endereço servido aqui
-   * mesmo, na aba que o navegador já abre sozinho, e tenta de novo de 4 em 4 s até
-   * uma passar. Depois devolve a aba em branco. Não cria nem fecha aba. Devolve
-   * quanto esperou, em ms, e para com erro se nenhuma tentativa passar no prazo.
+   * mesmo, na aba que o motor já criou para a página, e tenta de novo de 4 em 4 s
+   * até uma passar. Depois devolve a aba em branco. Não cria nem fecha aba: pedir
+   * uma aba nova depois de uma navegação presa trava o LibreWolf (o pedido de aba
+   * ficou 120 s e 180 s sem resposta, nas duas vezes em que aconteceu). Por isso o
+   * motor cria a aba antes e a entrega aqui. Devolve quanto esperou, em ms, e para
+   * com erro se nenhuma tentativa passar no prazo.
+   *
+   * Conferido em 24/12/2026, na medição da página publicada como Pixel 7: a
+   * espera foi de 5 s na rodada normal, e a página abriu e passou em 52 de 52
+   * conferências.
    */
-  async depoisDeAbrir(navegador, prazo = PRAZO_DA_REDE) {
+  async depoisDeAbrir(navegador, pagina, prazo = PRAZO_DA_REDE) {
     const servidor = http.createServer((pedido, resposta) => {
       resposta.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       resposta.end('<!doctype html><title>pronto</title>');
@@ -249,7 +257,7 @@ module.exports = {
     await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
     const comeco = Date.now();
     try {
-      const [aba] = await navegador.pages();
+      const aba = pagina || (await navegador.pages())[0];
       for (;;) {
         try {
           await aba.goto(`http://127.0.0.1:${servidor.address().port}/`, { waitUntil: 'load', timeout: CADA_TENTATIVA });
@@ -285,11 +293,17 @@ module.exports = {
     'dom.security.https_only_mode.upgrade_local': false,
   },
 
+  // O LibreWolf esconde da página o pedido de "reduzir movimento". A medição liga
+  // a preferência (como no Firefox e no Zen, em que ela chega) e a página continua
+  // ouvindo que ninguém pediu. Visto em 24/12/2026. Com este texto, a rodada de
+  // "reduzir movimento" vira uma nota no resumo, e não uma falha da página
+  escondeReduzirMovimento: 'a proteção contra impressão digital do LibreWolf responde sempre que o visitante não pediu. Quem usa LibreWolf vê esta página, e qualquer outra, com movimento, mesmo tendo pedido menos no sistema. A página não tem como saber',
+
   notas: [
     'O LibreWolf traz de fábrica o bloqueador uBlock Origin e a proteção contra impressão digital do Firefox (privacy.resistFingerprinting). Quem usa LibreWolf vê a página assim, e é assim que ela foi medida.',
     'Por causa da proteção contra impressão digital, a página não fica sabendo de várias coisas do aparelho. Vistos em 24/12/2026: a densidade da tela aparece sempre como 2, o User-Agent é sempre o de um Firefox no Windows, o fuso é sempre o de Reykjavik e o relógio da página anda de 16,67 em 16,67 ms (o tempo de um quadro a 60 por segundo). O ponteiro aparece sempre como mouse e o pedido de "reduzir movimento" não chega à página: quem usa LibreWolf vê a página com movimento, mesmo tendo pedido menos. Não é defeito da página: ela não tem como saber.',
     'O LibreWolf só existe para computador. Os aparelhos de celular, nele, são a janela do computador no tamanho do celular: a página monta o layout de celular, mas enxerga mouse, e não dedo.',
-    'Em todo perfil novo o LibreWolf instala o uBlock Origin, que segura os pedidos de rede enquanto carrega as listas dele. A navegação pedida nessa hora fica presa para sempre, sem erro; pedida de novo uns segundos depois, passa na hora. A medição gasta essa primeira navegação num endereço dela mesma e só então abre a página (receita.depoisDeAbrir): essa espera, de uns 8 s, não entra nos quadros por segundo.',
+    'Em todo perfil novo o LibreWolf instala o uBlock Origin, que segura os pedidos de rede enquanto carrega as listas dele. A navegação pedida nessa hora fica presa para sempre, sem erro; pedida de novo uns segundos depois, passa na hora. A medição gasta essa primeira navegação num endereço dela mesma e só então abre a página (receita.depoisDeAbrir): essa espera, de 5 a 9 s, não entra nos quadros por segundo.',
     'O motor tem de chamar receita.antesDeAbrir(puppeteer()) antes de abrir o LibreWolf. Sem isso ele não abre pelo Puppeteer 23: apresenta-se com o nome "librewolf", o Puppeteer não o trata como Firefox e pede eventos do Chrome, que o LibreWolf recusa (erro "Module cdp does not exist"). É o mesmo caso do Zen. Nenhuma preferência ou argumento resolve.',
     'Só de rodar, mesmo com perfil temporário, o LibreWolf escreve fora da pasta dele: o atalho LibreWolf.lnk no menu Iniciar do usuário (a medição apaga depois de cada rodada; o da navegação privativa deixou de ser criado com uma preferência que o motor passa), a chave HKCU\\Software\\Mozilla\\LibreWolf no registro, as pastas vazias %APPDATA%\\librewolf e %LOCALAPPDATA%\\librewolf e arquivos de controle em C:\\ProgramData\\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38. Não agendou tarefa e não apareceu na lista de navegadores do Windows. Apagar a pasta dos navegadores não desfaz isso.',
     'A versão que o LibreWolf informa à automação é a dele (librewolf/162.0.1). É feito sobre o Firefox 162.0.1.',

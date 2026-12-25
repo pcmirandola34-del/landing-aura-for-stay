@@ -37,14 +37,18 @@
 // aqui: sem janela, com o dedo, ele termina sem erro e a página não sai do lugar,
 // nem numa página em branco. Os toques mandados um a um rolam a página.
 //
-// O perfil. Chrome e Edge instalados abrem com o perfil temporário que o
-// Puppeteer cria e apaga. Navegador portátil abre sempre com o mesmo perfil, em
+// O perfil. O Chrome instalado abre com o perfil temporário que o Puppeteer cria
+// e apaga. Navegador portátil, e o Edge, abrem sempre com o mesmo perfil, em
 // homio-stay-navegadores/_perfis/<nome>, apagado antes de abrir e depois de
 // fechar: alguns (o Opera) anotam no registro do Windows uma chave por pasta de
 // perfil usada, e com a pasta fixa a chave é sempre a mesma.
+//
+// O Edge é aberto de outro jeito (receita.pelaPorta, ver abrirPelaPorta): pelo
+// caminho comum do Puppeteer ele abre, mas o Puppeteer não fica sabendo.
 
 const fs = require('fs');
 const path = require('path');
+const { spawn } = require('child_process');
 const { puppeteer } = require('../../chrome.cjs');
 const apoio = require('../apoio.cjs');
 
@@ -57,36 +61,106 @@ async function sair(processo, prazo = 12000) {
   if (processo.exitCode === null) { try { processo.kill(); } catch (e) { /* já saiu */ } await esperar(800); }
 }
 
+const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
+
+/**
+ * Abre o navegador por conta própria e liga o Puppeteer a ele pela porta de comando.
+ *
+ * Para o navegador que o Puppeteer não consegue abrir do jeito comum. O Edge
+ * instalado neste computador é assim (visto em 24/12/2026, com o Edge 159): o
+ * Puppeteer chama o programa, não recebe dele o endereço de comando e desiste em
+ * menos de um segundo, com "Failed to launch the browser process!". Só que o Edge
+ * abriu: fica rodando sem janela e sem dono, e cada tentativa deixa mais um.
+ *
+ * Aqui o programa é chamado direto, com os mesmos argumentos que o Puppeteer
+ * usaria. O endereço de comando é lido do arquivo DevToolsActivePort, que o
+ * navegador grava na pasta do perfil, e o Puppeteer se liga a ele. Para fechar,
+ * pede-se ao navegador que saia, espera-se o processo dele acabar (o número do
+ * processo vem do próprio navegador) e, se não acabar, ele é encerrado.
+ *
+ * Devolve { navegador, encerrar }.
+ */
+async function abrirPelaPorta({ executavel, perfil, args, comJanela, comBarra }) {
+  const padrao = puppeteer().defaultArgs({ headless: !comJanela, args, userDataDir: perfil })
+    .filter((a) => a !== 'about:blank' && !(comBarra && a === '--hide-scrollbars'));
+  const filho = spawn(executavel, [...padrao, '--remote-debugging-port=0', 'about:blank'], { stdio: 'ignore', windowsHide: !comJanela });
+  filho.on('error', () => {});
+  const marca = path.join(perfil, 'DevToolsActivePort');
+  let navegador = null;
+  let pid = 0;
+  const encerrar = async () => {
+    if (navegador) await navegador.close().catch(() => {});
+    const prazo = Date.now() + 12000;
+    while (pid && vivo(pid) && Date.now() < prazo) await esperar(200);
+    if (pid && vivo(pid)) { try { process.kill(pid); } catch (e) { /* já saiu */ } await esperar(800); }
+    if (filho.exitCode === null) { try { filho.kill(); } catch (e) { /* já saiu */ } }
+    await apoio.apagar(perfil).catch(() => {});
+  };
+  try {
+    let endereco = '';
+    for (const comeco = Date.now(); !endereco;) {
+      if (Date.now() - comeco > 45000) throw new Error('o navegador não gravou o endereço de comando (DevToolsActivePort) em 45 s');
+      await esperar(200);
+      try {
+        const [porta, caminho] = fs.readFileSync(marca, 'utf8').split(/\r?\n/);
+        if (Number(porta) > 0 && caminho) endereco = `ws://127.0.0.1:${Number(porta)}${caminho.trim()}`;
+      } catch (e) { /* ainda não gravou */ }
+    }
+    navegador = await puppeteer().connect({ browserWSEndpoint: endereco, defaultViewport: null, protocolTimeout: 180000 });
+    const cdp = await navegador.target().createCDPSession();
+    const { processInfo } = await cdp.send('SystemInfo.getProcessInfo');
+    pid = (processInfo.find((p) => p.type === 'browser') || {}).id || 0;
+    await cdp.detach().catch(() => {});
+    return { navegador, encerrar };
+  } catch (e) {
+    // Sem o número do processo não há como encerrar só este navegador: o que dá para saber é o processo chamado
+    if (!pid && filho.pid && filho.exitCode === null) pid = filho.pid;
+    await encerrar();
+    throw e;
+  }
+}
+
 async function abrir({ executavel, receita = {}, aparelho, reduzir = false, janela = false }) {
   const comJanela = janela || receita.semJanela === false;
   const notas = [];
   const perfil = receita.nome ? path.join(apoio.PASTA, '_perfis', receita.nome) : '';
   if (perfil) { await apoio.apagar(perfil); fs.mkdirSync(perfil, { recursive: true }); }
-  const navegador = await puppeteer().launch({
-    executablePath: executavel,
-    headless: !comJanela,
-    defaultViewport: null,
-    protocolTimeout: 180000,
-    ...(perfil ? { userDataDir: perfil } : {}),
-    // No computador a barra de rolagem fica à vista, como numa janela comum do
-    // Windows: a página perde uns 15 px de largura. O Puppeteer a esconderia
-    ignoreDefaultArgs: aparelho.celular ? [] : ['--hide-scrollbars'],
-    args: [
-      // A janela tem de caber a página: o que passa dela o navegador nem desenha.
-      // A folga cobre a moldura de quem tem mais interface (a do Opera toma até 76 px de largura e 130 de altura)
-      `--window-size=${Math.max(aparelho.largura + 100, 700)},${aparelho.altura + 160}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--force-color-profile=srgb',
-      // Sem janela, o navegador desiste da placa de vídeo com facilidade. Estes três a mantêm
-      '--ignore-gpu-blocklist',
-      '--enable-gpu-rasterization',
-      '--use-angle=d3d11',
-      ...(receita.args || []),
-    ],
-  });
-  const processo = navegador.process();
+  const args = [
+    // A janela tem de caber a página: o que passa dela o navegador nem desenha.
+    // A folga cobre a moldura de quem tem mais interface (a do Opera toma até 76 px de largura e 130 de altura)
+    `--window-size=${Math.max(aparelho.largura + 100, 700)},${aparelho.altura + 160}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--force-color-profile=srgb',
+    // Sem janela, o navegador desiste da placa de vídeo com facilidade. Estes três a mantêm
+    '--ignore-gpu-blocklist',
+    '--enable-gpu-rasterization',
+    '--use-angle=d3d11',
+    ...(receita.args || []),
+  ];
+  let navegador = null;
+  let processo = null;
+  let encerrar = null;
+  if (receita.pelaPorta) {
+    if (!perfil) throw new Error('o navegador aberto pela porta de comando precisa de um nome na receita, para a pasta do perfil');
+    // No computador a barra de rolagem fica à vista (ver abaixo)
+    ({ navegador, encerrar } = await abrirPelaPorta({ executavel, perfil, args, comJanela, comBarra: !aparelho.celular }));
+  } else {
+    navegador = await puppeteer().launch({
+      executablePath: executavel,
+      headless: !comJanela,
+      defaultViewport: null,
+      protocolTimeout: 180000,
+      ...(perfil ? { userDataDir: perfil } : {}),
+      // No computador a barra de rolagem fica à vista, como numa janela comum do
+      // Windows: a página perde uns 15 px de largura. O Puppeteer a esconderia
+      ignoreDefaultArgs: aparelho.celular ? [] : ['--hide-scrollbars'],
+      args,
+    });
+    processo = navegador.process();
+  }
   const fechar = async () => {
+    if (encerrar) { await encerrar(); return; }
     await navegador.close().catch(() => {});
     await sair(processo);
     if (perfil) await apoio.apagar(perfil).catch(() => {});
@@ -103,7 +177,8 @@ async function abrir({ executavel, receita = {}, aparelho, reduzir = false, jane
     let rastreando = false;
     return {
       pagina,
-      versao: (await navegador.version()).replace('/', ' ').replace(/^HeadlessChrome/, 'Chrome').replace(/^Chrome /, 'Chromium '),
+      // O Edge se apresenta como "Edg/159...": o nome inteiro lê melhor no relatório
+      versao: (await navegador.version()).replace('/', ' ').replace(/^HeadlessChrome/, 'Chrome').replace(/^Chrome /, 'Chromium ').replace(/^Edg /, 'Edge '),
       comJanela,
       notas,
       fechar,

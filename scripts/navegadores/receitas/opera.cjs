@@ -244,7 +244,7 @@ module.exports = {
   semJanela: true,
   args: ['--disable-update'],
   notas: [
-    'A versão que a medição mostra para o Opera é a do Chromium que vem dentro dele. A versão do próprio Opera está no arquivo receita.json da pasta dele e no fim do texto de User-Agent, depois de "OPR/".',
+    'O relatório traz duas versões: ao lado do nome do navegador, a do próprio Opera (142 em 24/12/2026), e na linha que começa com "Chromium", a do Chromium que vem dentro dele (159 na mesma data). A do Opera também está no arquivo receita.json da pasta dele e no fim do texto de User-Agent, depois de "OPR/".',
     'Esta cópia do Opera não se atualiza sozinha: é aberta com --disable-update e não traz os programas de instalar e de atualizar. Para medir uma versão mais nova, baixar de novo com --de-novo.',
     'O Opera mantém a página inicial dele (a discagem rápida, o papel de parede e a lista da barra de endereço) carregada em segundo plano, em processos próprios: com uma página aberta eram 11 processos. Parado, isso gastou perto de 5% de um núcleo do processador, medido uma vez.',
     'A interface do Opera toma mais da janela que a do Chrome, por causa da barra lateral: de 68 a 76 px da largura e 130 px da altura. A janela dele também não fica com menos de 676 px de largura.',

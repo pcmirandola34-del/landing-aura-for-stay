@@ -1,21 +1,26 @@
 # Ferramentas da Homio Stay
 
-Programas que abrem a página no Chrome sem janela (e um deles no Firefox) e dizem
-se ela está certa. Nenhum deles faz parte da página: a página é o `index.html`
-com o `css/style.css`, sem etapa de build.
+Programas que abrem a página no Chrome sem janela (um deles no Firefox, e outro
+em todos os navegadores do computador) e dizem se ela está certa. Nenhum deles
+faz parte da página: a página é o `index.html` com o `css/style.css`, sem etapa
+de build.
 
 ## O que é preciso ter
 
 - **Node 20 ou mais novo.**
 - **Google Chrome** instalado. O caminho dele mora só em `scripts/chrome.cjs`. Para
   usar outro navegador: `CHROME="C:/caminho/chrome.exe" node scripts/...`
-- **Firefox**, só para o `firefox/firefox.cjs`. Sem ele, as outras ferramentas
-  rodam do mesmo jeito.
+- **Firefox**, só para o `firefox/firefox.cjs` e para a medição em vários
+  navegadores. Sem ele, as outras ferramentas rodam do mesmo jeito.
+- **Outros navegadores**, só para o `navegadores/navegadores.cjs`: ele usa o
+  Chrome, o Edge e o Firefox que estiverem instalados, e o `navegadores/baixar.cjs`
+  traz os demais para a pasta temporária do sistema, sem instalar nada.
 - Uma vez neste computador:
 
 ```sh
 npm install --prefix scripts/sonda       # o puppeteer-core, que comanda o Chrome
 npm install --prefix scripts/site-novo   # o leitor de HTML do gerador do pacote
+npm ci --prefix scripts/navegadores      # só para medir no WebKit, o motor do Safari
 ```
 
 Todos rodam de qualquer pasta. Relatórios e fotos saem em `.tmp/`, que fica fora do git.
@@ -84,6 +89,29 @@ de confiar nela.
 | `site-novo/gerar.cjs` | Refaz o pacote React da landing para o site da Homio; `--conferir` só diz se está em dia | `node scripts/site-novo/gerar.cjs` | ver `site-novo/LEIA-ME.md` |
 | `site-novo/provar.cjs` | Prova a landing dentro de uma cópia do site, com o build feito | `node scripts/site-novo/provar.cjs <pasta do site>` | ver `site-novo/LEIA-ME.md` |
 
+## A página em vários navegadores
+
+O `navegadores/navegadores.cjs` faz por automação o que se faria à mão nas
+ferramentas de desenvolvedor: abre a página em cada navegador, escolhe o modelo
+do celular, conta os quadros por segundo e usa a página do começo ao fim, sempre
+pelo mesmo roteiro. Mede e fotografa: não conserta nada. O que cada número vale
+está em `decisoes/navegadores.md`.
+
+| Ferramenta | O que responde | Como se roda | Demora |
+| --- | --- | --- | --- |
+| `navegadores/navegadores.cjs` | A página roda bem em cada navegador? Chrome, Edge e Firefox, se instalados, e os que o `baixar.cjs` traz (Brave, Opera, Vivaldi, LibreWolf, Zen e o WebKit, que é o motor do Safari). Em cada um, como computador e como três celulares: quadros por segundo em cada momento, cada movimento conferido e uma rodada com "reduzir movimento". Sai com código 1 se uma conferência falhar | `node scripts/navegadores/navegadores.cjs` (todos, na página desta pasta); `chrome,firefox` escolhe; `--aparelhos computador,pixel-7`; `--site https://endereco/` mede a página publicada; `--janela` abre a janela; `--lista` mostra o que há | 2 a 3 min por navegador e aparelho |
+| a mesma, tela por tela | Como a página inteira fica em cada navegador? Desce de tela em tela, do topo ao rodapé, conta os quadros de cada parada e fotografa | `node scripts/navegadores/navegadores.cjs chrome,firefox,webkit --aparelhos computador,pixel-7 --telas` | 1 min e meio por navegador e aparelho |
+| `navegadores/roda.cjs` | A rolagem anda para trás sozinha? Desce a página com a roda do mouse, devagar e depressa, no Chrome, no Firefox e no WebKit, e conta cada passo para cima que ninguém pediu. Sai com código 1 se houve recuo | `node scripts/navegadores/roda.cjs` (a página desta pasta); `webkit` escolhe; `--site https://endereco/`; `--sem-ancora` desliga a âncora de rolagem do navegador na página aberta; `--css "regra"` prova um conserto; `--controle` mede numa página em branco | 1 min e meio por navegador |
+| `navegadores/plantado.cjs` | A roda do mouse e a rodada de tela em tela acusam uma rolagem que recua? Planta o recuo numa cópia da página, na pasta temporária do sistema, e roda as duas no Chrome. Sai com código 1 se alguma não acusou | `node scripts/navegadores/plantado.cjs` | 7 min e meio |
+| `navegadores/saidas.cjs` | Os endereços para onde a página manda o visitante respondem? O checkout do Aura, a agenda da Homio e os links do cabeçalho e do rodapé. Não clica nem preenche nada | `node scripts/navegadores/saidas.cjs --site https://endereco/` | menos de 1 min |
+| `navegadores/baixar.cjs` | Traz os navegadores que não estão instalados para a pasta temporária do sistema, conferindo a origem de cada um (cerca de 940 MB de download, 2,6 GB no disco). `--apagar` tira tudo | `node scripts/navegadores/baixar.cjs todos` | depende da internet |
+
+Um navegador por vez, com o computador livre e sem rodar outro comando enquanto
+ele mede: um comando junto já derrubou uma medida de 59 para 11 quadros por
+segundo. O resultado fica em `.tmp/navegadores/<origem>/resumo.txt`, com os
+navegadores lado a lado, e as fotos, na pasta temporária do sistema
+(`homio-stay-navegadores/_fotos/`).
+
 ## Outra cópia da página
 
 Toda ferramenta que usa `scripts/chrome.cjs` aceita `--pasta <caminho>` (ou a
@@ -99,5 +127,6 @@ node scripts/varrer/varrer.cjs 390,1440 --pasta C:/Temp/copia
 
 - `conferir`: cada linha diz `ok`, `FALHOU` ou `AVISO` (parte ainda não feita, que não derruba a rodada).
 - `varrer`: uma linha por achado, com o tipo, a largura e o elemento. Nem todo achado é defeito: o começo de `varrer/varredura.js` diz o que cada tipo mede e o que fica de fora.
-- `casos`: cada medida diz `ok`, `DEFEITO` ou `nota`. Nota é só um número ou uma pendência combinada, e não derruba a saída. Hoje a imagem do link (`og:image`) é nota: está pendente até a página ter endereço público (ver `TAREFAS.md`). Quando a linha entrar no `<head>`, o caso passa a conferir sozinho o endereço, o arquivo e o tamanho.
+- `casos`: cada medida diz `ok`, `DEFEITO` ou `nota`. Nota é só um número ou uma pendência combinada, e não derruba a saída. Hoje a imagem do link (`og:image`) é nota: a página já tem endereço público, e falta pôr a linha no `<head>` (`TAREFAS.md`, 2.2). Quando a linha entrar no `<head>`, o caso passa a conferir sozinho o endereço, o arquivo e o tamanho.
+- `navegadores`: o `resumo.txt` traz a tabela por navegador e aparelho (conferências certas, a menor medida de quadros por segundo e onde), depois os quadros por segundo de cada momento, navegador ao lado de navegador, o que falhou, a rodada de tela em tela, se houve, e as notas de cada navegador. Um asterisco marca o momento medido com o processador disputado, e "MÁQUINA OCUPADA", a medida que começou ou terminou assim: nos dois casos, repetir antes de concluir.
 - Onde os dados do Aura estão escritos: `DADOS_DO_AURA`, no começo de `conferir/roteiro.js`. Mudou preço, prazo ou depoimento: mudar lá e no `index.html`.

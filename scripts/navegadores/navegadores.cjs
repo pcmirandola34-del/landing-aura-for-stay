@@ -23,6 +23,7 @@
 //                                                                    a página publicada, no lugar da desta pasta
 //   node scripts/navegadores/navegadores.cjs chrome --lento 4        processador 4 vezes mais lento (só no Chromium)
 //   node scripts/navegadores/navegadores.cjs --janela                com a janela do navegador à vista
+//   node scripts/navegadores/navegadores.cjs chrome --telas          outra rodada: a página inteira, de tela em tela, com foto de cada parada
 //   node scripts/navegadores/navegadores.cjs --sem-fotos             só as medidas
 //   node scripts/navegadores/navegadores.cjs --sem-reduzir           pula a rodada com "reduzir movimento"
 //   node scripts/navegadores/navegadores.cjs --resumo                só refaz o resumo com o que já foi medido
@@ -34,9 +35,18 @@
 //   <navegador>/<aparelho>.txt          o que foi conferido e medido naquele aparelho
 //   <navegador>/<aparelho>.jpg          uma folha com as fotos daquele aparelho, para olhar
 //   <navegador>/reduzir-movimento.txt   a rodada com "reduzir movimento" ligado
+//   <navegador>/<aparelho>-telas.txt    com --telas: o que foi medido em cada parada, do topo ao rodapé
+//   <navegador>/<aparelho>-telas.jpg    com --telas: a folha com a foto de cada parada
 //   <navegador>/medidas.json            tudo, para outra ferramenta ler (e de onde sai o resumo)
 // As fotos uma a uma são muitas e grandes: ficam na pasta temporária do sistema,
 // em homio-stay-navegadores/_fotos/.
+//
+// A rodada comum fotografa cada passo e a primeira tela de cada seção. O que fica
+// mais abaixo (num celular, mais da metade da página) só aparece com --telas, que
+// não usa nada da página: desce, conta os quadros de cada parada e fotografa.
+// Antes de cada foto ela lê a rolagem e anota a parada em que a página não ficou
+// onde foi posta. A roda do mouse tem ferramenta à parte, o roda.cjs, e a prova
+// das duas é o plantado.cjs.
 //
 // Medir de novo um navegador ou um aparelho só troca a parte dele: o resto do que
 // já foi medido continua no resumo, cada linha com a hora em que foi medida.
@@ -76,6 +86,7 @@ const LISTA = ligado('--lista');
 const JANELA = ligado('--janela');
 const SEM_FOTOS = ligado('--sem-fotos');
 const SEM_REDUZIR = ligado('--sem-reduzir');
+const TELAS = ligado('--telas');
 const SO_RESUMO = ligado('--resumo');
 const NOMES = args.filter((a) => !a.startsWith('--')).flatMap((a) => a.split(',')).filter(Boolean);
 
@@ -154,6 +165,8 @@ const arquivoDeMedidas = (nome) => path.join(SAIDA, nome, 'medidas.json');
 const lerMedidas = (nome) => { try { return JSON.parse(fs.readFileSync(arquivoDeMedidas(nome), 'utf8')); } catch (e) { return null; } };
 const semFuncoes = (registro) => { for (const funcao of ['conferir', 'nota']) delete registro[funcao]; return registro; };
 const estavaOcupada = (r) => r.cargaAntes > OCUPADA || r.cargaDepois > OCUPADA;
+// Quantos momentos de um aparelho foram medidos com o processador disputado (o asterisco do resumo)
+const disputados = (r) => (r.quadros || []).filter((q) => q.maquina > DISPUTA).length;
 
 /* ── Um navegador ────────────────────────────────────────────────── */
 
@@ -176,7 +189,7 @@ async function medirNavegador(nav, aparelhos, url) {
     const dizer = (texto = '') => { console.log(texto); linhas.push(texto); };
     const comeco = Date.now();
     const registro = { aparelho, quando: agora(), conferencias: [], notas: [], quadros: [], erros: [], fotos: [] };
-    dizer(`\n── ${nav.titulo}${programa ? ` ${programa}` : ''} · ${aparelho.titulo} (${aparelho.largura} × ${aparelho.altura}, densidade ${String(aparelho.densidade).replace('.', ',')}${aparelho.toque ? ', toque' : ', mouse'}) ──`);
+    dizer(`\n── ${nav.titulo}${programa ? ` ${programa}` : ''} · ${aparelho.titulo} (${aparelho.largura} × ${aparelho.altura}, densidade ${String(aparelho.densidade).replace('.', ',')}${aparelho.toque ? ', toque' : ', mouse'})${TELAS ? ' · tela por tela' : ''} ──`);
     dizer(`  programa: ${nav.executavel}`);
     dizer(`  página: ${url}`);
     dizer(`  quando: ${registro.quando}`);
@@ -189,7 +202,7 @@ async function medirNavegador(nav, aparelhos, url) {
       ? `  AVISO: a medida começa com a máquina ocupada (${antes.ocupada}% do processador em uso${antes.quem.length ? `: ${antes.quem.join(', ')}` : ''}). Os quadros por segundo deste aparelho não valem sem repetir.`
       : `  máquina antes de abrir: ${antes.ocupada}% do processador em uso`);
 
-    const pastaDasFotos = SEM_FOTOS ? '' : path.join(FOTOS, nav.nome, aparelho.nome);
+    const pastaDasFotos = SEM_FOTOS ? '' : path.join(FOTOS, nav.nome, `${aparelho.nome}${TELAS ? '-telas' : ''}`);
     if (pastaDasFotos) { await apoio.apagar(pastaDasFotos); fs.mkdirSync(pastaDasFotos, { recursive: true }); }
     let sessao = null;
     try {
@@ -208,7 +221,7 @@ async function medirNavegador(nav, aparelhos, url) {
       let relogio = null;
       const prazo = new Promise((_, falhar) => { relogio = setTimeout(() => falhar(new Error(`passou de ${PRAZO / 60e3} minutos: o navegador travou`)), PRAZO); });
       try {
-        Object.assign(registro, await Promise.race([roteiro.rodar(sessao, { url, aparelho, pastaDasFotos, dizer }), prazo]));
+        Object.assign(registro, await Promise.race([(TELAS ? roteiro.rodarTelas : roteiro.rodar)(sessao, { url, aparelho, pastaDasFotos, dizer }), prazo]));
       } finally { clearTimeout(relogio); }
     } catch (e) {
       registro.conferencias.push({ certo: false, oQue: 'o navegador abriu e a rodada chegou ao fim', visto: primeiraLinha(e) });
@@ -220,23 +233,30 @@ async function medirNavegador(nav, aparelhos, url) {
     registro.levou = Math.round((Date.now() - comeco) / 1000);
     await esperar(3000); // o navegador termina de sair
     tirarAtalhos(nav, dados, dizer);
+    // Um navegador com janela gasta processador por alguns segundos depois de fechado (o Firefox chegou a
+    // 50%). Isso é dele, e passa. Outro programa ocupando a máquina não passa: por isso, se a primeira
+    // leitura vier alta, mede-se de novo até duas vezes antes de marcar a medida como feita com a máquina ocupada
     registro.cargaDepois = await carga();
+    for (let vez = 0; vez < 2 && registro.cargaDepois > OCUPADA; vez++) { await esperar(4000); registro.cargaDepois = await carga(); }
     tabela(registro, dizer);
     dizer(`  máquina depois de fechar: ${registro.cargaDepois}% do processador em uso${registro.cargaDepois > OCUPADA ? '. AVISO: a máquina terminou ocupada, e parte desta medida pode ter sido feita assim.' : ''}`);
-    if (!SEM_FOTOS) await folha(nav, programa, registro, pasta, dizer);
+    if (!SEM_FOTOS) await folha(nav, programa, registro, pasta, dizer, TELAS ? '-telas' : '');
 
     const erradas = registro.conferencias.filter((c) => !c.certo);
     falhas += erradas.length;
+    const qual = `${nav.titulo} · ${aparelho.titulo}${TELAS ? ', tela por tela' : ''}`;
     dizer('');
-    dizer(erradas.length ? `${nav.titulo} · ${aparelho.titulo}: ${erradas.length} de ${registro.conferencias.length} conferências falharam:` : `${nav.titulo} · ${aparelho.titulo}: ${registro.conferencias.length} de ${registro.conferencias.length} conferências certas.`);
+    dizer(erradas.length ? `${qual}: ${erradas.length} de ${registro.conferencias.length} conferências falharam:` : `${qual}: ${registro.conferencias.length} de ${registro.conferencias.length} conferências certas.`);
     erradas.forEach((f) => dizer(`  - ${f.oQue}${vistoEmTexto(f.visto)}`));
 
-    dados.aparelhos = [...dados.aparelhos.filter((a) => a.aparelho.nome !== aparelho.nome), registro];
-    await gravar(path.join(pasta, `${aparelho.nome}.txt`), `${linhas.join('\n')}\n`);
+    // A rodada de tela em tela é guardada à parte: não toma o lugar da rodada completa do mesmo aparelho
+    if (TELAS) dados.telas = [...(dados.telas || []).filter((a) => a.aparelho.nome !== aparelho.nome), registro];
+    else dados.aparelhos = [...dados.aparelhos.filter((a) => a.aparelho.nome !== aparelho.nome), registro];
+    await gravar(path.join(pasta, `${aparelho.nome}${TELAS ? '-telas' : ''}.txt`), `${linhas.join('\n')}\n`);
     await guardar();
   }
 
-  if (!SEM_REDUZIR) {
+  if (!SEM_REDUZIR && !TELAS) {
     const linhas = [];
     const dizer = (texto = '') => { console.log(texto); linhas.push(texto); };
     const computador = listaDeAparelhos.APARELHOS.find((a) => a.nome === 'computador');
@@ -247,6 +267,7 @@ async function medirNavegador(nav, aparelhos, url) {
     try {
       sessao = await motor.abrir({ executavel: nav.executavel, receita: nav.receita, aparelho: computador, reduzir: true, janela: JANELA });
       sessao.errosDoPrograma = nav.receita.errosDoPrograma || [];
+      sessao.escondeReduzir = nav.receita.escondeReduzirMovimento || '';
       reduzido = semFuncoes(await roteiro.rodarReduzido(sessao, { url, dizer }));
     } catch (e) {
       reduzido = { conferencias: [{ certo: false, oQue: 'a rodada com reduzir movimento abriu', visto: primeiraLinha(e) }], notas: [], quadros: [], erros: [] };
@@ -285,8 +306,9 @@ function tabela(registro, dizer) {
 /* ── A folha de fotos ────────────────────────────────────────────── */
 
 // Uma folha por aparelho, com as fotos lado a lado e a legenda de cada uma. Quem
-// monta é um navegador do Chromium, qualquer que seja o navegador medido
-async function folha(nav, programa, registro, pasta, dizer) {
+// monta é um navegador do Chromium, qualquer que seja o navegador medido. O
+// sufixo separa a folha da rodada de tela em tela ("-telas") da folha da rodada completa
+async function folha(nav, programa, registro, pasta, dizer, sufixo = '') {
   if (!registro.fotos || !registro.fotos.length) return;
   const montador = onde.todos().find((n) => n.motor === 'chromium' && n.executavel && !n.portatil) || onde.todos().find((n) => n.motor === 'chromium' && n.executavel);
   if (!montador) return;
@@ -297,11 +319,11 @@ async function folha(nav, programa, registro, pasta, dizer) {
     const a = registro.aparelho;
     const largura = a.largura < 600 ? 200 : 480;
     const menor = registro.quadros.length ? registro.quadros.reduce((m, q) => (q.qps < m.qps ? q : m)) : null;
-    const cabeca = `${nav.titulo} ${programa || ''} · ${a.titulo} (${a.largura} × ${a.altura}) · ${registro.quando} · régua ${registro.regua || '?'} qps${menor ? ` · menor medida: ${Math.round(menor.qps)} qps em "${menor.nome}"` : ''}`;
+    const cabeca = `${nav.titulo} ${programa || ''} · ${a.titulo} (${a.largura} × ${a.altura})${sufixo ? ' · tela por tela' : ''} · ${registro.quando} · régua ${registro.regua || '?'} qps${menor ? ` · menor medida: ${Math.round(menor.qps)} qps em "${menor.nome}"` : ''}`;
     const figuras = registro.fotos.map((f) => `<figure><img src="file:///${f.arquivo.replace(/\\/g, '/')}" width="${largura}"><figcaption>${f.legenda}</figcaption></figure>`).join('');
     fs.writeFileSync(rascunho, `<!doctype html><meta charset="utf-8"><body style="margin:0;padding:10px;background:#555;color:#fff;font:13px/1.3 sans-serif"><h1 style="font-size:15px;margin:0 0 10px">${cabeca}</h1><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">${figuras}</div><style>figure{margin:0;width:${largura}px}img{display:block;height:auto}figcaption{padding:3px 0 6px}</style></body>`);
     await sessao.pagina.goto(`file:///${rascunho.replace(/\\/g, '/')}`, { waitUntil: 'load' });
-    const arquivo = path.join(pasta, `${a.nome}.jpg`);
+    const arquivo = path.join(pasta, `${a.nome}${sufixo}.jpg`);
     fs.mkdirSync(pasta, { recursive: true });
     await sessao.pagina.screenshot({ path: arquivo, fullPage: true, type: 'jpeg', quality: 78 });
     registro.folha = arquivo;
@@ -324,7 +346,8 @@ async function resumir() {
   const lugarDoAparelho = (nome) => { const i = ordemDosAparelhos.indexOf(nome.replace(/-lento\d+$/, '')); return (i < 0 ? ordemDosAparelhos.length : i) + (/-lento/.test(nome) ? 0.5 : 0); };
   const dados = fs.readdirSync(SAIDA, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => lerMedidas(d.name)).filter(Boolean)
     .sort((a, b) => lugar(a.navegador.nome) - lugar(b.navegador.nome));
-  dados.forEach((d) => d.aparelhos.sort((a, b) => lugarDoAparelho(a.aparelho.nome) - lugarDoAparelho(b.aparelho.nome)));
+  dados.forEach((d) => { d.aparelhos = d.aparelhos || []; d.telas = d.telas || []; });
+  dados.forEach((d) => [d.aparelhos, d.telas].forEach((lista) => lista.sort((a, b) => lugarDoAparelho(a.aparelho.nome) - lugarDoAparelho(b.aparelho.nome))));
   if (!dados.length) { console.log(`Ainda não há medida em ${SAIDA}`); return; }
 
   const L = [];
@@ -337,16 +360,18 @@ async function resumir() {
   L.push('1. Por navegador e aparelho');
   L.push('   conf. = conferências certas de feitas; régua = quadros por segundo do navegador numa página em branco;');
   L.push('   menor = a menor medida do roteiro e onde; rolando = rolando a página inteira; dedo = rolando com o dedo;');
-  L.push('   máq. = processador em uso com o navegador fechado, antes e depois da medida.');
+  L.push('   máq. = processador em uso com o navegador fechado, antes e depois da medida;');
+  L.push(`   com * = quantos momentos daquela medida tiveram mais de ${DISPUTA}% do processador em uso (ver a parte 2).`);
   L.push('');
   L.push(`   ${'navegador'.padEnd(30)}${'aparelho'.padEnd(27)}${'conf.'.padStart(7)}${'régua'.padStart(7)}${'menor'.padStart(7)}  ${'onde'.padEnd(42)}${'rolando'.padStart(8)}${'dedo'.padStart(6)}${'máq.'.padStart(10)}  medido em`);
   for (const d of dados) {
     for (const a of d.aparelhos) {
       const menor = a.quadros.length ? a.quadros.reduce((m, q) => (q.qps < m.qps ? q : m)) : null;
       const de = (n) => { const q = a.quadros.find((x) => x.nome === n); return q ? String(Math.round(q.qps)) : ''; };
-      L.push(`   ${nome(d).padEnd(30)}${a.aparelho.titulo.padEnd(27)}${certas(a.conferencias).padStart(7)}${String(a.regua || '').padStart(7)}${String(menor ? Math.round(menor.qps) : '').padStart(7)}  ${(menor ? menor.nome : '').padEnd(42)}${de('rolando a página inteira').padStart(8)}${de('rolando com o dedo').padStart(6)}${`${a.cargaAntes}% ${a.cargaDepois}%`.padStart(10)}  ${a.quando}${estavaOcupada(a) ? '  MÁQUINA OCUPADA' : ''}`);
+      L.push(`   ${nome(d).padEnd(30)}${a.aparelho.titulo.padEnd(27)}${certas(a.conferencias).padStart(7)}${String(a.regua || '').padStart(7)}${String(menor ? Math.round(menor.qps) : '').padStart(7)}  ${(menor ? menor.nome : '').padEnd(42)}${de('rolando a página inteira').padStart(8)}${de('rolando com o dedo').padStart(6)}${`${a.cargaAntes}% ${a.cargaDepois}%`.padStart(10)}  ${a.quando}${estavaOcupada(a) ? '  MÁQUINA OCUPADA' : ''}${disputados(a) ? `  ${disputados(a)} com *` : ''}`);
     }
-    if (d.reduzido) L.push(`   ${nome(d).padEnd(30)}${'reduzir movimento'.padEnd(27)}${certas(d.reduzido.conferencias).padStart(7)}${''.padStart(81)}  ${d.reduzido.quando || ''}`);
+    // Navegador que esconde da página o pedido de reduzir movimento: não há conferência, e a linha diz por quê
+    if (d.reduzido) L.push(`   ${nome(d).padEnd(30)}${'reduzir movimento'.padEnd(27)}${(d.reduzido.naoRepassa ? '' : certas(d.reduzido.conferencias)).padStart(7)}${''.padStart(14)}  ${(d.reduzido.naoRepassa ? 'o navegador esconde o pedido da página' : '').padEnd(42)}${''.padStart(24)}  ${d.reduzido.quando || ''}`);
   }
 
   L.push('');
@@ -373,13 +398,60 @@ async function resumir() {
   L.push('3. O que falhou');
   let falhas = 0;
   for (const d of dados) {
-    const lista = [...d.aparelhos.flatMap((a) => a.conferencias.filter((c) => !c.certo).map((c) => ({ ...c, onde: a.aparelho.titulo }))), ...((d.reduzido && d.reduzido.conferencias) || []).filter((c) => !c.certo).map((c) => ({ ...c, onde: 'reduzir movimento' }))];
+    // Falha de uma medida com momentos disputados leva o aviso junto: com a máquina ocupada um movimento
+    // atrasa e uma conferência de tempo falha sem a página ter defeito
+    const aviso = (a) => (estavaOcupada(a) || disputados(a) ? ` [medida com ${estavaOcupada(a) ? 'a máquina ocupada' : `${disputados(a)} ${disputados(a) === 1 ? 'momento disputado' : 'momentos disputados'}`}: repetir antes de concluir]` : '');
+    const lista = [
+      ...d.aparelhos.flatMap((a) => a.conferencias.filter((c) => !c.certo).map((c) => ({ ...c, onde: a.aparelho.titulo, aviso: aviso(a) }))),
+      ...d.telas.flatMap((a) => a.conferencias.filter((c) => !c.certo).map((c) => ({ ...c, onde: `${a.aparelho.titulo}, tela por tela`, aviso: aviso(a) }))),
+      ...((d.reduzido && d.reduzido.conferencias) || []).filter((c) => !c.certo).map((c) => ({ ...c, onde: 'reduzir movimento', aviso: '' })),
+    ];
     falhas += lista.length;
-    lista.forEach((f) => L.push(`   ${nome(d)} · ${f.onde}: ${f.oQue}${vistoEmTexto(f.visto)}`));
+    lista.forEach((f) => L.push(`   ${nome(d)} · ${f.onde}: ${f.oQue}${vistoEmTexto(f.visto)}${f.aviso}`));
   }
   if (!falhas) L.push('   Nada.');
 
   let secao = 4;
+  if (dados.some((d) => d.telas.length)) {
+    L.push('');
+    L.push(`${secao++}. A página inteira, tela por tela (--telas)`);
+    L.push('   Do topo ao rodapé, parando de tela em tela. telas = quantas paradas; chegando = a menor medida logo depois de');
+    L.push('   chegar a uma tela, com os blocos dela entrando; parada = a menor medida com a tela já parada; ao lado, em que tela.');
+    L.push('');
+    L.push(`   ${'navegador'.padEnd(30)}${'aparelho'.padEnd(27)}${'conf.'.padStart(7)}${'telas'.padStart(7)}${'régua'.padStart(7)}${'chegando'.padStart(10)}  ${'onde'.padEnd(24)}${'parada'.padStart(8)}  ${'onde'.padEnd(24)}${'máq.'.padStart(10)}  medido em`);
+    for (const d of dados) {
+      for (const a of d.telas) {
+        const menorDe = (fim) => { const l = a.quadros.filter((q) => q.nome.endsWith(fim)); return l.length ? l.reduce((m, q) => (q.qps < m.qps ? q : m)) : null; };
+        const celula = (fim) => { const q = menorDe(fim); return q ? [String(Math.round(q.qps)), q.nome.slice(0, -fim.length)] : ['', '']; };
+        const [chegando, ondeChegando] = celula(', chegando');
+        const [parada, ondeParada] = celula(', parada');
+        L.push(`   ${nome(d).padEnd(30)}${a.aparelho.titulo.padEnd(27)}${certas(a.conferencias).padStart(7)}${String(a.paradas || '').padStart(7)}${String(a.regua || '').padStart(7)}${chegando.padStart(10)}  ${ondeChegando.padEnd(24)}${parada.padStart(8)}  ${ondeParada.padEnd(24)}${`${a.cargaAntes}% ${a.cargaDepois}%`.padStart(10)}  ${a.quando}${estavaOcupada(a) ? '  MÁQUINA OCUPADA' : ''}${disputados(a) ? `  ${disputados(a)} com *` : ''}`);
+      }
+    }
+  }
+  // O movimento curto que tocou fora da tela não é falha, mas é coisa para o dono da página saber
+  const curtos = dados.flatMap((d) => [
+    ...d.aparelhos.map((a) => ({ a, onde: a.aparelho.titulo })),
+    ...d.telas.map((a) => ({ a, onde: `${a.aparelho.titulo}, tela por tela` })),
+  ].filter(({ a }) => (a.curtas || []).length).map(({ a, onde }) => `   ${nome(d)} · ${onde}: ${a.curtas.slice(0, 4).join(' | ')}`));
+  if (curtos.length) {
+    L.push('');
+    L.push(`${secao++}. Movimento curto que tocou com o elemento ainda fora da tela`);
+    L.push('   Não é falha: é um movimento com começo e fim (uma dica, por exemplo), que acaba sozinho em poucos segundos e não');
+    L.push('   pesa. Fica anotado porque quem estava olhando não viu. A leitura depende do instante e de onde a rolagem parou:');
+    L.push('   não aparecer aqui não quer dizer que o movimento sempre toca à vista.');
+    curtos.forEach((linha) => L.push(linha));
+  }
+  // A página que não fica onde a rolagem foi pedida também não é falha da rodada, mas muda a foto
+  const desviadas = dados.flatMap((d) => d.telas.filter((a) => (a.desvios || []).length).map((a) => `   ${nome(d)} · ${a.aparelho.titulo}: ${a.desvios.slice(0, 4).join(' | ')}`));
+  if (desviadas.length) {
+    L.push('');
+    L.push(`${secao++}. Paradas em que a página não ficou onde a rolagem foi pedida`);
+    L.push('   A rodada de tela em tela rola até um ponto e não mexe mais. Se na hora da foto a página está em outro, quem');
+    L.push('   moveu foi o navegador ou a página, e a foto mostra outro trecho. Para contar esses recuos com a roda do mouse:');
+    L.push('   node scripts/navegadores/roda.cjs');
+    desviadas.forEach((linha) => L.push(linha));
+  }
   if (dados.some((d) => (d.notas || []).length)) {
     L.push('');
     L.push(`${secao++}. O que saber de cada navegador`);

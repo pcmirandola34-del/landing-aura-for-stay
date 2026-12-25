@@ -30,9 +30,10 @@
 // O que uma receita pode trazer a mais, para este motor:
 //   prefs                       preferências do navegador (about:config)
 //   antesDeAbrir(puppeteer)     um ajuste antes de abrir
-//   depoisDeAbrir(navegador)    uma espera depois de abrir e antes de criar a aba da página.
-//                               Devolve quanto esperou, em ms (o LibreWolf espera o bloqueador
-//                               dele soltar a rede)
+//   depoisDeAbrir(navegador, pagina)
+//                               uma espera depois de abrir, já com a aba da página criada e antes
+//                               de ela ser usada. Devolve quanto esperou, em ms (o LibreWolf gasta
+//                               aqui a primeira navegação, que o bloqueador dele prende)
 
 const fs = require('fs');
 const path = require('path');
@@ -89,6 +90,9 @@ async function abrir({ executavel, receita = {}, aparelho, reduzir = false, jane
       'browser.privacySegmentation.createdShortcut': true,
       'browser.shell.checkDefaultBrowser': false,
       'default-browser-agent.enabled': false,
+      // Com janela: o Firefox para de desenhar a janela que fica coberta por outra (a do
+      // editor, por exemplo), e a medida sairia perto de zero. Com isto ele segue desenhando
+      ...(comJanela ? { 'widget.windows.window_occlusion_tracking.enabled': false } : {}),
       ...(receita.prefs || {}),
     },
   };
@@ -104,10 +108,17 @@ async function abrir({ executavel, receita = {}, aparelho, reduzir = false, jane
     if (typeof receita.antesDeAbrir === 'function') receita.antesDeAbrir(pptr);
     navegador = await semEventosDoChrome(pptr, () => pptr.launch(opcoes));
     processo = navegador.process();
-    if (typeof receita.depoisDeAbrir === 'function') esperaDaRede = await receita.depoisDeAbrir(navegador);
+    // A aba da página é criada antes de qualquer navegação. No LibreWolf, pedir uma
+    // aba nova depois de uma navegação presa trava o navegador (ver a receita dele)
     const pagina = await navegador.newPage();
     await pagina.setViewport({ width: aparelho.largura, height: aparelho.altura, deviceScaleFactor: aparelho.densidade });
+    if (typeof receita.depoisDeAbrir === 'function') esperaDaRede = await receita.depoisDeAbrir(navegador, pagina);
     if (aparelho.celular) notas.push('Neste motor o aparelho é imitado pelo tamanho e pela densidade da página e por preferências do navegador (toque, barra de rolagem, User-Agent). É o navegador de computador numa janela do tamanho do celular, e não a versão dele para Android.');
+    if (comJanela && aparelho.altura > 700) notas.push('Com janela à vista, o aparelho é mais alto que a tela deste computador: a parte da página que passa da janela não é desenhada, e os quadros por segundo saem um pouco melhores do que seriam.');
+    // Visto em 24/12/2026, na página publicada, como computador: sem janela, o Firefox 162 fez 17 quadros por
+    // segundo no calendário com o mouse e 27 no carrossel, e o Zen 1.28, 18 e 28. Com a janela aberta, o mesmo
+    // Firefox fez 60 nos dois, e nenhum outro momento ficou abaixo de 54
+    if (!comJanela && !aparelho.celular) notas.push('Sem janela, no tamanho de computador, este motor fica lento nos movimentos mais pesados da página (o calendário com o mouse, o carrossel), e com a janela aberta não: em 24/12/2026 o Firefox fez de 17 a 27 quadros por segundo sem janela e 60 com janela, nos mesmos momentos. Ao que tudo indica, sem janela ele desenha pelo processador, sem a placa de vídeo. Para saber como a página roda neste navegador no computador, vale a medida com janela (--janela).');
     const versao = await navegador.version(); // "firefox/162.0.2", "zen/1.28b"
     return {
       pagina,

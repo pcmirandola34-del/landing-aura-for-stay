@@ -7,7 +7,8 @@ aprovação e o que foi e não foi conferido. O que falta está no
 
 Última atualização: 24/12/2026. A página foi construída em 23/12/2026. Em
 24/12/2026 a seção do problema passou a mostrar um problema e uma solução por
-vez ([decisão](decisoes/problema-e-solucao.md)).
+vez ([decisão](decisoes/problema-e-solucao.md)), e a página publicada foi medida
+em nove navegadores ([decisão](decisoes/navegadores.md)).
 
 ## Para retomar
 
@@ -47,7 +48,7 @@ converte para o site, que é feito em React.
 | Letra | Montserrat, do Google Fonts, e Cormorant Garamond itálica no destaque dos títulos, hospedada no projeto |
 | Abrir | Live Server do VS Code. Direto do disco também abre, mas a letra do destaque pode cair para Georgia |
 | Repositório | <https://github.com/pcmirandola34-del/landing-aura-for-stay> (público) |
-| Vercel | ainda não publicada. Fica para depois, por conta do dono do projeto |
+| Vercel | <https://homiostay.vercel.app>, publicada pelo dono do projeto. A Vercel serve o que está na `main`: em 24/12/2026 era a página do commit `2969739`, o último que mexeu nela |
 | Destino | repositório `Homio-CRM/sitenovo`, ramo `pagina-homio-stay`, que **ainda não existe** |
 | Origem do conteúdo | auraforstay.com.br, lido em 23/12/2026 |
 
@@ -365,11 +366,25 @@ Imagens:
 | `node scripts/marca/previa-do-link.cjs` | faz a imagem que aparece ao compartilhar o link, de 1200 por 630 px. Ainda não foi gravada em `assets/` (TAREFAS) |
 | `node scripts/marca/desfocar-fundo.cjs` | desfoca o fundo de um retrato. Fica pronta para quando houver foto de quem dá depoimento |
 
+Em vários navegadores:
+
+| Ferramenta | Para quê |
+| --- | --- |
+| `node scripts/navegadores/navegadores.cjs` | abre a página em cada navegador que há no computador (Chrome, Edge, Firefox e os que o `baixar.cjs` traz), como computador e como três celulares, segue o mesmo roteiro em todos, conta os quadros por segundo em cada momento e confere cada movimento. Com `--site <endereço>`, mede a página publicada. Com `--janela`, abre a janela do navegador. Com `--telas`, desce a página de tela em tela e fotografa tudo. O resumo sai em `.tmp/navegadores/`. De 2 a 3 minutos por navegador e aparelho ([decisão](decisoes/navegadores.md)) |
+| `node scripts/navegadores/roda.cjs` | desce a página com a roda do mouse no Chrome, no Firefox e no WebKit, devagar e depressa, e conta quantas vezes a rolagem andou para trás sem ninguém pedir. Com `--site <endereço>`, na página publicada. Com `--sem-ancora`, desliga a âncora de rolagem do navegador na página aberta, para provar a causa. Com `--css "regra"`, prova um conserto sem mexer em arquivo. Com `--controle`, mede numa página em branco, que é a régua da ferramenta. Cerca de 1 minuto e meio por navegador |
+| `node scripts/navegadores/plantado.cjs` | a prova das duas ferramentas acima: planta numa cópia da página um recuo de 40 px depois de cada rolagem e vê se a roda do mouse e a rodada de tela em tela acusam. Rodar depois de mexer nelas. Perto de 7 minutos e meio |
+| `node scripts/navegadores/saidas.cjs` | pede cada endereço para onde a página manda o visitante (o checkout do Aura, a agenda da Homio, os links do cabeçalho e do rodapé) e diz o que respondeu. Não clica nem preenche nada |
+| `node scripts/navegadores/baixar.cjs todos` | traz para a pasta temporária do sistema os navegadores que não estão instalados: Brave, Opera, Vivaldi, LibreWolf, Zen e o WebKit, que é o motor do Safari. Nada é instalado. Com `--apagar`, tira tudo |
+
+O WebKit precisa, uma vez, de `npm ci --prefix scripts/navegadores`.
+
 Para o site da Homio: seção 5.
 
 Quem mede tempo (conferência, casos, peso) roda com o computador livre, no
 máximo três testes juntos. Se um item de movimento falhar com a máquina ocupada,
-repetir antes de mexer no código, e dizer que repetiu.
+repetir antes de mexer no código, e dizer que repetiu. A medição em vários
+navegadores pede mais: um navegador por vez, e nenhum outro comando rodando junto
+(seção 6, "Da medição em vários navegadores").
 
 ---
 
@@ -606,6 +621,99 @@ O passo a passo de quando o ramo for liberado está em
   marca fica no botão redondo), o selo "Mais escolhido" na impressão e a tela do
   financeiro recortada de propósito no celular.
 
+### Da medição em vários navegadores
+
+Vistas em 24/12/2026, com `node scripts/navegadores/navegadores.cjs`. O que cada
+número vale está em [decisoes/navegadores.md](decisoes/navegadores.md).
+
+- **Comando rodando junto estraga a medida.** Um comando de terminal durante a
+  medição derrubou dois momentos para 6 e 11 quadros por segundo. Repetidos com
+  o computador livre, deram 53 e 59. A pasta fica no OneDrive, que trabalha a
+  cada gravação: enquanto um navegador mede, não rodar nada nem gravar arquivo
+  nela.
+- **Firefox e Zen sem janela, no tamanho de computador, desenham devagar:** de 17
+  a 49 quadros por segundo no calendário com o mouse, no carrossel e na rolagem.
+  Com `--janela`, 59 ou 60. O número que vale para quem usa o Firefox é o da
+  janela aberta.
+- **O Edge deste computador não abre pelo caminho comum da automação.** O
+  Puppeteer, que é a biblioteca que comanda o navegador, desiste em menos de um
+  segundo e deixa o Edge aberto, sem janela e sem dono. A ferramenta o chama
+  direto e se liga a ele pela porta de comando (`pelaPorta`, em
+  `scripts/navegadores/onde.cjs`). Quatro Edges que tinham ficado assim foram
+  encerrados em 24/12/2026, um a um, pelo número do processo.
+- **O LibreWolf anda com o relógio aos saltos e esconde o "reduzir movimento".**
+  É a proteção contra impressão digital dele. A contagem de quadros nele não é
+  confiável, e a rodada de "reduzir movimento" não tem o que conferir.
+- **O WebKit para Windows desenha sem a placa de vídeo:** de 4 a 22 quadros por
+  segundo, e a inclinação em 3D do calendário não aparece nas fotos, embora a
+  página a aplique. Não vale como medida do Safari.
+- **Toque logo depois de rolar com o dedo se perde.** Solto o dedo, a página
+  segue rolando por inércia, e um toque nessa hora só para a rolagem: é assim em
+  qualquer celular. O roteiro espera a página parar antes de tocar num botão.
+- **Navegador lento pula bloco na rolagem corrida.** Com poucos quadros por
+  segundo, um bloco passa pela tela entre um quadro e o seguinte e não entra. O
+  roteiro confere de novo, tela por tela, antes de acusar a página.
+- **Abaixo de 20 quadros por segundo o carrossel anda mais devagar que o
+  relógio,** de propósito: cada quadro conta no máximo 0,05 s
+  (`interface/vitrine.js`). O roteiro baixa o piso da conferência na mesma
+  proporção.
+- **As fotos do roteiro mostram cada passo e a primeira tela de cada seção.** O
+  que fica abaixo (os depoimentos, o segundo e o terceiro plano no celular, o
+  rodapé) só aparece com `--telas`.
+- **Movimento curto fora da tela não é falha.** A conferência das animações
+  cobra o que a página promete: a animação sem fim para quando o bloco dela sai
+  da tela. Um movimento com começo e fim, como a dica de dois toques da seta do
+  carrossel, que tocou com o elemento ainda abaixo da tela vira nota no
+  relatório ("Movimento curto que tocou com o elemento ainda fora da tela"). A
+  nota depende de onde a rolagem parou: não aparecer não quer dizer que o
+  movimento sempre toca à vista.
+- **Foto tirada no meio de um movimento parece defeito.** O submenu a meia
+  opacidade, o destaque da legenda do calendário entre dois canais e um número da
+  conta um passo antes do fim já foram lidos assim. Antes de acusar, olhar a foto
+  seguinte e a medida.
+- **A ficha que aparece depois da seta muda de navegador para navegador.** A seta
+  leva à próxima ficha alinhada a partir de onde a fileira está, e a fileira já
+  andou sozinha um tanto diferente em cada um. Não é a seta que falhou.
+- **Zen e LibreWolf criam atalho no menu Iniciar a cada abertura.** A ferramenta
+  apaga depois de cada rodada. O que mais fica no computador está na decisão.
+- **No WebKit a rolagem recua sozinha alguns pixels.** Descendo com a roda do
+  mouse, a página anda de 2 a 32 px para trás quando um bloco entra na tela,
+  umas vinte vezes numa descida depressa. No Firefox também, em passos de 2 a
+  7 px e só descendo depressa: apareceu na página publicada, e não na versão
+  desta pasta, medida uma vez. No Chrome não acontece.
+  Não é a página que rola: é a âncora de rolagem do navegador (no CSS,
+  `overflow-anchor`), que no WebKit segue o bloco que está entrando. Quem conta
+  é `node scripts/navegadores/roda.cjs`, e a rodada de tela em tela anota a
+  parada em que a página não ficou onde foi posta. As provas, e o que vale para
+  o Safari de verdade, estão em
+  [decisoes/navegadores.md](decisoes/navegadores.md), "A rolagem que recua
+  sozinha".
+- **Com `--janela`, a seta do mouse de verdade entra na foto.** A janela abre na
+  tela do computador. Se a seta estiver parada em cima dela, a página realça o
+  que está embaixo: um cartão, uma ficha do carrossel, uma pergunta. Aconteceu em
+  quatro fotos do Firefox com janela. Antes de rodar, tirar a seta de cima de
+  onde a janela abre.
+- **Duas sobras da foto que não são da página.** As fotos do Firefox trazem uma
+  tira branca de uns 17 px na borda direita, com e sem janela: é o lugar da
+  barra de rolagem. As do Chrome como Pixel 7 repetem, na última fileira de
+  pixels, o que está na primeira: a tela desse aparelho não dá um número inteiro
+  de pixels na foto.
+- **O nome da foto de tela em tela é o da seção que está no meio da tela,**
+  como ele está escrito no HTML (o `id`), e esse nome nem sempre diz o que a
+  seção mostra: as fotos chamadas `depoimento` trazem a seção do problema e os
+  depoimentos, e as chamadas `resultados`, o carrossel das ferramentas.
+- **Pé de tela vazio numa foto de parada não é defeito.** O bloco seguinte só
+  entra depois de avançar um pouco para dentro da tela
+  (`interface/revelar.js`): 6% da altura da tela mais 15% da altura dele. Até
+  lá, o fim da foto fica em branco, ou em preto nas seções escuras.
+- **Na versão desta pasta, o botão do controle da conta sai fora do lugar em
+  algumas fotos.** É o convite: de 4 em 4 s ele desliza de R$ 1.000 até a altura
+  de R$ 2.000 e volta, sem mudar o valor escrito (`interface/conta.js`). As
+  cenas dos seis cartões de Reservas diretas também são pegas no meio do
+  movimento: o interruptor de "Operando em 48 horas" saiu desligado nas três
+  fotos porque passa mais da metade de cada volta assim (`cena-chave`, em
+  `css/style.css`).
+
 ---
 
 ## 7. Rótulos de exemplo, para aprovação
@@ -723,8 +831,8 @@ escritos para esta página, e que também esperam aprovação:
 
 ## 8. O que foi conferido e o que não foi
 
-Tudo abaixo é de 23/12/2026, no Chrome 159, sem janela, menos "A rodada de
-24/12/2026", que conta a conferência feita depois de a seção do problema mudar.
+Tudo abaixo é de 23/12/2026, no Chrome 159, sem janela, menos as partes que
+trazem 24/12/2026 no título.
 
 ### Cada parte, olhando as fotos
 
@@ -1023,16 +1131,236 @@ Firefox 162 sem janela, em 1366 e em 390 px, em português e em inglês.
   algumas larguras (viraram três riscos de 1 px, um por fundo); a pergunta em
   inglês sobre fidelidade quebrava em "lock-" e "in period?" (ganhou um hífen
   que não quebra); e o rótulo "+ New unit" de um desenho encostava na borda.
-- **O que a ferramenta não vê:** ela comanda o Firefox sem janela. O Firefox
-  aberto por uma pessoa, com as extensões dela, e o Firefox do Android não foram
-  vistos (TAREFAS 0.1).
+- **O que a ferramenta não vê:** ela comanda o Firefox sem janela. O Firefox com
+  a janela aberta foi medido em 24/12/2026, por outra ferramenta (a parte
+  seguinte). O Firefox aberto por uma pessoa, com as extensões dela, e o Firefox
+  do Android não foram vistos (TAREFAS 0.1).
+
+### Em nove navegadores, com a página publicada (24/12/2026)
+
+Medido em 24/12/2026 com
+`node scripts/navegadores/navegadores.cjs --site https://homiostay.vercel.app/`,
+um navegador por vez, sem janela. A página publicada era a do commit `2969739`.
+Cada navegador abriu a página como computador (1366 por 768) e como três
+celulares (iPhone 14 Pro Max, Pixel 7 e Samsung Galaxy S8+), fez o mesmo roteiro
+e passou por uma rodada com "reduzir movimento". O que cada número vale, e por
+quê, está em [decisoes/navegadores.md](decisoes/navegadores.md).
+
+**Nenhuma conferência falhou.** Conferências certas, de quantas foram feitas
+(são 52 com mouse, 49 com toque e 48 onde a automação não rola a página com o
+dedo):
+
+| Navegador | Computador | iPhone 14 Pro Max | Pixel 7 | Galaxy S8+ | Reduzir movimento |
+| --- | --- | --- | --- | --- | --- |
+| Chrome 159 | 52 de 52 | 49 de 49 | 49 de 49 | 49 de 49 | 7 de 7 |
+| Edge 159 | 52 de 52 | 49 de 49 | 49 de 49 | 49 de 49 | 7 de 7 |
+| Brave 1.101 | 52 de 52 | 49 de 49 | 49 de 49 | 49 de 49 | 7 de 7 |
+| Opera 142 | 52 de 52 | 49 de 49 | 49 de 49 | 49 de 49 | 7 de 7 |
+| Vivaldi 8.3 | 52 de 52 | 49 de 49 | 49 de 49 | 49 de 49 | 7 de 7 |
+| Firefox 162 | 52 de 52 | 48 de 48 | 48 de 48 | 48 de 48 | 7 de 7 |
+| LibreWolf 162 | 52 de 52 | 52 de 52 | 52 de 52 | 52 de 52 | o navegador esconde o pedido |
+| Zen 1.28b | 52 de 52 | 48 de 48 | 48 de 48 | 48 de 48 | 7 de 7 |
+| WebKit 27.2, o motor do Safari | 52 de 52 | 48 de 48 | 48 de 48 | 48 de 48 | 7 de 7 |
+
+Quadros por segundo rolando a página inteira e, entre parênteses, a menor medida
+do roteiro. O teto é 60, o da tela deste computador:
+
+| Navegador | Computador | iPhone 14 Pro Max | Pixel 7 | Galaxy S8+ |
+| --- | --- | --- | --- | --- |
+| Chrome 159 | 60 (52) | 60 (47) | 60 (50) | 60 (50) |
+| Edge 159 | 60 (47) | 60 (37) | 60 (46) | 59 (49) |
+| Brave 1.101 | 60 (49) | 60 (44) | 60 (43) | 60 (47) |
+| Opera 142 | 60 (49) | 60 (52) | 60 (52) | 60 (54) |
+| Vivaldi 8.3 | 60 (51) | 60 (46) | 60 (43) | 60 (49) |
+| Firefox 162 | 47 (17), sem janela | 59 (53) | 59 (54) | 59 (55) |
+| LibreWolf 162 | 60 (51) | 58 (57) | 57 (53) | 60 (56) |
+| Zen 1.28b | 49 (18), sem janela | 57 (53) | 59 (46) | 59 (53) |
+| WebKit 27.2, o motor do Safari | 22 (15) | 7 (4) | 8 (6) | 5 (4) |
+
+Como ler:
+
+- **Chrome, Edge, Brave, Opera e Vivaldi** rolam a página a 59 ou 60 quadros por
+  segundo em todos os aparelhos e, com o dedo, a 58 ou 59. A menor medida de cada
+  aparelho fica entre 37 e 54, e é quase sempre a entrada do topo, nos quatro
+  primeiros segundos, com a página ainda carregando.
+- **Firefox e Zen** rolam de 57 a 59 nos três celulares. No computador, sem
+  janela, desenham devagar: é do navegador sem janela, e não da página. A tabela
+  seguinte traz a mesma medida com a janela aberta.
+- **LibreWolf:** os números dele dizem que a página não trava, e não mais que
+  isso, porque o relógio que ele entrega à página anda aos saltos. Ele esconde o
+  pedido de "reduzir movimento", e por isso essa rodada não tem o que conferir.
+- **WebKit:** os quadros por segundo não valem como os do Safari, porque a
+  versão para Windows desenha tudo pelo processador. O que vale nele são as
+  conferências: o motor do Safari entende a página.
+
+Com a janela aberta (`--janela`), para tirar a dúvida do Firefox:
+
+| Navegador | Aparelho | Conferências | Rolando | Menor medida |
+| --- | --- | --- | --- | --- |
+| Chrome 159 | Computador | 52 de 52 | 60 | 52 |
+| Chrome 159 | Pixel 7 | 49 de 49 | 60 | 46 |
+| Firefox 162 | Computador | 52 de 52 | 60 | 54 |
+| Zen 1.28b | Computador | 52 de 52 | 59 | 49 |
+
+O calendário com o mouse e o carrossel, que sem janela ficavam entre 17 e 36 no
+Firefox e no Zen, fizeram 60 com ela.
+
+- **O que cada rodada confere:** a página respondeu e o sistema de interface
+  ligou; a largura; as nove seções; as duas famílias de letra; nenhum grifo
+  partido; o rodízio dos três canais do calendário; as 66 entradas; a rolagem,
+  também com o dedo onde há toque; o botão dos planos e o foco; o voltar ao
+  topo; o calendário com o mouse; a conta da comissão pelo teclado e arrastando;
+  as dúvidas; o carrossel sozinho, pela seta e arrastado; o menu ou o submenu;
+  os três planos e os botões deles, que apontam para o checkout do Aura; o
+  cartão de agendar, com a agenda da Homio e o WhatsApp; o botão de idioma, ida
+  e volta na mesma seção; nenhum erro de JavaScript, nenhum arquivo sem carregar
+  e nenhuma animação rodando fora da tela.
+- **As saídas** (`node scripts/navegadores/saidas.cjs --site ...`): as 24
+  responderam. São 22 endereços pedidos, todos com resposta 200 (o site da Homio
+  em português e em inglês, o aplicativo, os três checkouts do Aura e a agenda),
+  e os 2 do WhatsApp, conferidos só pela forma.
+- **A versão desta pasta,** com as mudanças do fim da tarde, que ainda não estão
+  publicadas: Chrome, Firefox e WebKit. No computador, 51 de 51 nos três. No
+  Pixel 7, 48 de 48 no Chrome e 47 de 47 no Firefox e no WebKit. É uma
+  conferência a menos que na publicada, porque os dois números que contavam
+  saíram da página. Com "reduzir movimento", 7 de 7 nos três. Os quadros por
+  segundo ficaram como os da publicada.
+- **As fotos de cada passo:** dez leituras, uma por navegador e uma da versão
+  desta pasta, comparando cada foto com a do Chrome. Nenhum defeito, e nada que
+  seja próprio de um navegador.
+- **A página inteira, tela por tela** (`--telas`): Chrome, Firefox e WebKit
+  desceram a página do topo ao rodapé, parando de tela em tela: 21 paradas no
+  computador e 21 como Pixel 7 (22 na versão desta pasta, que é mais comprida).
+  Em cada parada a ferramenta confere que o que está à vista terminou de entrar
+  e que a página não passa da largura da tela. No fim, que as 66 entradas
+  aconteceram, sem erro de JavaScript e sem animação rodando fora da tela. Deu
+  8 de 8 conferências nos seis casos da página publicada, nos seis da versão
+  desta pasta e no Firefox com a janela aberta. Na página publicada, o Chrome
+  fez 59 ou 60 quadros por segundo com a tela parada, em todas as paradas, e de
+  50 a 60 logo depois de chegar a cada uma. O Firefox com a janela aberta fez
+  de 53 a 60, fora um tranco de 25 ao chegar a uma tela dos depoimentos, com um
+  quadro de 600 ms, que não apareceu nas outras quatro passagens do Firefox
+  pela mesma tela (de 54 a 60). Os trechos pesados de desenhar são o
+  carrossel das ferramentas e o cartão de agendar: é neles que o Firefox sem
+  janela cai para algo entre 21 e 26.
+- **As fotos de tela em tela, lidas uma a uma:** sete leituras, 276 fotos, cada
+  navegador comparado com o Chrome na mesma parada. No tamanho de computador,
+  nenhum defeito: na página publicada (Chrome, Firefox sem janela e com janela,
+  WebKit) e na versão desta pasta (Chrome, Firefox e WebKit). Como Pixel 7, um
+  defeito leve, só no WebKit e nas duas versões: o preço do channel manager se
+  parte entre "R$" e "97" (está na lista de acabamento, abaixo). O que mudou na
+  versão desta pasta aparece certo nos três motores: as seis cenas cabem nos
+  cartões, o título "Gerir no improviso cansa." fica numa linha, no computador
+  e no celular, e a conta fecha (R$ 1.000 de diária, R$ 150 para a OTA, R$ 850
+  para o dono). Foto não mostra movimento, clique, teclado nem toque: isso é da
+  rodada das conferências.
+- **A roda do mouse** (`node scripts/navegadores/roda.cjs`): Chrome, Firefox e
+  WebKit desceram a página no tamanho de computador, devagar e depressa, e a
+  ferramenta contou cada passo para trás que ninguém pediu. A página publicada
+  foi medida duas vezes, e a versão desta pasta, uma. O WebKit e o Firefox
+  recuam, e quem move é a âncora de rolagem do navegador, e não a página. A
+  ferramenta mede a posição da rolagem, e não o que o olho vê: no WebKit a foto
+  do fim da página mostra o rodapé fora do lugar, e no Firefox ninguém conferiu
+  se dá para perceber. A página não foi mexida (TAREFAS 2.3). O Safari que já
+  chegou aos aparelhos pode ainda não ter esse recurso: a história está em
+  [decisoes/navegadores.md](decisoes/navegadores.md), "A rolagem que recua
+  sozinha".
+  - **Chrome:** nenhum recuo, nas três medidas.
+  - **WebKit:** recua em todas as descidas depressa. Na publicada, 20 recuos de
+    2 a 16 px e, na segunda medida, 19 de 2 a 17 px. Na versão desta pasta, 21
+    recuos de 2 a 32 px. Devagar, um ou dois recuos de 2 px.
+  - **Firefox:** recua só descendo depressa. Na página publicada, nas três
+    medidas: 9 recuos de 2 a 7 px, depois 7 de 2 a 6 px e, com a janela aberta,
+    8 de 2 a 3 px. Na versão desta pasta, medida uma vez, nenhum.
+  - **Os controles:** numa página em branco, nenhum recuo nos três motores. Com
+    a âncora de rolagem do navegador desligada na página aberta, nenhum no
+    WebKit nem no Firefox. Com ela desligada só nos blocos que entram na tela,
+    também nenhum nos dois (no Firefox, numa medida). E com um recuo de 40 px
+    plantado numa cópia da página, a roda do mouse e a rodada de tela em tela
+    acusaram (`node scripts/navegadores/plantado.cjs`).
+- **Pontos de acabamento da página,** para o dono do projeto olhar (TAREFAS
+  0.8). São iguais em todos os navegadores, menos onde o item cita um motor:
+  - No celular, o calendário do topo corta reservas na borda direita. As que têm
+    nome leem como um calendário que continua para o lado. Sobram pedaços sem
+    nome: três de cerca de 13 px e um de cerca de 40 px no iPhone e no Pixel 7,
+    um de cada no Galaxy.
+  - A tela real do financeiro mostra os totais em "R$ 0,00" com barras no
+    gráfico, "AURA" na barra lateral e um travessão dentro da imagem (TAREFAS 1.6
+    e 1.7).
+  - Em inglês, o botão do primeiro plano diz "Start with Start".
+  - Os títulos "O que a Homio Stay põe na sua operação" e "Dúvidas antes de
+    começar" não têm ponto final, e os outros seis têm. O das dúvidas é maior que
+    os outros e não tem a tarja em cima.
+  - No celular: "Homio" e "Stay" caem em linhas diferentes no subtítulo das
+    reservas diretas; "STAY" fica lilás e fino sobre branco no menu aberto; e há
+    uma fresta de cerca de 14 px acima do cabeçalho.
+  - O botão de voltar ao topo é cinza também nas seções escuras.
+  - No carrossel, a seta fica por cima de "82%" e "64%" de uma das fichas.
+  - No celular, a dica da seta do carrossel pode tocar antes de a seta aparecer.
+    Quando a fileira entra na tela, a seta de avançar dá dois toques para o lado,
+    para mostrar que existe (`seta-chama`, em `css/style.css`): começa 1,6 s
+    depois e dura pouco mais de 2 s. No computador as setas ficam ao lado das
+    fichas. No celular ficam embaixo da fileira, e quem para para ler a primeira
+    ficha ainda não chegou a elas. Na rodada de tela em tela da página
+    publicada, como Pixel 7, a dica tocou com as setas ainda abaixo da tela no
+    Chrome e no Firefox. No WebKit e na versão desta pasta as paradas caem em
+    outro ponto, e as setas estavam à vista.
+  - Duas respostas das dúvidas podem ficar abertas ao mesmo tempo.
+  - O anel de foco do controle da conta muda de um motor para outro.
+  - O preço do channel manager pode se partir entre "R$" e "97". Aconteceu no
+    WebKit como Pixel 7, nas duas versões da página: "Módulo adicional de R$"
+    numa linha e "97 por mês" na outra. O espaço entre "R$" e o número é um
+    espaço comum, e uma letra ou uma largura um pouco diferentes bastam para a
+    linha quebrar ali. Um espaço que não quebra resolve (TAREFAS 2.4).
+  - Também no computador: o calendário do topo corta reservas nas duas bordas,
+    e a fresta de cerca de 14 px acima do cabeçalho deixa ver o que passa por
+    trás dele.
+  - Na Plataforma, no computador, a régua "Reserva ... Pós-estadia" acaba a uns
+    940 px da borda esquerda da tela, e as fichas abaixo dela vão até uns
+    1270 px. A tela do financeiro termina no meio de uma linha da tabela. No
+    celular ela é cortada também na direita (o botão "Próximos" fica pela
+    metade), e a letra de dentro dela não dá para ler.
+  - No cartão de manutenção, "Registrado com foto" vem ao lado de um quadrado
+    verde com o ícone de imagem, que lembra foto que não carregou.
+  - Os exemplos não combinam entre si: o resumo de limpeza lista "Cabana 03" e
+    o calendário do topo só tem Cabana 01 e 02; a faixa de "Para quem é" diz
+    "Cabines", e uma ficha do carrossel, "Cabine Lago".
+  - "Calendário multi-visualização" está com hífen, na ficha e na lista do
+    plano Start. Pela norma é "multivisualização".
+  - Duas frases da seção do problema pedem um olhar de redação: "numa planilha
+    que você mesmo não confia mais" (a norma pede "em que") e "precisa limpar
+    dois quartos, mas você não sabe se já foi concluído ou não" ("concluído"
+    não concorda com nada). Se são as frases do site do Aura, trocar é decisão
+    do dono do projeto.
+  - Número separado da unidade no fim da linha: "48" e "horas" na primeira
+    resposta das dúvidas, no computador, e "2" e "horas." no celular. No
+    celular, o título das reservas diretas parte "em" e "média".
+  - No WebKit, no computador, "Homio" e "Stay" caem em linhas diferentes em
+    dois cartões de "Para quem é".
+  - No carrossel, as setas ficam por cima também de "Chalé 01" e "Chalé 02", do
+    desenho do calendário, e do "Catálogo". O esmaecimento da borda apaga as
+    duas primeiras letras de cada linha da ficha que está saindo.
+  - No celular, a etiqueta "Cabines" fica sozinha numa linha, e o selo "MAIS
+    ESCOLHIDO" fica a uns 10 px do nome "Core".
+  - Frases que se repetem de uma seção para outra: "Sem planilha paralela."; "O
+    sistema gera o resumo de quartos que devem ser limpos."; "sem depender de
+    você montar relatório nenhum"; a dos 40 canais; e a resposta da primeira
+    dúvida, que é igual ao texto do cartão "Operando em 48 horas".
+- **Não medido:** o Safari e os celulares de verdade, o Firefox do Android, o
+  LibreWolf com a janela aberta e a versão nova na Vercel. A roda do mouse só
+  foi medida num navegador de cada motor (Chrome, Firefox e WebKit) e no
+  tamanho de computador. A rolagem com o dedo só é medida nos do Chromium.
 
 ### O que não foi conferido
 
-- **Safari.** Nenhuma seção foi aberta nele, e este repositório não tem
-  ferramenta para isso. Os pontos de maior risco: o controle deslizante da conta
-  (o Firefox confirmou a parte dele; a do Safari ninguém viu), o 3D do mapa, a
-  letra do grifo dos títulos e `color-mix`, que tem cor de reserva.
+- **Safari.** Nenhuma seção foi aberta nele: ele só existe em aparelho da Apple.
+  Em 24/12/2026 a página passou no WebKit, que é o motor dele, na versão para
+  Windows (a parte acima): a letra do grifo dos títulos, `color-mix` e o controle
+  deslizante da conta funcionaram. O que só o aparelho responde: a velocidade, o
+  toque, o 3D do mapa, que essa versão do motor não desenha, e se a rolagem
+  recua sozinha como no WebKit de teste.
+- **Firefox do Android.** A medição de 24/12/2026 usa o Firefox de computador
+  numa janela do tamanho do celular. O do Android ninguém abriu (TAREFAS 0.1).
 - **iPhone e Android de verdade.** O toque, a barra de endereço que encolhe, o
   arrastar do carrossel e do controle da diária com o dedo.
 - **Leitor de tela.** Em especial o preço dos planos, em que "R$", "147" e "por
@@ -1044,6 +1372,10 @@ Firefox 162 sem janela, em 1366 e em 390 px, em português e em inglês.
 - **A rolagem num celular lento de verdade.** A medida do Chrome, que imita um
   processador quatro vezes mais lento, fica na beira do critério (TAREFAS 0.6).
   Só um aparelho modesto diz se a rolagem incomoda (TAREFAS 0.3).
-- **A página publicada.** Não há endereço: nada da Vercel foi testado.
+- **A versão nova na Vercel.** A página publicada foi medida (a parte acima), mas
+  ela ainda é a do commit `2969739`. As mudanças do fim da tarde de 24/12/2026
+  (as cenas dos seis cartões, o título mais curto do problema e a conta que
+  começa em R$ 1.000) só foram medidas na cópia desta pasta (TAREFAS 1.16). A
+  compressão e os cabeçalhos com que a Vercel serve a página não foram olhados.
 - **O checkout para quem vem do inglês.** Não se sabe em que idioma ele abre.
 - **O olhar de gente.** Ninguém além de quem construiu rolou a página.

@@ -20,8 +20,8 @@ ainda não existe, e só o dono do projeto libera a criação dele
 - Ou direto do disco: abrir o `index.html` no navegador. Funciona, mas nesse modo
   o navegador pode barrar a letra do destaque dos títulos, que cai para Georgia
   itálica ([tipografia](decisoes/tipografia.md)).
-- Ainda não está publicada em lugar nenhum. A Vercel fica para depois, por conta
-  do dono do projeto.
+- Publicada em <https://homiostay.vercel.app>, pelo dono do projeto. A Vercel
+  serve o que está na `main`.
 
 ## Onde está cada coisa
 
@@ -36,7 +36,7 @@ ainda não existe, e só o dono do projeto libera a criação dele
 | `cabecalho-homio/` | réplica do menu do site da Homio, só para ver a página como ela fica lá |
 | `assets/` | a letra do destaque dos títulos, as imagens da marca e a tela real do financeiro |
 | `site-novo/` | o pacote da landing para o site da Homio. É gerado: não editar à mão ([LEIA-ME](site-novo/LEIA-ME.md)) |
-| `scripts/` | ferramentas: conferência, varredura de defeitos, sondas, fotos, imagens, desenhos das fichas, página em inglês e gerador do pacote ([LEIA-ME](scripts/LEIA-ME.md)) |
+| `scripts/` | ferramentas: conferência, varredura de defeitos, sondas, fotos, imagens, desenhos das fichas, página em inglês, medição em vários navegadores e gerador do pacote ([LEIA-ME](scripts/LEIA-ME.md)) |
 | `vercel.json` e `.vercelignore` | a página na Vercel: fora da busca, e só ela sobe |
 | `decisoes/` | as decisões do projeto, uma por arquivo, com data e motivo |
 | `resumos/` | o resumo de cada dia de trabalho |
@@ -53,6 +53,7 @@ node scripts/varrer/varrer.cjs        transbordo, contraste, toque e foco
 node scripts/varrer/casos.cjs         teclado, impressão, voltar, sem JavaScript
 node scripts/idioma/ingles.cjs        refaz a página em inglês, depois de mudar texto
 node scripts/firefox/firefox.cjs      a página no Firefox, nos dois idiomas
+node scripts/navegadores/navegadores.cjs   a página em cada navegador, com quadros por segundo
 ```
 
 ## Para continuar

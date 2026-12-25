@@ -36,12 +36,20 @@ function instalados() {
     {
       nome: 'edge', titulo: 'Edge', motor: 'chromium',
       executavel: primeiro([process.env.EDGE, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge', '/usr/bin/microsoft-edge']),
+      // O Edge não abre pelo caminho comum do Puppeteer: o motor o chama direto e se
+      // liga pela porta de comando (motores/chromium.cjs, abrirPelaPorta). O nome dá a
+      // pasta do perfil, que é sempre a mesma e é apagada antes e depois
+      receita: {
+        nome: 'edge',
+        pelaPorta: true,
+        notas: ['O Edge instalado neste computador não abre pelo caminho comum da automação (o Puppeteer desiste em menos de um segundo, e o Edge fica aberto, sem janela e sem dono). A medição o chama direto e se liga a ele pela porta de comando. Para a página não muda nada: é o mesmo Edge, com um perfil vazio.'],
+      },
     },
     {
       nome: 'firefox', titulo: 'Firefox', motor: 'gecko',
       executavel: primeiro([process.env.FIREFOX, 'C:/Program Files/Mozilla Firefox/firefox.exe', 'C:/Program Files (x86)/Mozilla Firefox/firefox.exe', '/Applications/Firefox.app/Contents/MacOS/firefox', '/usr/bin/firefox']),
     },
-  ].map((n) => ({ ...n, receita: {}, portatil: false }));
+  ].map((n) => ({ ...n, receita: n.receita || {}, portatil: false }));
 }
 
 function portateis() {
