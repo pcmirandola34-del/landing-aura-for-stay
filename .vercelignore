@@ -1,5 +1,5 @@
 # O que não sobe para a Vercel. Lá fica só a página: index.html, en/index.html, 404.html, css/, tema/,
-# interface/, cabecalho-homio/ e assets/ (marca, fontes e telas). O resto continua no git.
+# interface/, celular/, cabecalho-homio/ e assets/ (marca, fontes e telas). O resto continua no git.
 # Escrita igual à do .gitignore.
 
 # Documentos do projeto

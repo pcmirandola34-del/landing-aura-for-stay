@@ -162,22 +162,22 @@ module.exports = {
     secao: 'reservas',
     textos: [
       ['tarja', 'Reservas diretas', 'Direct bookings'],
-      // O site do Aura em inglês diz 18%. A conta é de 15% (R$ 75 em R$ 500), nos dois idiomas
+      // O site do Aura em inglês diz 18%. A conta é de 15% (R$ 150 em R$ 1.000), nos dois idiomas
       ['titulo', 'Cada reserva pelo Booking custa, em média,', 'Every Booking.com reservation costs, on average,'],
       ['grifo', '15% de comissão.', '15% in commission.'],
       ['frase', 'Com o site próprio da Homio Stay, essa margem fica com você.', 'With your own Homio Stay website, that margin stays with you.'],
 
-      // A conta. Os valores são os de uma diária de R$ 500; com JavaScript, o
+      // A conta. Os valores são os de uma diária de R$ 1.000; com JavaScript, o
       // interface/conta.js reescreve os quatro quando o visitante muda a diária
       ['conta.pergunta', 'O que acontece com uma diária de', 'What happens with a nightly rate of'],
-      ['conta.diaria', 'R$ 500', 'R$ 500'],
+      ['conta.diaria', 'R$ 1.000', 'R$ 1,000'],
       ['conta.rotulo', 'Mude o valor da diária', 'Change the nightly rate'],
       ['conta.ota', 'Via OTA', 'Via OTA'],
       ['conta.otaPorExtenso', 'agência de viagem online', 'online travel agency'],
       ['conta.paraVoce', 'Para você', 'For you'],
-      ['conta.voce', 'R$ 425', 'R$ 425'],
+      ['conta.voce', 'R$ 850', 'R$ 850'],
       ['conta.paraOta', 'Para a OTA', 'For the OTA'],
-      ['conta.comissao', 'R$ 75', 'R$ 75'],
+      ['conta.comissao', 'R$ 150', 'R$ 150'],
       ['conta.taxa', '(15%)', '(15%)'],
       ['conta.direta', 'Via site próprio', 'Via your own site'],
       ['conta.fecho', 'É mais vantajoso ter o seu próprio site.', 'Having your own website pays off.'],
@@ -192,13 +192,10 @@ module.exports = {
       ['extranet.itens.1', 'Personalizado por propriedade', 'Per-property view'],
       ['extranet.itens.2', 'Mobile', 'Mobile'],
 
-      // O número conta do zero ao aparecer (interface/revelar.js), em cada idioma do seu jeito
-      ['canais.numero', '+40', '40+'],
       ['canais.titulo', 'Channel manager integrado', 'Integrated channel manager'],
       ['canais.texto',
         'Sincronização bidirecional com Airbnb, Booking, Expedia e mais 40 canais, via Channex. Módulo adicional de R$ 97 por mês, nos planos Core e Max.',
         'Two-way sync with Airbnb, Booking, Expedia and 40+ channels, via Channex. An add-on module at R$ 97 per month, on the Core and Max plans.'],
-      ['prazo.numero', '48 h', '48 h'],
       ['prazo.titulo', 'Operando em 48 horas', 'Up and running in 48 hours'],
       ['prazo.texto',
         'Com o onboarding assistido, a maioria das hospedagens está operando em 48 horas. Sem onboarding, o setup básico leva menos de 2 horas.',
@@ -220,15 +217,15 @@ module.exports = {
         'Você contrata mês a mês e pode cancelar a qualquer momento, sem multa.',
         'Month-to-month subscription, cancel anytime, no penalties.'],
 
-      // O desenho da extranet e os sinais dos seis cartões
+      // O desenho da extranet e as cenas dos seis cartões
       ...exemplos('artes', [
         // O que o investidor vê na extranet
         ['Chalé 02', 'Chalet 02'], ['Atualizado agora', 'Updated just now'],
         '80%', ['Ocupação', 'Occupancy'], ['24 de 30 noites', '24 of 30 nights'],
         ['Receita', 'Revenue'], ['R$ 12.000', 'R$ 12,000'],
         ['Repasse', 'Payout'], ['R$ 9.600', 'R$ 9,600'], ['Pago', 'Paid'],
-        // O sinal do site próprio
-        ['Reservar', 'Book'],
+        // As cenas dos cartões: os canais e o botão do site próprio
+        'Airbnb', 'Booking', 'Expedia', ['Reservar', 'Book'],
       ]),
     ],
   },
@@ -237,9 +234,8 @@ module.exports = {
     secao: 'depoimento',
     textos: [
       ['tarja', 'O problema', 'The problem'],
-      ['titulo1', 'Gerir uma hospedagem no improviso cansa.', 'Running a property on improvisation is exhausting.'],
-      ['titulo2', 'E todo mundo sabe que não precisa ser', 'And everyone knows it doesn’t have to be'],
-      ['grifo', 'assim.', 'this way.'],
+      ['titulo', 'Gerir no improviso', 'Running on improvisation is'],
+      ['grifo', 'cansa.', 'exhausting.'],
       // A legenda de cima dos pares: o que é cada lado
       ['legenda.antes', 'No improviso', 'Improvising'],
       ['legenda.depois', 'Com a Homio Stay', 'With Homio Stay'],
@@ -516,8 +512,8 @@ module.exports = {
       ['botao', 'Agendar demonstração', 'Book a demo'],
       ['botaoPlanos', 'Conhecer os planos', 'See the plans'],
       ['como',
-        'Prefere falar antes de decidir? Nossa equipe responde em até 24 horas, sem script de vendas, com foco em te apresentar o sistema e suas vantagens.',
-        'Prefer to talk before deciding? Our team replies within 24 hours, with no sales scripts, focused on walking you through the system and its advantages.'],
+        'Ficou com alguma dúvida? Fale com a nossa equipe. A gente conversa sobre a sua hospedagem e mostra como a Homio Stay pode ajudar no dia a dia.',
+        'Still have a question? Talk to our team. We’ll chat about your property and show you how Homio Stay can help day to day.'],
       // O número é o da equipe do produto. A mensagem que já vem escrita muda com o idioma
       ['whatsapp.endereco',
         'https://wa.me/5527997274747?text=Ol%C3%A1!%20Quero%20conhecer%20a%20Homio%20Stay.',

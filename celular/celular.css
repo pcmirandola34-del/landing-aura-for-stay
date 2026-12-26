@@ -1,0 +1,742 @@
+/* ═══════════════════════════════════════════════════════
+   HOMIO STAY: a arte do celular e do tablet
+   O HTML é o mesmo do computador, com todos os elementos. Aqui muda só a
+   arrumação e o desenho de cada bloco quando a tela tem até 960 px de largura
+   (celular em pé e tablet). Esta folha entra depois de css/style.css e de
+   interface/interface.css: com o mesmo peso, vale a regra que vem depois. Sem
+   ela a página volta ao celular de antes, que era a coluna do computador
+   empilhada. O computador não muda em nada com esta folha.
+
+   São duas artes, uma para cada aparelho:
+
+   CELULAR (até 640 px de largura), refeito em 25/12/2026 a pedido do dono do
+   projeto: peças menores, compostas lado a lado, e não uma coluna de blocos
+   grandes. Bloco por bloco (o porquê de cada um está em decisoes/celular.md):
+     a página      títulos de seção com uma tarja pequena em maiúsculas; a letra
+                   de cartão diminui, a de leitura fica perto de 15 px
+     topo          os dois botões na mesma linha, dividindo a largura; o
+                   calendário inteiro dentro da tela
+     plataforma    as quatro frentes são cartões que deslizam de lado, com uma
+                   aba para cada uma; a janela do desenho fica no pé do cartão
+     reservas      as duas vias da conta lado a lado, para comparar; os seis
+                   cartões numa grade composta (um largo, dois meios, um largo,
+                   dois meios), todos à vista
+     o problema    um cartão por situação, deslizando de lado: a situação em
+                   cima, a solução embaixo, em roxo cheio
+     depoimentos   os três deslizam de lado, com pontos que mostram onde se está
+     para quem     os três perfis numa lista só, com fios entre eles
+     ferramentas   fichas mais estreitas: a seguinte aparece mais
+     planos        três partes com o nome e o preço de cada plano; os cartões
+                   deslizam de lado e abrem no Core; a fileira tem a altura do
+                   plano da vez, sem pé vazio no cartão que traz menos itens
+     dúvidas       a lista dentro de um cartão branco
+     agendar       cartão centralizado, um botão cheio e um link
+     atalho        "Agendar demonstração" flutua no pé da tela, depois do topo e
+                   até o cartão de agendar (no celular o botão do cabeçalho fica
+                   dentro do menu)
+   As abas, as partes, os pontos e o atalho são criados pelo interface/celular.js
+   quando a lista tem a variável --desliza (abas, partes ou pontos) e o botão de
+   voltar ao topo tem --atalho: sim. É ele também que escreve a altura da
+   fileira que pede --altura: da-vez. Sem JavaScript as fileiras deslizam do
+   mesmo jeito, com a barra do navegador, e os planos ficam com a altura do
+   maior.
+
+   TABLET (de 641 a 960 px): a arte de 25/12/2026 de manhã, que ficou como
+   estava. Plataforma sem moldura, com a janela saindo pela borda; o problema
+   como conversa; o primeiro depoimento em roxo; os perfis como pastas.
+
+   Regras desta folha:
+     - cor só por variável do tema/tema.css: nenhuma cor nova escrita aqui (fora
+       as cores do próprio sistema, no alto contraste do Windows, no fim da folha);
+     - nada some: o que desliza mostra a ponta do cartão seguinte e tem aba ou
+       ponto para cada cartão;
+     - o título do topo, o título de seção e o preço dos planos crescem com a
+       tela e chegam em 640 px no tamanho do tablet (a variável --cel, de
+       css/style.css, vai de 0 em 360 px a 1 em 640 px): a página não dá salto
+       de letra entre uma largura e a seguinte;
+     - alvo de toque com 44 px ou mais, também nas abas;
+     - o celular deitado (até 500 px de altura) fica fora daqui e continua com a
+       arrumação de css/style.css, acertada em 22/12/2026;
+     - sem regra dentro de regra e sem endereço fora de assets/: o gerador do
+       pacote do site (scripts/site-novo/) lê este arquivo.
+   ═══════════════════════════════════════════════════════ */
+
+/* ─── A arte do celular e do tablet ─── */
+@media screen and (max-width: 960px) and (orientation: portrait), screen and (max-width: 960px) and (min-height: 501px) {
+
+  /* ══════════ TABLET: de 641 a 960 px ══════════ */
+  @media (min-width: 641px) {
+
+    /* ─── A página ───
+       O respiro de cima e de baixo de cada seção para de crescer com a tela: no
+       tablet somavam quase 190 px de vazio entre uma seção e a seguinte. A linha
+       de leitura da introdução para em cerca de 70 letras */
+    .secao { padding-block: clamp(48px, 14.4vw, 64px); }
+    .secao--fecho { padding-top: 0; }
+    .secao__intro { max-width: 60ch; }
+
+    /* ─── Topo ───
+       O bloco escuro acaba em curva, como uma folha por cima da página clara */
+    .hero { border-radius: 0 0 28px 28px; }
+
+    /* ─── Plataforma ───
+       Sem moldura: o texto fica direto na página, e só o desenho é janela. Cada
+       frente abre com uma linha fina que leva o número e segue até a borda da
+       tela; a janela do desenho sai pela mesma borda (a direita nas frentes
+       ímpares, a esquerda nas pares, com o número na ponta oposta). O círculo do
+       número e o fio que ligava um ao seguinte não existem aqui */
+    .frentes { --vao: 64px; }
+    .frente {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 0.94fr);
+      grid-template-rows: auto auto;
+      column-gap: 32px;
+      row-gap: 0;
+      align-items: start;
+    }
+    .frente:nth-child(even) { grid-template-columns: minmax(300px, 0.94fr) minmax(0, 1fr); }
+    .frente::before { display: none; }
+    .frente > .frente__n {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      /* Largura inteira: o "justify-self: center" de css/style.css encolheria a
+         caixa até o número, e a linha ficaria sem lugar */
+      justify-self: stretch;
+      width: auto;
+      height: auto;
+      margin: 0 calc(var(--margem) * -1) 22px 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      font-size: 0.8125rem;
+      line-height: 1;
+      letter-spacing: 0.08em;
+    }
+    .frente:nth-child(even) > .frente__n { flex-direction: row-reverse; margin: 0 0 16px calc(var(--margem) * -1); }
+    .frente > .frente__n::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--borda-forte);
+      transform-origin: 0 50%;
+      transition: scale 1.1s var(--ease-saida) 0.25s;
+    }
+    .frente:nth-child(even) > .frente__n::after { transform-origin: 100% 50%; }
+    /* Ao aparecer, quem se move é a linha, que se desenha a partir do número. O
+       número não cresce, como faz no computador: aqui ele é a ponta da linha */
+    .js .frente:not(.visivel) .frente__n { scale: none; }
+    .js .frente:not(.visivel) > .frente__n::after { scale: 0 1; }
+    .frente:nth-child(n) > .frente__texto { grid-column: 1; grid-row: 2; max-width: none; padding: 0; }
+    /* Largura livre: com os 100% de css/style.css a margem negativa não alarga a
+       caixa, e a janela não chegaria à borda da tela */
+    .frente:nth-child(n) > .frente__arte { grid-column: 2; grid-row: 2; width: auto; max-width: none; margin: 4px calc(var(--margem) * -1) 0 0; }
+    .frente:nth-child(even) > .frente__texto { grid-column: 2; }
+    .frente:nth-child(even) > .frente__arte { grid-column: 1; margin: 4px 0 0 calc(var(--margem) * -1); }
+    .frente__arte::before { display: none; }
+    /* A janela fica aberta do lado em que sai da tela */
+    .frente .arte { border-right-width: 0; border-radius: var(--raio-xl) 0 0 var(--raio-xl); }
+    .frente:nth-child(even) .arte { border-right-width: 1px; border-left-width: 0; border-radius: 0 var(--raio-xl) var(--raio-xl) 0; }
+    /* A janela do tablet tem a largura da do celular: o chamado de manutenção
+       segue a arrumação que css/style.css dá até 520 px, com o "Aberto" embaixo
+       do texto. Em três colunas o título partia em duas linhas */
+    .chamado { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 12px; }
+    .chamado__foto { grid-row: 1 / span 2; align-self: start; }
+    .chamado .est { grid-column: 2; justify-self: start; }
+    .chamado__texto small { letter-spacing: 0; text-transform: none; }
+
+    /* ─── Reservas diretas ───
+       O bloco escuro com os quatro cantos arredondados: uma folha escura no meio
+       da página clara */
+    .diferenciais { border-top: 0; border-radius: 28px; }
+
+    /* ─── O problema e a solução ───
+       Uma conversa: a situação é o balão da esquerda, cinza, com o número no
+       alto; a solução responde logo abaixo, à direita, em cartão branco de borda
+       roxa. O canto reto de cada balão aponta para o lado de quem fala. O fio e o
+       círculo do número não existem aqui */
+    .pares { --vao: 22px; }
+    .par { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+    .par::before { display: none; }
+    .par > .par__n {
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: start;
+      width: auto;
+      height: auto;
+      margin: 13px 0 0 16px;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--destaque);
+    }
+    .par > .par__dor {
+      grid-area: 1 / 1;
+      justify-self: start;
+      max-width: min(80%, 520px);
+      padding: 34px 16px 14px;
+      border-radius: 20px 20px 20px 6px;
+      background: var(--desenho-fundo-1);
+      line-height: 1.5;
+    }
+    .par > .par__saida {
+      grid-area: 2 / 1;
+      justify-self: end;
+      max-width: min(85%, 540px);
+      border-radius: 20px 20px 6px 20px;
+      border-color: var(--cartao-borda-ativa);
+      box-shadow: 0 16px 28px -22px var(--sombra-roxa);
+    }
+
+    /* ─── Depoimentos ───
+       Os três ficam à vista, um embaixo do outro. O primeiro em roxo cheio, com a
+       letra branca; os outros dois recuam, um para cada lado. As iniciais ficam
+       em roxo cheio, sem o degradê do computador */
+    .depoimento__foto { background: var(--destaque); }
+    .depoimentos > li:first-child .depoimento { border-color: transparent; background: var(--destaque); box-shadow: 0 24px 40px -28px var(--sombra-roxa); }
+    .depoimentos > li:first-child :is(.depoimento__fala p, .depoimento__nome) { color: var(--sobre-roxo); }
+    .depoimentos > li:first-child .depoimento__nome span { color: var(--sobre-roxo); opacity: 0.82; }
+    .depoimentos > li:first-child .depoimento__aspas { fill: var(--sobre-roxo); }
+    .depoimentos > li:first-child .depoimento__quem { border-top-color: color-mix(in srgb, var(--sobre-roxo) 26%, transparent); }
+    .depoimentos > li:first-child .depoimento__foto { background: var(--sobre-roxo); color: var(--destaque); }
+    .depoimentos > li:nth-child(2) { margin-left: clamp(24px, 11vw, 72px); }
+    .depoimentos > li:nth-child(3) { margin-right: clamp(24px, 11vw, 72px); }
+    /* O cartão é largo: a linha de leitura para em cerca de 70 letras */
+    .depoimento__fala p { max-width: 60ch; }
+
+    /* ─── Planos ───
+       O onboarding é opcional: borda tracejada, sem o peso de um plano */
+    .onboarding { border-style: dashed; border-color: var(--borda-forte); background: none; box-shadow: none; }
+  }
+
+  /* ─── Para quem, no tablet em pé (de 641 a 860 px) ───
+     Os perfis, um embaixo do outro, como pastas: a situação de cada um é a aba,
+     em roxo, cada uma um pouco mais para a direita que a de cima. A aba pisa no
+     pé da pasta anterior */
+  @media (min-width: 641px) and (max-width: 860px) {
+    .perfis { row-gap: 0; padding-top: 36px; }
+    .perfil { position: relative; border-top-color: var(--destaque); border-radius: 0 20px 20px 20px; }
+    .perfil:not(:last-child) { padding-bottom: 34px; }
+    .perfil + .perfil { margin-top: 24px; border-radius: 20px; }
+    .perfil > p:last-child { max-width: 60ch; }
+    .perfil .perfil__quando {
+      position: absolute;
+      left: -1px;
+      bottom: 100%;
+      margin: 0;
+      padding: 9px 14px 8px;
+      border-radius: 12px 12px 0 0;
+      border-color: var(--destaque);
+      background: var(--destaque);
+      color: var(--sobre-roxo);
+    }
+    .perfil:nth-child(2) .perfil__quando { left: 26px; }
+    .perfil:nth-child(3) .perfil__quando { left: 52px; }
+  }
+
+  /* ══════════ CELULAR: até 640 px ══════════ */
+  @media (max-width: 640px) {
+
+    /* ─── A página ───
+       Seções mais juntas. O título de cada seção abre com a tarja pequena, em
+       maiúsculas, com um traço na frente: ela nomeia a seção sem disputar com o
+       título. A introdução fica um ponto menor, com as linhas mais juntas */
+    .secao { padding-block: calc(44px + var(--cel) * 20); }
+    .secao--fecho { padding-top: 0; }
+    .secao .secao__topo { margin-bottom: calc(20px + var(--cel) * 8); }
+    .secao__topo > .tarja {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+      line-height: 1.3;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .secao__topo > .tarja::before { content: ''; flex: none; width: 16px; height: 2px; border-radius: 2px; background: currentColor; }
+    .secao__topo > h2:not(:last-child) { margin-bottom: 10px; }
+    .secao__intro { font-size: calc(14.5px + var(--cel) * 2.78); line-height: 1.55; }
+    /* O atalho de agendar flutua no pé da tela: quem navega pelo teclado não fica
+       com o foco escondido atrás dele */
+    .secao :is(a, button, summary, input, [tabindex="0"]),
+    .agende :is(a, button) { scroll-margin-bottom: 84px; }
+
+    /* ─── As fileiras ───
+       Quatro listas deslizam de lado, um cartão por vez, com a ponta do seguinte
+       à vista. Cada cartão já chega aceso: os que estão para fora da tela, à
+       direita, não podem esperar a entrada (interface/revelar.js) para aparecer.
+       O que há dentro deles continua esperando o cartão chegar à vista */
+    .frentes,
+    .pares,
+    .depoimentos,
+    .planos__lista {
+      --vao: 10px;
+      display: flex;
+      gap: 10px;
+      max-width: none;
+      margin-inline: calc(var(--margem) * -1);
+      padding: 4px var(--margem) 10px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--margem);
+      scrollbar-width: thin;
+      scrollbar-color: var(--borda-forte) transparent;
+    }
+    .frentes > li,
+    .pares > li,
+    .depoimentos > li,
+    .planos__lista > li { flex: 0 0 calc(100% - 26px); min-width: 0; scroll-snap-align: start; }
+    .js .frentes > li,
+    .js .pares > li,
+    .js .depoimentos > li,
+    .js .planos__lista > li { opacity: 1; translate: none; }
+    /* A lista que desliza recebe o foco do teclado (as setas a levam de lado):
+       o contorno fica por dentro, para a borda da tela não o cortar */
+    :is(.frentes, .pares, .depoimentos, .planos__lista):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    /* As abas: um botão por cartão, numa linha que rola de lado. A da vez fica
+       em roxo cheio */
+    .abas {
+      display: flex;
+      gap: 6px;
+      margin: 0 calc(var(--margem) * -1) 8px;
+      padding: 2px var(--margem);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .abas::-webkit-scrollbar { display: none; }
+    .aba {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0 14px;
+      border: 1px solid var(--borda-forte);
+      border-radius: 999px;
+      background: var(--cartao-fundo);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--texto-medio);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+    .aba > span:first-child { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; color: var(--texto-suave); transition: color 0.3s ease; }
+    .aba[aria-current="true"] { border-color: var(--destaque); background: var(--destaque); color: var(--sobre-roxo); }
+    .aba[aria-current="true"] > span:first-child { color: var(--sobre-roxo); }
+    .aba:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* As partes: os botões lado a lado, com a mesma largura, numa caixa só. A da
+       vez é a parte branca, levantada */
+    .abas--partes {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 4px;
+      margin: 0 0 8px;
+      padding: 4px;
+      overflow: visible;
+      border: 1px solid var(--borda);
+      border-radius: 18px;
+      background: var(--superficie);
+    }
+    .abas--partes .aba {
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-height: 54px;
+      padding: 6px 4px;
+      border-color: transparent;
+      border-radius: 14px;
+      background: none;
+      white-space: normal;
+      color: var(--texto-suave);
+    }
+    .abas--partes .aba > span:first-child { font-size: 0.9375rem; font-weight: 800; letter-spacing: -0.01em; color: var(--texto); }
+    .abas--partes .aba > span:last-child { font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+    .abas--partes .aba[aria-current="true"] { border-color: var(--cartao-borda); background: var(--cartao-fundo); box-shadow: 0 8px 18px -12px var(--desenho-sombra); color: var(--texto-medio); }
+    .abas--partes .aba[aria-current="true"] > span:first-child { color: var(--destaque); }
+
+    /* Os pontos: um por cartão. O da vez é o traço roxo */
+    .pontos { display: flex; justify-content: center; gap: 6px; padding: 4px 0 2px; }
+    .pontos i { flex: none; width: 6px; height: 6px; border-radius: 999px; background: var(--borda-forte); transition: width 0.35s var(--ease-saida), background-color 0.3s ease; }
+    .pontos .ativo { width: 20px; background: var(--destaque); }
+
+    /* ─── Topo ───
+       O bloco escuro acaba em curva. Os dois caminhos ficam lado a lado, e os
+       dois botões dividem a linha inteira; a letra deles acompanha a largura da
+       tela. Quando não cabem numa linha (telas de até uns 350 px), o segundo
+       desce, e cada um ocupa a linha toda. O calendário fica inteiro dentro da
+       tela */
+    .hero { padding-bottom: calc(32px + var(--cel) * 31.6); border-radius: 0 0 28px 28px; }
+    .hero__sub { margin-top: calc(14px + var(--cel) * 10); font-size: calc(14.5px + var(--cel) * 2.78); line-height: 1.55; }
+    .hero__acoes { gap: 8px; margin-top: calc(18px + var(--cel) * 10); }
+    .hero__acoes .btn { flex: 1 1 auto; width: auto; min-height: 46px; padding: 0 8px; font-size: clamp(12.5px, 3.5vw, 15px); line-height: 1.2; white-space: nowrap; }
+    .hero__acoes .btn__seta { flex: none; width: 14px; height: 14px; margin-left: 3px; }
+    .mapa { margin-top: 6px; }
+
+    /* ─── Plataforma ───
+       A linha da jornada vira a legenda das abas. Cada frente é um cartão: o
+       número e o nome em cima, o texto, e a janela do desenho no pé, de lado a
+       lado, um pouco menor que no computador. Os quatro cartões têm a mesma
+       altura: a janela cresce para fechar o cartão */
+    .secao .jornada { flex-wrap: nowrap; gap: 10px; margin-bottom: 12px; font-size: 0.75rem; letter-spacing: 0; color: var(--texto-suave); }
+    .secao .jornada i { height: 1px; }
+    .frentes { --desliza: abas; }
+    .frente {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      /* No computador os dois lados da frente se alinham pelo alto. Aqui o
+         cartão é uma coluna, e cada parte tem de ir de uma borda à outra */
+      align-items: stretch;
+      gap: 0;
+      overflow: hidden;
+      border: 1px solid var(--cartao-borda);
+      border-radius: 20px;
+      background: var(--cartao-fundo);
+      box-shadow: 0 16px 30px -26px var(--desenho-sombra);
+    }
+    .frente::before { display: none; }
+    .frente > .frente__n {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: auto;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      letter-spacing: 0.06em;
+      color: var(--texto-suave);
+    }
+    .js .frente:not(.visivel) .frente__n { scale: none; }
+    .frente:nth-child(n) > .frente__texto { max-width: none; padding: 16px 16px 14px; }
+    .frente .tarja { margin: 0 0 8px; padding-left: 26px; font-size: 0.8125rem; line-height: 1.3; letter-spacing: 0; }
+    .frente h3 { margin-bottom: 8px; font-size: calc(19px + var(--cel) * 7.4); line-height: 1.15; }
+    .frente__lead { margin-bottom: 12px; font-size: calc(14px + var(--cel) * 3.28); line-height: 1.5; }
+    .chips { gap: 6px; }
+    .chips li { padding: 5px 10px; font-size: 0.75rem; }
+    .frente__nota { gap: 8px; padding: 10px 12px; font-size: 0.8125rem; line-height: 1.45; }
+    .frente__nota .marca { width: 20px; height: 20px; }
+    .frente:nth-child(n) > .frente__arte { flex: 1 1 auto; display: flex; flex-direction: column; width: auto; max-width: none; }
+    .frente__arte::before { display: none; }
+    .frente .arte { flex: 1 1 auto; display: flex; flex-direction: column; border: 0; border-top: 1px solid var(--borda); border-radius: 0; box-shadow: none; }
+    .frente .arte > :last-child { flex: 1 1 auto; }
+    /* O que sobra de altura fica no pé da janela, e não entre as linhas dela */
+    .frente .arte__corpo { align-content: start; }
+    /* A foto do financeiro cobre a janela inteira, que aqui é mais alta que no
+       computador e muda de altura com a tela. A foto cresce com a janela (cqh e
+       cqw são a altura e a largura dela) e é cortada sempre no mesmo ponto: sem
+       a barra lateral do sistema, que são os primeiros 16% da largura, e sem o
+       alto da página, que são 6,6% da altura */
+    .frente .tela { --tela-largura: max(700px, 190.4cqh, 119cqw); --tela-x: -15.94%; --tela-y: -6.6%; container-type: size; }
+
+    /* ─── Reservas diretas ───
+       O bloco escuro com os quatro cantos arredondados */
+    .diferenciais { border-top: 0; border-radius: 28px; }
+    .diferenciais .secao__topo .diferenciais__frase { font-size: calc(15px + var(--cel) * 5.8); }
+
+    /* A conta: as duas vias lado a lado, cada uma na sua caixa, com o nome, a
+       barra e os valores nas mesmas linhas, para se comparar de relance. A do
+       site próprio, que é a que fica com o dono, leva o verde do valor */
+    .conta { gap: 14px; margin-bottom: 28px; padding: 16px; border-radius: 20px; }
+    .conta__topo { gap: 4px; }
+    .conta .conta__pergunta { font-size: 0.875rem; }
+    .conta__diaria { margin-top: 4px; font-size: calc(34px + var(--cel) * 12); }
+    .conta__rotulo { font-size: 0.75rem; }
+    .conta__vias { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 0 8px; }
+    .conta__vias > .conta__via {
+      grid-row: span 3;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-template-areas: "nome" "barra" "valores";
+      align-items: start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+    }
+    .conta__vias > .conta__via--direta { border-color: color-mix(in srgb, var(--ok) 50%, transparent); background: color-mix(in srgb, var(--ok) 7%, transparent); }
+    .conta .conta__nome { font-size: 0.9375rem; }
+    .conta__nome span { display: block; margin: 2px 0 0; font-size: 0.6875rem; line-height: 1.3; }
+    .conta__barra { height: 14px; border-radius: 6px; }
+    .conta__valores { grid-template-columns: minmax(0, 1fr); row-gap: 8px; align-content: start; text-align: left; }
+    .conta__valores > div,
+    .conta__valores > div + div { grid-row: auto; grid-column: 1; text-align: left; }
+    .conta__valores > div dt,
+    .conta__valores > div + div dt { justify-content: flex-start; font-size: 0.6875rem; }
+    .conta__valores dd { font-size: 1rem; white-space: normal; }
+    .conta__valores :is(.conta__ota, .conta__taxa) { white-space: nowrap; }
+    .conta__valores .conta__voce { font-size: clamp(18px, 5.8vw, 28px); white-space: nowrap; }
+    .conta__valores .conta__direta { font-size: clamp(20px, 6.6vw, 36px); white-space: nowrap; }
+    .conta__taxa { font-size: 0.75rem; }
+    .conta .conta__fecho { font-size: 0.8125rem; }
+
+    /* A extranet: o texto e, embaixo, o desenho no cartão roxo */
+    .difs--lado { gap: 16px; margin-bottom: 28px; }
+    .dif-aberto .tarja { font-size: 0.8125rem; letter-spacing: 0; }
+    .dif-aberto .diferenciais__frase { font-size: calc(19px + var(--cel) * 3.56); }
+    .dif-aberto p { margin: 8px 0 12px; font-size: calc(14px + var(--cel) * 3); line-height: 1.5; }
+    .dif--roxo { padding: 12px; border-radius: 20px; }
+
+    /* Os seis cartões numa grade composta, todos à vista: um largo, dois meios,
+       um largo, dois meios. Os largos são os dois cujo desenho tem letra (os
+       canais e o site), que em meia largura ficaria pequena demais para ler. O
+       quarto cartão sobe para o lado do segundo */
+    .difs--grade { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; }
+    .difs--grade > .dif { padding: 12px; border-radius: 16px; }
+    .difs--grade > .dif:is(:nth-child(1), :nth-child(3)) { grid-column: 1 / -1; }
+    .difs--grade > .dif h3 { margin-bottom: 4px; font-size: 0.9375rem; line-height: 1.25; }
+    .difs--grade > .dif p { font-size: 0.8125rem; line-height: 1.45; }
+    .difs--grade > .dif .dif__sinal { margin-bottom: 10px; border-radius: 10px; }
+
+    /* ─── O problema e a solução ───
+       Um cartão por situação, em duas partes: em cima, cinza, o número e a
+       situação em letra forte; embaixo, em roxo cheio, a solução. O fio e o
+       círculo do número não existem aqui */
+    .pares { --desliza: pontos; }
+    .par { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--desenho-fundo-1); }
+    .par::before { display: none; }
+    .par > .par__n {
+      align-self: flex-start;
+      width: auto;
+      height: auto;
+      margin: 14px 16px 6px;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      letter-spacing: 0.08em;
+      color: var(--destaque);
+    }
+    .js .par:not(.visivel) .par__n { scale: none; }
+    /* Quatro linhas de altura mínima: a parte roxa começa na mesma altura em
+       todos os cartões, e não sobe e desce de um para o outro */
+    .par > .par__dor { max-width: none; min-height: calc(5.4em + 14px); margin: 0; padding: 0 16px 14px; font-size: calc(16px + var(--cel) * 3.68); line-height: 1.35; }
+    .par > .par__saida { flex: 1 1 auto; max-width: none; padding: 14px 16px 16px; border: 0; border-radius: 0; background: var(--destaque); box-shadow: none; }
+    /* A solução já vem à vista: a ponta roxa do cartão seguinte convida a deslizar */
+    .js .par:not(.visivel) .par__saida { opacity: 1; translate: none; }
+    .par__saida .tarja { margin-bottom: 4px; font-size: 0.8125rem; letter-spacing: 0; color: var(--sobre-roxo); }
+    .par__texto { font-size: calc(13.5px + var(--cel) * 3.78); line-height: 1.5; color: var(--sobre-roxo); }
+    .par__texto strong { color: var(--sobre-roxo); }
+    .pares__fecho { margin-top: 10px; padding-top: 14px; font-size: calc(14px + var(--cel) * 2.92); line-height: 1.5; }
+    .pares__fecho strong { margin-top: 4px; }
+
+    /* ─── Depoimentos ───
+       Os três deslizam de lado, palavra por palavra como no computador */
+    .respostas { margin-top: 32px; }
+    .respostas .tarja { --tarja: calc(18px + var(--cel) * 8); margin-bottom: 10px; }
+    .depoimentos { --desliza: pontos; }
+    .depoimento { padding: 16px; border-radius: 20px; }
+    .depoimento__aspas { width: 22px; height: 16.5px; margin-bottom: 10px; }
+    .depoimento__fala p { font-size: calc(14.5px + var(--cel) * 3.5); line-height: 1.55; }
+    .depoimento__quem { gap: 12px; margin-top: 14px; padding-top: 14px; }
+    .depoimento__foto { width: 40px; font-size: 1rem; }
+    .depoimento__nome { font-size: 0.9375rem; }
+    .depoimento__nome span,
+    .depoimento__nome .depoimento__empresa { font-size: 0.8125rem; }
+
+    /* ─── Para quem ───
+       Os três perfis numa lista só, dentro de um cartão, com fios entre eles: a
+       situação de cada um é a etiqueta de cima */
+    .perfis { row-gap: 0; overflow: hidden; border: 1px solid var(--cartao-borda); border-radius: 20px; background: var(--cartao-fundo); box-shadow: var(--cartao-sombra); }
+    .perfil { padding: 16px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+    .perfil + .perfil { border-top: 1px solid var(--borda); }
+    .perfil__quando { margin-bottom: 10px; padding: 4px 10px; font-size: 0.75rem; }
+    .perfil h3 { margin-bottom: 4px; font-size: calc(16px + var(--cel) * 4); }
+    .perfil > p:last-child { font-size: calc(13.5px + var(--cel) * 2.5); line-height: 1.5; }
+    .quem .fecho { margin-top: 10px; }
+    .fecho { padding: 16px; border-radius: 20px; }
+    .fecho .fecho__lead { margin-bottom: 12px; font-size: calc(19px + var(--cel) * 8.52); }
+    .fecho__lista { gap: 6px; }
+    .fecho__lista li { gap: 6px; padding: 5px 12px 5px 5px; border-radius: 999px; font-size: 0.8125rem; }
+    .fecho__lista .marca { width: 20px; height: 20px; padding: 3px; }
+
+    /* ─── Ferramentas ───
+       Fichas mais estreitas: a seguinte aparece mais, e fica claro que a fileira
+       continua. O texto começa logo abaixo do título (no computador as fichas
+       dividem as mesmas linhas, para o título de uma linha e o de duas acabarem
+       na mesma altura; com uma ficha à vista, isso era um buraco) */
+    .vitrine { --vao-fichas: 12px; --ficha: min(calc((var(--fileira) - 2 * var(--canto)) * 0.8), 320px); }
+    .ficha { grid-template-rows: auto auto 1fr auto; }
+    .ficha h3 { margin: 14px 0 6px; font-size: calc(16px + var(--cel) * 5.76); }
+    .ficha__texto { margin-bottom: 12px; font-size: calc(13.5px + var(--cel) * 3.5); line-height: 1.5; }
+    .ficha__ferramenta { padding: 5px 10px; font-size: 0.75rem; }
+    .setas { --seta: 44px; }
+    .js .setas { gap: 12px; margin-top: 16px; }
+    .seta svg { width: 20px; height: 20px; }
+
+    /* ─── Planos ───
+       Três partes com o nome e o preço: os três planos se comparam sem rolar.
+       Embaixo, o cartão do plano da vez; os outros estão ao lado. O selo do Core
+       fica no canto do cartão.
+       A fileira tem a altura do plano da vez (--altura: da-vez): o Core, que
+       abre a lista, traz menos itens que os vizinhos, e com os três da altura do
+       maior ele ficava com um pé vazio. Quem escreve a altura é o
+       interface/celular.js, na variável --altura-da-vez: indo de um plano ao
+       outro ela vai junto com o dedo, e os três cartões a seguem (o mais alto
+       fica cortado pelo próprio canto enquanto está de lado). Sem JavaScript a
+       variável não existe, e os três ficam com a altura do maior */
+    .planos__lista { --desliza: partes; --altura: da-vez; --plano-respiro: 16px; }
+    .planos__lista > li { max-height: var(--altura-da-vez, none); overflow: hidden; overflow: clip; }
+    .plano { border-radius: 20px; }
+    .plano .plano__nome { font-size: 1.25rem; font-weight: 800; }
+    .plano__para { margin-top: 4px; font-size: 0.8125rem; line-height: 1.45; }
+    .plano__preco { margin-top: 12px; }
+    .plano__valor { font-size: calc(30px + var(--cel) * 10); }
+    .plano__anual { margin-top: 6px; font-size: 0.8125rem; }
+    .plano__botao { min-height: 46px; margin-top: 12px; padding: 10px 12px; font-size: 0.875rem; }
+    .plano__inclui { margin-top: 14px; padding-top: 12px; font-size: 0.8125rem; }
+    .plano__itens { gap: 8px; margin-top: 10px; }
+    .plano__itens li { padding-left: 28px; font-size: 0.8125rem; line-height: 1.4; }
+    .plano__itens .marca { top: 0; width: 18px; height: 18px; padding: 3px; }
+    .plano__itens .plano__tudo { margin: 0 -8px 2px; padding: 7px 8px 7px 36px; }
+    .plano__tudo .marca { left: 8px; top: 7px; }
+    .plano .plano__selo { top: 16px; left: auto; right: 16px; translate: none; padding: 4px 10px; font-size: 0.6875rem; box-shadow: none; }
+    /* O onboarding é opcional: borda tracejada, sem o peso de um plano, com o
+       preço ao lado do texto */
+    .planos__pe { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+    .onboarding {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-style: dashed;
+      border-color: var(--borda-forte);
+      border-radius: 16px;
+      background: none;
+      box-shadow: none;
+    }
+    .onboarding__texto { min-width: 0; }
+    .onboarding h3 { font-size: 0.9375rem; }
+    .onboarding h3 span { margin: 4px 0 0; padding: 2px 8px; font-size: 0.6875rem; }
+    .onboarding__texto p { margin-top: 6px; font-size: 0.8125rem; line-height: 1.45; }
+    .onboarding__preco { place-items: center; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid var(--borda); font-size: 1.375rem; }
+    .planos__nota { font-size: 0.8125rem; line-height: 1.5; }
+
+    /* ─── Dúvidas ───
+       A lista dentro de um cartão branco, com fios finos entre as perguntas */
+    .duvidas .secao__topo h2 { font-size: calc(24px + var(--cel) * 23.36); }
+    .perguntas { padding: 2px 14px; border: 1px solid var(--cartao-borda); border-radius: 20px; background: var(--cartao-fundo); box-shadow: var(--cartao-sombra); }
+    .pergunta { border-bottom-color: var(--borda); }
+    .pergunta:last-child { border-bottom: 0; }
+    .pergunta summary { gap: 12px; padding-block: 14px; font-size: calc(14.5px + var(--cel) * 2.5); line-height: 1.35; }
+    .pergunta summary::after { width: 24px; height: 24px; background-size: 10px 2px, 2px 10px; }
+    .pergunta__resposta { padding-bottom: 14px; }
+    .pergunta__resposta p { font-size: calc(13.5px + var(--cel) * 3.5); line-height: 1.55; }
+
+    /* ─── Agendar ───
+       O cartão chega mais perto das bordas. Um botão cheio e, embaixo, o segundo
+       caminho só em letra */
+    .agende { padding: 4px 0 calc(32px + var(--cel) * 33.6); }
+    .agende .container { padding-inline: 10px; }
+    .agende__cartao { --agende-respiro-v: 32px; --agende-respiro-h: 20px; border-radius: 28px; }
+    .agende h2 { font-size: calc(22px + var(--cel) * 11.76); line-height: 1.12; text-wrap: balance; }
+    .agende__acao { gap: 2px; margin-top: 20px; }
+    .agende__acao .btn--primary { min-height: 50px; padding-block: 0; font-size: 1rem; }
+    .agende__acao .btn--contorno { min-height: 44px; padding-block: 0; border-color: transparent; font-size: 0.875rem; font-weight: 600; color: var(--texto-medio); }
+    .agende__como { margin-top: 14px; padding-top: 16px; font-size: calc(13.5px + var(--cel) * 3.46); line-height: 1.5; }
+    .agende__duvida { margin-top: 2px; }
+
+    /* ─── O atalho de agendar ───
+       Flutua no pé da tela, no meio, ao alcance do polegar. Fica na mesma linha
+       do botão de voltar ao topo, que está no canto direito */
+    .topo { --atalho: sim; }
+    .atalho {
+      position: fixed;
+      z-index: 40;
+      left: 50%;
+      bottom: clamp(16px, 1.9vw, 24px);
+      translate: -50% 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid color-mix(in srgb, var(--sobre-roxo) 24%, transparent);
+      border-radius: 999px;
+      background: var(--system);
+      box-shadow: 0 14px 28px -12px var(--sombra-roxa);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      color: var(--sobre-roxo);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px);
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.3s var(--ease-saida), transform 0.4s var(--ease-saida), visibility 0s linear 0.4s;
+    }
+    .atalho--visivel { opacity: 1; visibility: visible; transform: none; transition: opacity 0.4s var(--ease-saida), transform 0.6s var(--ease-mola), visibility 0s; }
+    .atalho:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .atalho:active { transform: scale(0.97); transition-duration: 0.1s; }
+  }
+
+  /* ─── Celular estreito (até 380 px) ─── */
+  @media (max-width: 380px) {
+    /* O valor do quadro de receita da extranet encolhe um ponto, para não
+       encostar na borda */
+    .extranet__valor { font-size: clamp(0.9375rem, 4.7vw, 1.0625rem); }
+    /* O atalho sai do meio e vai para a esquerda: no meio ele encostaria no
+       botão de voltar ao topo */
+    .atalho { left: var(--margem); translate: none; }
+  }
+
+  /* ─── Telas com menos de 320 px (a capa de um celular dobrável) ─── */
+  @media (max-width: 319px) {
+    /* Os valores da conta encolhem para caber, lado a lado, nas duas caixas */
+    .conta__valores .conta__voce { font-size: 1rem; }
+    .conta__valores .conta__direta { font-size: 1.0625rem; }
+    /* O preço do onboarding não cabe ao lado do texto: desce para a linha de baixo */
+    .onboarding { flex-direction: column; align-items: stretch; gap: 12px; }
+    .onboarding__preco { place-items: start; padding: 12px 0 0; border-top: 1px solid var(--borda); border-left: 0; }
+  }
+}
+
+/* ─── Com o dedo, as fileiras deslizam sem barra ───
+   Quem tem mouse (uma janela estreita no computador) fica com a barra fina do
+   navegador para arrastar. No toque, as abas e os pontos já mostram onde se
+   está, e a barra só riscaria o pé do cartão. Sem JavaScript a barra fica: é o
+   que diz que a fileira continua */
+@media screen and (max-width: 640px) and (pointer: coarse) {
+  .js :is(.frentes, .pares, .depoimentos, .planos__lista) { scrollbar-width: none; }
+  .js :is(.frentes, .pares, .depoimentos, .planos__lista)::-webkit-scrollbar { display: none; }
+}
+
+/* ─── Alto contraste (cores forçadas do Windows), no celular ───
+   O modo apaga os fundos e troca as cores pelas do sistema. A aba da vez e o
+   ponto da vez, que se marcam pelo fundo, ganham as cores de seleção do sistema;
+   os outros pontos, a do texto apagado. O cartão do problema ganha borda, e um
+   fio separa a situação da solução */
+@media screen and (max-width: 640px) and (forced-colors: active) {
+  .abas .aba[aria-current="true"],
+  .abas--partes .aba[aria-current="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; box-shadow: none; color: HighlightText; }
+  .abas .aba[aria-current="true"] > span,
+  .abas--partes .aba[aria-current="true"] > span:first-child { color: HighlightText; }
+  .pontos i { forced-color-adjust: none; background: GrayText; }
+  .pontos .ativo { background: Highlight; }
+  .par { border: 1px solid CanvasText; }
+  .par > .par__saida { border-top: 1px solid CanvasText; }
+}

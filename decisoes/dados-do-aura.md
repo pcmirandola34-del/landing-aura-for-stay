@@ -13,8 +13,8 @@ Quando o Aura mudar um preço, a lista `DADOS_DO_AURA` de
 | Planos por ano | R$ 1.570, R$ 2.670 e R$ 4.370 (economia de R$ 194, R$ 294 e R$ 394) |
 | Onboarding assistido | R$ 197, taxa única e opcional |
 | Channel manager | adicional de R$ 97 por mês, nos planos Core e Max, via Channex, com Airbnb, Booking, Expedia e mais 40 canais |
-| Conta da comissão | diária de R$ 500 por OTA: R$ 425 para o dono e R$ 75 (15%) para a OTA; pelo site próprio, R$ 500 |
-| Prazos | operando em 48 horas com onboarding; menos de 2 horas no setup básico; equipe responde em até 24 horas |
+| Conta da comissão | diária de R$ 500 por OTA: R$ 425 para o dono e R$ 75 (15%) para a OTA; pelo site próprio, R$ 500. Na página, desde 24/12/2026 e a pedido do dono do projeto, a conta começa em R$ 1.000 com os mesmos 15%: R$ 850 e R$ 150 |
+| Prazos | operando em 48 horas com onboarding; menos de 2 horas no setup básico |
 | Suporte | chat e email em horário comercial em todos os planos; WhatsApp prioritário no Core e no Max |
 | Contrato | mês a mês, sem fidelidade e sem multa |
 | Depoimentos | Fabrício Decuzzi (The Barn, Santa Teresa, ES), Eduardo Marianelli (Cabana Horizon, Santa Teresa, ES) e Julio Lira (Cabin Folk, Pedra Azul, ES) |
@@ -34,6 +34,9 @@ Quando o Aura mudar um preço, a lista `DADOS_DO_AURA` de
    boutique."** É superlativo sobre concorrentes, sem como provar. Saiu.
 5. **Links de Termos e Privacidade** do checkout levam a páginas que não existem (404).
    A landing não aponta para eles; o problema está no checkout e foi relatado.
+6. **"Nossa equipe responde em até 24 horas, sem script de vendas."** A equipe não tem
+   prazo para responder. Em 24/12/2026 o dono do projeto pediu para tirar a promessa e
+   trocar o texto por um convite a tirar dúvidas, no cartão de agendar.
 
 ## O que entrou com ressalva
 

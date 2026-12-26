@@ -6,8 +6,8 @@
 //
 // Na primeira vez neste computador:  npm install --prefix scripts/site-novo
 //
-// A landing é escrita uma vez só, aqui (index.html, tema/, css/, interface/). O
-// site da Homio é em React; este programa converte:
+// A landing é escrita uma vez só, aqui (index.html, tema/, css/, interface/,
+// celular/). O site da Homio é em React; este programa converte:
 //   index.html        → components/homio-stay/*.tsx   (html.cjs)
 //   os textos         → i18n/homioStay.ts, PT e EN    (textos.cjs)
 //   tema + css + ...  → components/homio-stay/estilo.css (css.cjs)
@@ -46,7 +46,7 @@ const REPOSITORIO = 'landing-aura-for-stay';
 const COMPONENTES = [
   ['Topo', '#topo', 'O topo: o título, a frase que diz o que é a Homio Stay, os dois botões (os planos e\n * como funciona) e, ao lado, o mapa de reservas (no celular, embaixo).\n *\n * O mapa é enfeite (aria-hidden): os nomes e as datas dele são exemplos.'],
   ['Plataforma', '#plataforma', 'A plataforma em quatro frentes: financeiro, comunicação automatizada, housekeeping e\n * manutenção, e revenue management. Cada uma com um número, um título, uma frase e\n * uma arte ao lado.\n *\n * Os desenhos são enfeite (aria-hidden) e os rótulos deles são exemplos.'],
-  ['Reservas', '#reservas', 'As reservas diretas, numa faixa escura: a conta da comissão, a extranet do\n * proprietário e o que vem junto (channel manager, prazo, site próprio, migração,\n * suporte e contrato).\n *\n * A conta parte de uma diária de R$ 500 com 15% de comissão, escrita no HTML: sem\n * JavaScript ela se lê inteira. Com ele, o controle muda a diária e as barras e os\n * valores seguem (interface/conta.js). Por isso o controle leva defaultValue.'],
+  ['Reservas', '#reservas', 'As reservas diretas, numa faixa escura: a conta da comissão, a extranet do\n * proprietário e o que vem junto (channel manager, prazo, site próprio, migração,\n * suporte e contrato).\n *\n * A conta parte de uma diária de R$ 1.000 com 15% de comissão, escrita no HTML: sem\n * JavaScript ela se lê inteira. Com ele, o controle muda a diária e as barras e os\n * valores seguem (interface/conta.js). Por isso o controle leva defaultValue.'],
   ['Depoimento', '#depoimento', 'O problema e a solução, um par por vez: as cinco situações do improviso, cada uma ao\n * lado da ferramenta que a resolve, e depois o fecho e os três depoimentos.\n *\n * A fala de cada cliente está palavra por palavra, e eles dizem "Aura", o nome que o\n * produto tinha: não mudar o texto em português. A nota do fim explica o nome.'],
   ['ParaQuem', '#para-quem', 'Para quem é: os três perfis de quem opera hospedagem e, em pílulas, os tipos de hospedagem.'],
   ['Ferramentas', '#resultados', 'As ferramentas dos planos, uma ficha cada, num carrossel que passa de lado sozinho\n * (interface/vitrine.js). A etiqueta de baixo diz em qual plano a ferramenta entra.\n *\n * Com o mouse em cima ele para, e as duas setas passam uma ficha por vez. Sem JavaScript, ou\n * com "reduzir movimento", é uma fileira que rola de lado. Os desenhos são enfeite\n * (aria-hidden) e os rótulos deles são exemplos.'],
@@ -58,7 +58,7 @@ const COMPONENTES = [
 
 // Os arquivos de interface/ que vão para o site, na ordem em que ligam (a mesma
 // dos <script> do index.html e do moldes/index.js). O chegada.js é só da página avulsa
-const PARTES = ['nucleo', 'fisica', 'rolagem', 'cena', 'mapa', 'conta', 'adaptacao', 'vitrine', 'descanso', 'duvidas', 'revelar'];
+const PARTES = ['nucleo', 'fisica', 'rolagem', 'cena', 'mapa', 'conta', 'celular', 'adaptacao', 'vitrine', 'descanso', 'duvidas', 'revelar'];
 
 // O que vai junto com um arquivo de assets/ sem ninguém pedir: a licença da letra
 const ACOMPANHA = {
@@ -68,8 +68,8 @@ const ACOMPANHA = {
 /* ── As folhas de estilo de onde o estilo.css sai ────────────────── */
 
 // Na ordem em que a página as carrega (os <link> do index.html): o tema, a folha
-// da página e a do sistema de interface
-const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css'];
+// da página, a do sistema de interface e a arte do celular e do tablet
+const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css', 'celular/celular.css'];
 
 // Só da página avulsa: a prévia do menu da Homio (no site, o menu é o dele)
 const FOLHAS_SO_DAQUI = ['cabecalho-homio/cabecalho.css'];

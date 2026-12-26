@@ -14,9 +14,10 @@ que está na pasta.
 - **Nada para atualizar nem para quebrar.** Não há dependência na página. As
   dependências que existem são das ferramentas de `scripts/` (o controle do
   Chrome e o gerador do pacote), que não vão para o visitante.
-- **O movimento cabe em pouco código.** Os doze arquivos de `interface/` somam
-  76 KB sem compressão, com as molas, o carrossel, a adaptação à janela e o
-  resto. Uma biblioteca de animação sozinha pesaria mais que isso.
+- **O movimento cabe em pouco código.** Os doze arquivos de `interface/` somavam
+  76 KB sem compressão em 23/12/2026, com as molas, o carrossel, a adaptação à
+  janela e o resto. Desde 25/12/2026 são treze, com o do celular, e cerca de
+  94 KB. Uma biblioteca de animação sozinha pesaria mais que isso.
 - **No site da Homio a regra é a mesma.** O pacote não acrescenta dependência ao
   site: são componentes, uma folha de estilo e os mesmos arquivos de `interface/`
   como módulos ([arquitetura](site-da-homio.md)).
@@ -48,6 +49,20 @@ O que a página pede hoje, sem compressão (1 KB = mil bytes):
 | A tela real do financeiro, no tamanho de celular | 1 | 20 KB |
 | Logos e ícone da aba | 3 | 34 KB |
 | **Soma** | **23** | **451 KB** |
+
+Desde 25/12/2026 a página pede dois arquivos a mais, por causa da arte do celular e do
+tablet ([decisão](celular.md)): a folha de estilo `celular/celular.css` e, desde a
+segunda rodada do dia, o `interface/celular.js`. A folha tinha 17 KB na primeira rodada
+e tem cerca de 40 KB depois da segunda, antes de comprimir. O arquivo de JavaScript tem
+cerca de 13 KB. O navegador baixa os dois em qualquer largura de tela: a condição de
+tela da folha fica dentro do arquivo, e o JavaScript só descobre que não tem o que
+fazer depois de carregado. A tabela acima é de antes deles e não foi refeita.
+
+Com a folha da primeira rodada, o caso `peso` de `scripts/varrer/casos.cjs` mediu, em
+25/12/2026, 26 arquivos e 493 KB pela rede, em 1440 px de largura. Essa medida é de
+antes da segunda rodada. Pelo tamanho dos arquivos, a arte nova soma mais um arquivo e
+cerca de 36 KB: a medida pela rede precisa ser refeita
+(`node scripts/varrer/casos.cjs peso`).
 
 Fora da soma: a folha da Montserrat, que vem do Google Fonts, e os arquivos de
 letra que ela pede.

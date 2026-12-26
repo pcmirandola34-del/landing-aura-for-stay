@@ -155,7 +155,7 @@ const INSTALAR = () => {
   // fim (a dica de dois toques da seta do carrossel, por exemplo) acaba sozinha em
   // poucos segundos e não pesa: se tocou com o elemento ainda longe da tela, vai
   // para a lista das curtas, que vira nota, porque quem estava olhando não viu
-  m.BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .extranet__vivo, .plano, .agende__cartao';
+  m.BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .dif__sinal, .extranet__vivo, .plano, .agende__cartao';
   m.animacoes = () => {
     if (!document.getAnimations) return { rodando: 0, fora: 0, quais: [], nomes: [], naBeira: 0, beira: [], curtas: [] };
     const lista = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target);
@@ -178,19 +178,46 @@ const INSTALAR = () => {
   };
 
   // O que está à vista e tem entrada (data-revelar): já entrou e ficou inteiro?
-  // A conta de "à vista" é a do interface/revelar.js: 15% do elemento dentro da tela, fora os 6% de baixo
+  // A conta de "à vista" é a do interface/revelar.js: 15% da área do elemento dentro da
+  // tela, fora os 6% de baixo. Conta a largura também: nas fileiras do celular a ponta
+  // do cartão seguinte fica à vista (uns 11% dele), e ele só entra quando chega
   m.entradas = () => {
     const faltam = [];
     let aVista = 0;
     document.querySelectorAll('[data-revelar]').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || r.right <= 0 || r.left >= window.innerWidth) return;
-      const dentro = Math.min(r.bottom, window.innerHeight * 0.94) - Math.max(r.top, 0);
-      if (dentro / r.height < 0.15) return;
+      const naAltura = Math.min(r.bottom, window.innerHeight * 0.94) - Math.max(r.top, 0);
+      const naLargura = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
+      if (naAltura <= 0 || (naAltura * naLargura) / (r.width * r.height) < 0.15) return;
       aVista++;
       if (!el.classList.contains('visivel') || parseFloat(getComputedStyle(el).opacity) < 0.99) faltam.push(m.nome(el));
     });
     return { aVista, faltam: faltam.slice(0, 6), quantas: faltam.length };
+  };
+
+  // O que tem entrada e espera o gesto dentro de uma fileira que desliza de lado (no
+  // celular: as frentes da plataforma, as situações do problema, os depoimentos e os
+  // planos; celular/celular.css). Quem está para fora da
+  // fileira só entra quando chega à tela, e descer a página não o traz. Antes de contar as
+  // entradas que faltam, a ferramenta vai até cada um, desliza a fileira até ele e dá
+  // tempo de a entrada acontecer. Devolve quantos foram buscados assim. Quem continuar
+  // sem entrar depois disso é defeito da página
+  m.deslizarFileiras = async () => {
+    const fileiraDe = (el) => {
+      for (let pai = el.parentElement; pai; pai = pai.parentElement) {
+        if (/auto|scroll/.test(getComputedStyle(pai).overflowX) && pai.scrollWidth > pai.clientWidth + 1) return pai;
+      }
+      return null;
+    };
+    let buscados = 0;
+    for (const el of document.querySelectorAll('[data-revelar]:not(.visivel)')) {
+      if (!fileiraDe(el)) continue;
+      buscados++;
+      el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      await m.quadro(); await m.quadro(); await m.pausa(500);
+    }
+    return buscados;
   };
 
   // O calendário do topo: que canal está na vez, e se o painel está inclinado ou com uma reserva acesa
@@ -596,12 +623,18 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
           await m.quadro(); await m.quadro(); await m.pausa(200);
         }
         await m.pausa(1300);
+        // Quem espera o gesto numa fileira que desliza de lado não aparece descendo a
+        // página: a ferramenta desliza a fileira até cada um (m.deslizarFileiras) e volta
+        // ao fim da página, onde a rolagem tinha parado
+        const buscados = await m.deslizarFileiras();
+        if (buscados) { window.scrollTo({ top: fundo, left: 0, behavior: 'instant' }); await m.pausa(300); }
         const semEntrar = [...document.querySelectorAll('[data-revelar]:not(.visivel)')].map((el) => m.nome(el));
-        return { semEntrar: semEntrar.slice(0, 8), quantas: semEntrar.length };
+        return { semEntrar: semEntrar.slice(0, 8), quantas: semEntrar.length, buscados };
       });
-      R.conferir(depois.quantas === 0, `depois de rolar até o fim, as ${fim.total} entradas da página aconteceram`, depois.quantas
-        ? depois.semEntrar
-        : `na rolagem corrida, a ${Math.round(r.qps)} quadros por segundo, ${fim.quantas} blocos passaram sem aparecer em nenhum quadro; tela por tela, todos entraram`);
+      const como = [];
+      if (fim.quantas > depois.buscados) como.push(`na rolagem corrida, a ${Math.round(r.qps)} quadros por segundo, ${fim.quantas - depois.buscados} blocos passaram sem aparecer em nenhum quadro; tela por tela, todos entraram`);
+      if (depois.buscados) como.push(`${depois.buscados} esperavam o gesto numa fileira que desliza de lado; a ferramenta deslizou a fileira até cada um, e todos entraram`);
+      R.conferir(depois.quantas === 0, `depois de rolar até o fim, as ${fim.total} entradas da página aconteceram`, depois.quantas ? depois.semEntrar : como.join('. '));
     }
     if (fim.botao) R.conferir(fim.botao.mostrar && fim.botao.lido >= 0.97, 'no fim da página o botão de voltar ao topo está à vista, com o anel de leitura cheio', fim.botao);
 
@@ -930,6 +963,31 @@ async function rodar(sessao, { url, aparelho, pastaDasFotos = '', dizer = consol
     if (aparelho.largura >= 1200) R.conferir(lado, 'os três planos ficam lado a lado', v.planos);
     else R.conferir(tres && (lado || pilha) && v.planos.every((c) => c.largura <= base.largura), `os três planos cabem na tela (${lado ? 'lado a lado' : 'um embaixo do outro'})`, v.planos);
     R.conferir(v.botoes.length === 3 && ['start', 'core', 'max'].every((p, i) => v.botoes[i] === CHECKOUT + p), 'os três botões dos planos levam ao checkout do Aura', v.botoes);
+    // No celular em pé a fileira dos planos tem a altura do plano da vez (celular/celular.css
+    // e interface/celular.js): em cada parada o cartão não pode cortar o próprio pé nem ficar
+    // com pé vazio. Vale medir em cada navegador: a conta usa max-height com variável,
+    // overflow: clip e o lugar dos filhos no layout
+    const pes = await pagina.evaluate(async () => {
+      const lista = document.querySelector('#planos .planos__lista');
+      if (!lista || getComputedStyle(lista).getPropertyValue('--altura').trim() !== 'da-vez') return null;
+      const px = (valor) => parseFloat(valor) || 0;
+      const de = lista.scrollLeft;
+      const medidos = [];
+      for (const cartao of [...lista.children]) {
+        lista.scrollTo({ left: cartao.offsetLeft - lista.children[0].offsetLeft, behavior: 'instant' });
+        await new Promise((ok) => setTimeout(ok, 500));
+        const caixa = cartao.getBoundingClientRect();
+        const ultimo = [...cartao.children].reverse().find((f) => !/absolute|fixed/.test(getComputedStyle(f).position));
+        const cs = getComputedStyle(cartao);
+        const fim = ultimo ? ultimo.getBoundingClientRect().bottom + px(getComputedStyle(ultimo).marginBottom) + px(cs.paddingBottom) + px(cs.borderBottomWidth) : caixa.bottom;
+        // pe: quanto a caixa passa do fim do conteúdo (negativo: o conteúdo passa da caixa)
+        medidos.push({ altura: Math.round(caixa.height), pe: Math.round(caixa.bottom - fim) });
+      }
+      lista.scrollTo({ left: de, behavior: 'instant' });
+      await new Promise((ok) => setTimeout(ok, 300));
+      return medidos;
+    });
+    if (pes) R.conferir(pes.length === 3 && pes.every((p) => p.pe >= -2 && p.pe <= 3), 'no celular, a fileira dos planos tem a altura do plano da vez: nenhum cartão com o pé cortado nem vazio', pes);
     R.conferir(v.agenda.some((h) => /homio\.com\.br\/agendar-demo/.test(h)) && v.agenda.some((h) => /^https:\/\/wa\.me\//.test(h)), 'o cartão de agendar tem a agenda da Homio e o WhatsApp', v.agenda);
 
     // Com mouse, o cartão de perfil sobe um pouco quando o ponteiro passa por cima
@@ -1110,11 +1168,16 @@ async function rodarTelas(sessao, { url, aparelho, pastaDasFotos = '', dizer = c
 
     R.conferir(atrasadas.length === 0, `nas ${n} paradas, o que estava à vista terminou de entrar`, atrasadas.length ? atrasadas.slice(0, 6) : undefined);
     R.conferir(largas.length === 0, `em nenhuma das ${n} paradas a página passa da largura da tela`, largas.length ? largas.slice(0, 6) : undefined);
-    const fim = await pagina.evaluate(() => {
+    // As fotos já foram tiradas. O que espera o gesto numa fileira que desliza de lado é
+    // buscado agora, antes da conta (m.deslizarFileiras)
+    const fim = await pagina.evaluate(async () => {
+      const buscados = await window.__m.deslizarFileiras();
       const semEntrar = [...document.querySelectorAll('[data-revelar]:not(.visivel)')].map((el) => window.__m.nome(el));
-      return { total: document.querySelectorAll('[data-revelar]').length, semEntrar: semEntrar.slice(0, 8), quantas: semEntrar.length };
+      return { total: document.querySelectorAll('[data-revelar]').length, semEntrar: semEntrar.slice(0, 8), quantas: semEntrar.length, buscados };
     });
-    R.conferir(fim.quantas === 0, `vista tela por tela, a página fez as ${fim.total} entradas dela`, fim.quantas ? fim.semEntrar : undefined);
+    R.conferir(fim.quantas === 0, `vista tela por tela, a página fez as ${fim.total} entradas dela`, fim.quantas
+      ? fim.semEntrar
+      : (fim.buscados ? `${fim.buscados} esperavam o gesto numa fileira que desliza de lado; a ferramenta deslizou a fileira até cada um, e todos entraram` : undefined));
     separarErros(R, sessao);
     R.conferir(R.erros.length === 0, 'nenhum erro de JavaScript e nenhum arquivo que não carregou, da primeira à última tela', R.erros.length ? R.erros.slice(0, 8) : undefined);
     conferirAnimacoes(R, 'nenhuma animação rodando fora da tela, em nenhuma parada', 8);

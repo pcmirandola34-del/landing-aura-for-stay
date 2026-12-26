@@ -59,7 +59,7 @@ const TRADUZIDOS = new Set(['aria-label', 'aria-description', 'aria-valuetext', 
 const LITERAL = /^\d+$/;
 const SEM_TEXTO = new Set(['script', 'style', 'noscript', 'template']);
 // As pastas da página: na cópia, que mora em en/, o endereço delas ganha "../"
-const PASTAS = '(?:assets|css|tema|interface|cabecalho-homio)/';
+const PASTAS = '(?:assets|css|tema|interface|celular|cabecalho-homio)/';
 
 const atributo = (no, nome) => (no.attrs || []).find((a) => a.name === nome)?.value;
 const classes = (no) => (atributo(no, 'class') || '').split(/\s+/);

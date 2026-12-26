@@ -21,7 +21,7 @@ const CAIXA = `.${CLASSE}`;
 const PREFIXO = 'hst-';
 
 const ABERTURA = `/* HOMIO STAY: os estilos da landing.
-   Gerado de tema/, css/ e interface/ do repositório landing-aura-for-stay por scripts/site-novo/gerar.cjs.
+   Gerado de tema/, css/, interface/ e celular/ do repositório landing-aura-for-stay por scripts/site-novo/gerar.cjs.
    As explicações de cada parte estão lá. Tudo vale só dentro de ${CAIXA}. */`;
 
 // O que só existe por causa do site da Homio
@@ -122,7 +122,7 @@ function escrever(nos, recuo = '') {
 
 /**
  * folhas:  [{ nome: 'css/style.css', texto }], na ordem em que a página as carrega
- *          (tema, as de css/, interface).
+ *          (tema, as de css/, interface, celular).
  * publico: (caminho em assets/, quem pede) → endereço no site; quem chama copia o
  *          arquivo para public/.
  */

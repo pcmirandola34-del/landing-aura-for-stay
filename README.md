@@ -32,7 +32,8 @@ ainda não existe, e só o dono do projeto libera a criação dele
 | `404.html` | a página de endereço que não existe, para a Vercel |
 | `css/style.css` | layout e componentes, numa folha só |
 | `tema/` | as cores da página (um tema só, o claro), das cenas escuras e dos desenhos |
-| `interface/` | sistema de interface: rolagem, entradas, molas, mapa do topo, conta da comissão, carrossel, dúvidas e adaptação à janela |
+| `interface/` | sistema de interface: rolagem, entradas, molas, mapa do topo, conta da comissão, carrossel, dúvidas e adaptação à janela. No celular, também as abas e os pontos das listas que deslizam de lado, a altura da lista dos planos e o atalho de agendar |
+| `celular/` | a arte do celular e do tablet: uma folha de estilo a mais, que vale em tela de até 960 px de largura, sobre o mesmo HTML. São duas artes, a do celular (até 640 px) e a do tablet (de 641 a 960 px) ([LEIA-ME](celular/LEIA-ME.md)) |
 | `cabecalho-homio/` | réplica do menu do site da Homio, só para ver a página como ela fica lá |
 | `assets/` | a letra do destaque dos títulos, as imagens da marca e a tela real do financeiro |
 | `site-novo/` | o pacote da landing para o site da Homio. É gerado: não editar à mão ([LEIA-ME](site-novo/LEIA-ME.md)) |

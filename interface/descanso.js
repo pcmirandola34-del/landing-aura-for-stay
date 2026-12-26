@@ -11,7 +11,10 @@
 // O bloco é o menor que contém a animação, e não a seção inteira: o mapa do topo
 // descansa quando ELE sai da tela, mesmo com um resto do topo ainda à vista. Por
 // isso há bloco dentro de bloco (.mapa dentro de .hero): basta um dos dois estar
-// fora para a animação parar.
+// fora para a animação parar. O desenho em laço de cada cartão das Reservas
+// (.dif__sinal dentro de .dif) é assim: no celular o cartão é bem mais alto que o
+// desenho, e sem o bloco menor o desenho seguia rodando lá em cima, fora da tela,
+// enquanto a pessoa lia o texto do cartão ou a seção seguinte.
 //
 // Animação sem fim nova: pôr o bloco dela em BLOCOS. Para conferir se alguma
 // ficou de fora: node scripts/sonda/peso.cjs (coluna "anim"), que usa a mesma
@@ -21,7 +24,7 @@
   'use strict';
 
   const H = window.Homio;
-  const BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .extranet__vivo, .plano, .agende__cartao';
+  const BLOCOS = '.hero, .mapa, .frente, .arte__estado, .est--limpando, .conta, .dif, .dif__sinal, .extranet__vivo, .plano, .agende__cartao';
   if (!('IntersectionObserver' in window)) return; // sem ele, tudo anda sempre
 
   // A folga de 50 px acorda o bloco pouco antes de ele aparecer

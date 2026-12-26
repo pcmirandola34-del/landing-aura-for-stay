@@ -252,11 +252,6 @@ const casos = {
       : `de ${reais(inicio.valor)}: ${lidos.join('; ')}; o controle diz "${fim.dito || '(sem aria-valuetext)'}"; marca de foco: ${fim.marca ? 'sim, no próprio controle' : fim.bolinha ? 'sim, na bolinha do controle (regra de :focus-visible nas folhas de estilo)' : 'NÃO ACHEI (ver .tmp/varrer/conta-teclado.png)'}` });
   }],
 
-  'numero-celular': ['O "+40" da faixa de reservas no celular: conta só quando aparece?', async () => {
-    await novo(390, 844, true);
-    resultado('390 px', await js('__casos.numeroNoCelular()'));
-  }],
-
   'botao-com-mouse': ['Botão roxo com o mouse em cima: o texto continua legível?', async () => {
     const botao = "'.hero__acoes .btn--primary'";
     await novo(1440, 900, false);
@@ -303,21 +298,6 @@ const casos = {
     if (f.semFoto.length) papel += `; o leitor não desenhou a folha ${f.semFoto.join(', ')}`;
     resultado('1440 px', { defeito: r.defeito || f.emBranco.length || !f.folhas,
       detalhe: `${r.detalhe}; papel: ${papel} (PDF e fotos em .tmp/varrer/impressao*)` });
-
-    // Quem manda imprimir bem na hora em que o número está contando
-    await novo(1440, 900, false);
-    await js('__casos.pronto()');
-    await js('__casos.irAoNumero()');
-    if (await esperar('document.querySelector(\'[data-contar] [aria-hidden="true"]\')')) {
-      await midia('print');
-      await dormir(150);
-      const n = await js('__casos.numerosNoPapel()');
-      await imprimir('impressao-contando.pdf');
-      resultado('contando', n);
-      await midia();
-    } else {
-      resultado('contando', { defeito: true, detalhe: 'a contagem não começou a tempo de medir' });
-    }
   }],
 
   voltar: ['Sair da página e voltar pelo navegador: a leitura continua no lugar?', async () => {
@@ -387,7 +367,6 @@ const casos = {
           escondidos: q('[data-revelar]').filter((el) => parseFloat(getComputedStyle(el).opacity) < 0.99).length,
           apagados: q('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa')
             .filter((el) => el.getClientRects().length > 0 && parseFloat(getComputedStyle(el).opacity) < 0.5).length,
-          numeros: q('[data-contar]').map((el) => el.textContent.trim()).join(', '),
           conta: [lido('.conta__diaria'), lido('.conta__voce'), lido('.conta__ota'), lido('.conta__direta')].join(' / '),
           controle: aVista(document.querySelector('#conta-diaria')),
           setas: q('.seta').filter(aVista).length,
@@ -410,8 +389,7 @@ const casos = {
       const partes = [];
       if (e.escondidos) partes.push(`${e.escondidos} blocos invisíveis`);
       if (e.apagados) partes.push(`${e.apagados} partes do topo apagadas`);
-      if (e.numeros !== '+40, 48 h') partes.push(`números fora do valor final (${e.numeros})`);
-      if (e.conta !== 'R$ 500 / R$ 425 / R$ 75 / R$ 500') partes.push(`a conta não mostra a diária padrão (${e.conta})`);
+      if (e.conta !== 'R$ 1.000 / R$ 850 / R$ 150 / R$ 1.000') partes.push(`a conta não mostra a diária padrão (${e.conta})`);
       if (e.controle) partes.push('o controle da conta aparece, e sem JavaScript não muda nada');
       if (e.setas) partes.push(`${e.setas} setas do carrossel à vista, e sem JavaScript não passam nada`);
       if (e.abertas !== 1) partes.push(`${e.abertas} dúvidas abertas ao chegar (o certo é uma)`);
@@ -420,7 +398,7 @@ const casos = {
       if (e.atalhos !== 2) partes.push(`${e.atalhos} botões do topo levando a uma seção (o certo são dois)`);
       if (e.botaoMenu) partes.push('o botão do menu aparece mas não abre nada');
       resultado(`${l} px`, { defeito: partes.length,
-        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : 'tudo à vista, com os números no valor final e a conta em R$ 500 / R$ 425 / R$ 75, sem o controle; os dois botões do topo levam a uma seção; sem botão de menu nem setas que não fariam nada; a dúvida abre com o clique'}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
+        detalhe: `classes "${e.classes}"; ${partes.length ? partes.join('; ') : 'tudo à vista, com os números no valor final e a conta em R$ 1.000 / R$ 850 / R$ 150, sem o controle; os dois botões do topo levam a uma seção; sem botão de menu nem setas que não fariam nada; a dúvida abre com o clique'}; cabeçalho ${e.cabecalho} (foto em .tmp/varrer/sem-js-${l}.png)` });
     }
     await page.setJavaScriptEnabled(true);
   }],

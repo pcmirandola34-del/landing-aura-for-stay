@@ -20,7 +20,8 @@
 // uma pasta nova por rodada (este programa não apaga nada: quem quiser, apaga a pasta).
 //
 // MEXEU NUMA FERRAMENTA de scripts/conferir, scripts/varrer, scripts/sonda ou
-// scripts/texto? Rodar este programa antes de confiar nela. MUDOU A PÁGINA e um
+// scripts/texto, ou no scripts/celular/fileira.cjs? Rodar este programa antes de
+// confiar nela. MUDOU A PÁGINA e um
 // defeito "não achei onde plantar"? O trecho procurado mudou: acertar em DEFEITOS.
 
 const fs = require('fs');
@@ -31,7 +32,7 @@ const { PROJETO } = require('../chrome.cjs');
 
 const COPIAS = path.join(os.tmpdir(), 'homio-stay-plantados');
 // O que a página precisa para abrir: é isto que vai para a cópia
-const DA_PAGINA = ['index.html', '404.html', 'en', 'css', 'tema', 'interface', 'assets', 'cabecalho-homio'];
+const DA_PAGINA = ['index.html', '404.html', 'en', 'css', 'tema', 'interface', 'celular', 'assets', 'cabecalho-homio'];
 
 /* ── Mexer na cópia ── */
 // Troca um trecho por outro, uma vez só; se o trecho não existe mais, o defeito não foi plantado e a prova não vale
@@ -50,6 +51,7 @@ const TEXTO = ['scripts/texto/texto-da-pagina.cjs'];
 const VARRER = (larguras) => ['scripts/varrer/varrer.cjs', larguras];
 const CASOS = (quais) => ['scripts/varrer/casos.cjs', quais];
 const LARGURAS = ['scripts/sonda/sonda3.cjs', 'larguras'];
+const FILEIRA = (lista) => ['scripts/celular/fileira.cjs', '--lista', lista];
 
 /* ── Os defeitos ──
    plantar(pasta) estraga a cópia; cada prova é [ferramenta, o que ela tem de dizer].
@@ -127,10 +129,40 @@ const DEFEITOS = {
     (p) => trocar(p, 'index.html', 'A ocupação de todas as unidades em um calendário. Com o channel manager, <strong>sincronização bidirecional</strong> com Airbnb, Booking, Expedia e mais 40 canais.', ''),
     [[CONFERIR, /FALHOU\s+Estrutura.*par de problema e solução incompleto: o 3 está sem a frase da solução/]]],
 
+  // No celular as quatro frentes da plataforma ficam numa fileira que desliza de lado
+  // (celular/celular.css), e as ferramentas não acusam o cartão que espera o gesto lá
+  // dentro. Se a fileira deixa de deslizar, os cartões passam da janela: aí têm de
+  // acusar. (A regra leva o #plataforma para pesar mais que a da folha do celular, que
+  // vem depois.) Quem acusa é a sonda das larguras
+  o: ['a fileira das frentes da plataforma sem poder deslizar: no celular os cartões passam da janela',
+    (p) => regra(p, '#plataforma .frentes { overflow-x: visible; }'),
+    [[LARGURAS, /Com transbordo ou texto cortado: [1-9]\d*[\s\S]*em #plataforma/]]],
+
+  // O mesmo cuidado pelo outro lado: dentro de uma fileira, o texto que vaza do
+  // próprio cartão não é "quem espera o gesto", é letra cortada, e tem de ser acusado.
+  // Aqui, só no celular, o nome de um plano ganha uma largura fixa maior que o cartão
+  o2: ['texto vazando do próprio cartão dentro de uma fileira do celular (o nome de um plano mais largo que o cartão)',
+    (p) => regra(p, '@media (max-width: 640px) { #planos .plano:last-child .plano__nome { width: 520px; } }'),
+    [[LARGURAS, /Com transbordo ou texto cortado: [1-9]\d*[\s\S]*em #planos/]]],
+
+  // No celular a fileira dos planos tem a altura do plano da vez: o interface/celular.js
+  // mede cada cartão e escreve a altura da lista (--altura-da-vez). Se a medida sai menor
+  // que o cartão, ele corta o próprio pé e some texto do plano: aqui a altura é presa
+  // num valor menor que qualquer um dos três
+  o3: ['o cartão do plano da vez cortado no pé (a altura da fileira menor que o conteúdo do cartão)',
+    (p) => regra(p, '@media (max-width: 640px) { #planos .planos__lista > li { max-height: 380px !important; } }'),
+    [[FILEIRA('.planos__lista'), /COM O PÉ CORTADO/]]],
+
+  // E pelo outro lado: sem a altura da vez, os três cartões ficam com a altura do maior
+  // e o plano em destaque, que traz menos itens, volta a ter um pé vazio
+  o4: ['o plano em destaque com pé vazio (os três cartões com a altura do maior, sem a altura da vez)',
+    (p) => regra(p, '@media (max-width: 640px) { #planos .planos__lista > li { max-height: none !important; } }'),
+    [[FILEIRA('.planos__lista'), /COM PÉ VAZIO/]]],
+
   // Sem defeito: a ferramenta tem de passar (a prova de que não acusa sempre)
   controle: ['cópia sem defeito nenhum: a ferramenta tem de passar',
     () => {},
-    [[CONFERIR, null], [TEXTO, null], [VARRER('390,1440'), null], [CASOS('duvida-teclado'), null]]],
+    [[CONFERIR, null], [TEXTO, null], [VARRER('390,1440'), null], [CASOS('duvida-teclado'), null], [FILEIRA('.planos__lista'), null]]],
 };
 
 const args = process.argv.slice(2);

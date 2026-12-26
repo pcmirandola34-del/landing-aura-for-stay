@@ -5,10 +5,15 @@ página vai para o site da Homio, as armadilhas, os rótulos de exemplo que espe
 aprovação e o que foi e não foi conferido. O que falta está no
 [TAREFAS.md](TAREFAS.md).
 
-Última atualização: 24/12/2026. A página foi construída em 23/12/2026. Em
+Última atualização: 25/12/2026. A página foi construída em 23/12/2026. Em
 24/12/2026 a seção do problema passou a mostrar um problema e uma solução por
 vez ([decisão](decisoes/problema-e-solucao.md)), e a página publicada foi medida
-em nove navegadores ([decisão](decisoes/navegadores.md)).
+em nove navegadores ([decisão](decisoes/navegadores.md)). Em 25/12/2026 o
+celular e o tablet ganharam uma arte própria, numa folha de estilo a mais, com o
+mesmo HTML ([decisão](decisoes/celular.md)). O dia teve duas rodadas: o dono do
+projeto rejeitou a arte da tarde, e a do celular foi refeita à noite. A do
+tablet é a da tarde. Ele pediu que a arte nova fosse gravada no GitHub depois de
+conferida: a Vercel publica o que está na `main`.
 
 ## Para retomar
 
@@ -100,7 +105,7 @@ site do Aura diz e a página não repete.
 | `index.html` | seções, textos e a ordem dos scripts |
 | `404.html` | o que a Vercel mostra em endereço que não existe: a cena escura do topo, parada e sem JavaScript, com o caminho de volta. Os caminhos dela começam com `/`, por isso não abre direito do disco. Não vai no pacote do site, que tem a dele |
 | `en/index.html` | a mesma página em inglês, para onde o botão "EN" do menu leva (e de onde o "PT" volta). É **gerada** do `index.html` e do dicionário por `node scripts/idioma/ingles.cjs`: não editar à mão ([decisão](decisoes/idioma-na-pagina.md)) |
-| `css/style.css` | layout e componentes, na ordem da página. No fim, os ajustes por largura (960, 860, 640, 520 e 380 px, nessa ordem, e o celular deitado), "reduzir movimento", alto contraste e impressão |
+| `css/style.css` | layout e componentes, na ordem da página. No fim, os ajustes por largura (960, 860, 640, 520 e 380 px, nessa ordem, e o celular deitado), "reduzir movimento", alto contraste e impressão. Do celular e do tablet ele guarda a base: a arte deles fica em `celular/celular.css` |
 | `tema/tema.css` | todas as cores, em variáveis. A página tem um tema só, o claro; quem tem `class="cena-escura"` recebe as cores escuras. Os tons do Aura (creme, carvão, verde) só aparecem nos desenhos |
 | `interface/nucleo.js` | base comum: ligar e desligar, pontos de quebra, curvas |
 | `interface/fisica.js` | molas |
@@ -108,13 +113,15 @@ site do Aura diz e a página não repete.
 | `interface/cena.js` | o que segue a rolagem: o botão de voltar ao topo com o anel de leitura e o brilho do fundo |
 | `interface/mapa.js` | no calendário do topo, a reserva sob o mouse acende com o canal dela, e o painel inclina |
 | `interface/conta.js` | a conta da comissão: o controle muda a diária, e os valores e as barras seguem |
+| `interface/celular.js` | só no celular, desde 25/12/2026: cria as abas e os pontos das quatro listas que deslizam de lado, e o atalho de agendar que flutua no pé da tela. Também escreve a altura da lista dos planos, que é a do plano que está na tela. É o único arquivo de `interface/` que cria elementos. Fora da arte do celular, não cria nada e tira o que criou |
 | `interface/adaptacao.js` | janela mudando de tamanho sem tranco |
 | `interface/vitrine.js` | o carrossel das ferramentas |
 | `interface/descanso.js` | pausa as animações sem fim que estão fora da tela |
 | `interface/duvidas.js` | as dúvidas abrem e fecham com mola |
 | `interface/revelar.js` | entradas e números que contam |
 | `interface/chegada.js` | só desta página, sempre o último do sistema: recarregar volta ao topo, voltar pelo navegador retoma a leitura, trocar de idioma abre a outra página na mesma seção, e a entrada do topo |
-| `interface/interface.css` | estilos das entradas e do descanso |
+| `interface/interface.css` | estilos das entradas e do descanso, e a regra que mantém escondidos, fora da arte do celular, as abas, os pontos e o atalho |
+| `celular/celular.css` | a arte do celular e do tablet, desde 25/12/2026: troca a arrumação e o desenho de cada bloco em tela de até 960 px de largura, com o mesmo HTML. São duas artes: a do celular, até 640 px, e a do tablet, de 641 a 960 px. O celular deitado fica fora dela. É ligada depois do `interface/interface.css` ([LEIA-ME](celular/LEIA-ME.md) e [decisão](decisoes/celular.md)) |
 | `cabecalho-homio/` | réplica do menu do site da Homio, o único da página. Serve para ver como ela fica lá e não vai no pacote |
 | `assets/fontes/` | a letra do destaque dos títulos e a licença dela |
 | `assets/telas/` | a tela real do financeiro, em dois tamanhos, e a reprodução dela em inglês (`financeiro-en-*.webp`), que só a página em inglês usa |
@@ -125,12 +132,34 @@ site do Aura diz e a página não repete.
 | `decisoes/`, `resumos/` | as decisões, uma por arquivo, e o resumo de cada dia |
 
 Ordem dos scripts, todos no fim da página: `nucleo`, `fisica`, `rolagem`, `cena`,
-`mapa`, `conta`, `adaptacao`, `vitrine`, `descanso`, `duvidas`, `revelar` e
-`chegada`; depois, o `cabecalho-homio/cabecalho.js`.
+`mapa`, `conta`, `celular`, `adaptacao`, `vitrine`, `descanso`, `duvidas`,
+`revelar` e `chegada`; depois, o `cabecalho-homio/cabecalho.js`. O `celular` vem
+antes do `adaptacao` de propósito. O `adaptacao.js` repõe no lugar o trecho que
+estava sendo lido quando a janela muda de tamanho. As abas e os pontos que o
+`celular.js` cria ocupam altura: precisam entrar na página, ou sair dela, antes
+dessa conta. Com a ordem trocada, a leitura sairia do lugar quando a janela
+cruzasse 640 px.
+
+Ordem das folhas de estilo, no `<head>`: `tema/tema.css`, `css/style.css`,
+`interface/interface.css` e `celular/celular.css`; depois, o
+`cabecalho-homio/cabecalho.css`, que é só da prévia. Com o mesmo peso, vale a
+regra que vem depois: é assim que a folha do celular muda o que as outras dizem.
+O pacote do site leva as quatro primeiras, nessa ordem (a lista `FOLHAS`, em
+`scripts/site-novo/gerar.cjs`), e o gerador para se o `index.html` pedir uma
+lista diferente.
 
 Atributos no HTML: `data-revelar` (aparece ao entrar na tela), `data-adaptar`
-(desliza quando o layout muda) e `data-contar` (conta do zero até o número
-escrito).
+(desliza quando o layout muda).
+
+Três variáveis de CSS servem de recado da folha do celular para o
+`interface/celular.js`. Variável é um nome que guarda um valor. A `--desliza`,
+numa lista, diz que ela desliza de lado e o que leva junto: `abas`, `partes` ou
+`pontos`. A `--altura`, com o valor `da-vez`, pede que a lista tenha a altura do
+cartão que está na tela: hoje só a dos planos pede. A `--atalho`, no botão de
+voltar ao topo, com o valor `sim`, pede o atalho de agendar. Sem a variável, o
+JavaScript não cria nada. Uma quarta variável vai no sentido contrário: a
+`--altura-da-vez`, que o JavaScript escreve na lista dos planos e a folha usa
+como teto da altura de cada cartão.
 
 ---
 
@@ -201,6 +230,42 @@ escrito).
 - **No papel** (Ctrl+P) sai no claro, com os números no valor final e sem os
   controles de tela.
 
+### Celular e tablet
+
+- **A arte do celular e do tablet é uma folha de estilo à parte,** o
+  `celular/celular.css`, por cima do mesmo HTML. Vale em tela de até 960 px de
+  largura, fora o celular deitado ([decisão](decisoes/celular.md)).
+- **São duas artes, e uma não mexe na outra:** a do celular, até 640 px de
+  largura, e a do tablet, de 641 a 960 px. A do celular foi refeita na segunda
+  rodada de 25/12/2026, a pedido do dono do projeto: peças menores, compostas
+  lado a lado, e quatro listas que deslizam de lado, um cartão por vez. A do
+  tablet é a da primeira rodada.
+- **Medida ou arrumação nova de celular e de tablet entra nela,** no bloco da
+  arte certa. Os blocos de celular do `css/style.css` continuam valendo como
+  base: o tamanho do título do topo e dos títulos de seção, a variável `--cel`
+  e o celular deitado.
+- **Na folha:** cor só por variável do `tema/tema.css`, nenhuma regra dentro de
+  outra, nenhum endereço fora de `assets/`, alvo de toque com 44 px ou mais, e
+  nada some: todo elemento do computador continua na página. No celular, a
+  lista que desliza de lado mostra a ponta do cartão seguinte e tem uma aba ou
+  um ponto para cada cartão. A regra da cor tem uma exceção: no fim da folha, o
+  bloco do alto contraste do Windows usa os nomes das cores do próprio sistema.
+  As outras regras estão no [LEIA-ME da pasta](celular/LEIA-ME.md).
+- **O que o HTML não tem, o JavaScript cria só no celular:** as abas, os pontos
+  e o atalho de agendar, pelo `interface/celular.js`. Não há texto novo: o que
+  eles dizem é copiado da própria página, e sai em inglês na página em inglês.
+  Sem JavaScript as listas deslizam do mesmo jeito, com a barra de rolagem do
+  navegador, e não há abas, pontos nem atalho.
+- **A lista dos planos tem a altura do plano que está na tela,** e não a do
+  maior: o Core, que abre a lista, traz menos itens e ficava com um vazio no pé
+  do cartão. Quem mede cada plano e escreve a altura é o `interface/celular.js`.
+  Indo de um plano ao vizinho, a altura vai de uma à outra junto com o dedo, e
+  o que fica embaixo da lista sobe e desce com ela. Sem JavaScript os três
+  planos ficam com a altura do maior.
+- **Duas regras da primeira rodada valem só no tablet:** "a arte não soma caixa"
+  e "a letra de leitura não muda de tamanho". No celular, a arte nova é feita de
+  cartões, com a letra menor, a pedido do dono do projeto.
+
 ### O HTML que o gerador aceita
 
 O pacote do site sai do `index.html`. O gerador para, e diz o componente e a
@@ -241,6 +306,14 @@ Arquivo novo entra em três lugares: nos `<script>` do `index.html`, em `PARTES`
 (`scripts/site-novo/gerar.cjs`) e em `scripts/site-novo/moldes/index.js`. O
 gerador confere que os três dizem a mesma coisa.
 
+O `celular.js` é o único arquivo da pasta que cria elementos: as abas, os pontos
+e o atalho. Os outros só mexem no que o HTML já tem. Ele tira o que criou quando
+a tela deixa de ser a do celular e, com `H.aoSair`, quando a página é desligada.
+Quem cria ou tira elemento que ocupa altura carrega antes do `adaptacao.js`
+(seção 2, "Ordem dos scripts"). E quem mede um elemento que o `adaptacao.js`
+desloca mede pelo lugar no layout, e não pela caixa na tela (seção 6, "Do
+celular e do tablet").
+
 ### Trabalho
 
 - **Nenhum ramo e nenhum envio ao `Homio-CRM/sitenovo` sem liberação explícita
@@ -271,22 +344,35 @@ gerador confere que os três dizem a mesma coisa.
   primeira mostra a tela real do financeiro.
 - **Reservas diretas:** arrastar o controle da diária faz os valores rolarem e
   as barras seguirem. Pelo teclado, as setas mudam de R$ 10 em R$ 10, Home vai a
-  R$ 150 e End a R$ 2.000. "+40" e "48 h" contam do zero ao aparecer.
+  R$ 150 e End a R$ 4.000. Até o primeiro uso, o botão do controle desliza
+  e volta, sem mudar o valor. Os seis
+  cartões de baixo têm uma cena que se repete, em voltas de 2,4 a 6,8 s
+  ([decisão](decisoes/movimento.md)).
 - **Problema e solução:** cinco pares, um por linha. A situação fica à esquerda,
   o número no meio, sobre o fio, e a solução à direita, num cartão, que chega um
   instante depois da situação. Em cima, a legenda "No improviso" e "Com a Homio
-  Stay". Até 960 px o número vai para a esquerda e a solução desce para baixo da
-  situação.
+  Stay". No tablet, de 641 a 960 px, cada par vira uma conversa: a situação é o
+  balão da esquerda, com o número no alto, e a solução responde logo abaixo, à
+  direita. No celular, até 640 px, cada par é um cartão em duas partes, a
+  situação em cima e a solução embaixo, em roxo cheio, e os cinco deslizam de
+  lado, com pontos embaixo. No celular deitado o par continua com a arrumação do
+  `css/style.css`, com o número à esquerda.
 - **Depoimentos:** depois dos pares e do fecho, os três lado a lado, com quem
-  fala alinhado no pé do cartão. Até 960 px, um embaixo do outro.
+  fala alinhado no pé do cartão. No tablet, um embaixo do outro. No celular, os
+  três deslizam de lado, com pontos embaixo.
 - **Para quem:** com o mouse em cima, o cartão sobe um pouco; as pílulas também,
-  e o visto se escreve de novo.
+  e o visto se escreve de novo. A pílula é uma peça só: o mouse continua na seta
+  comum e o texto dela não se seleciona.
 - **Ferramentas:** as fichas passam sozinhas, devagar, em laço. Param com o
   mouse em cima e voltam a andar quando ele sai. Cada clique na seta passa uma
   ficha, que para alinhada. Arrastar com o mouse ou o dedo tem impulso.
-- **Planos:** três cartões lado a lado, com o Core em destaque. Até 960 px cada
-  plano vira um cartão deitado; até 640 px, empilhado. Cada botão abre o
-  checkout do Aura em outra aba.
+- **Planos:** três cartões lado a lado, com o Core em destaque. No tablet, cada
+  plano vira um cartão deitado. No celular, três partes no alto mostram o nome e
+  o preço de cada plano, e os cartões deslizam de lado, abrindo no Core. A lista
+  tem a altura do plano que está na tela: nenhum plano fica com vazio no pé do
+  cartão, e nenhum sai cortado. Passando de um plano ao vizinho, a altura
+  acompanha o dedo, e o onboarding, que fica embaixo, sobe e desce junto. Cada
+  botão abre o checkout do Aura em outra aba.
 - **Dúvidas:** abrem e fecham com mola, com o mouse e com Enter ou Espaço. Outro
   clique no meio do caminho inverte sem salto.
 - **Agendar:** "Agendar demonstração" sai para a agenda da Homio. O WhatsApp
@@ -297,6 +383,33 @@ gerador confere que os três dizem a mesma coisa.
   "R$ 1,500".
 - **Rolar:** o único menu na tela é o da Homio. No canto, o botão de voltar ao
   topo, com o anel que enche com a leitura.
+- **No tablet** (tela de 641 a 960 px de largura) vale a arte da primeira rodada
+  de 25/12/2026, no `celular/celular.css`. O que olhar, de cima para baixo: o
+  topo acaba em curva; na Plataforma, sem moldura, cada frente abre com uma
+  linha fina que leva o número, e a janela do desenho sai pela borda da tela,
+  ora de um lado, ora do outro; os seis cartões das Reservas diretas ficam dois
+  por linha; o primeiro depoimento fica em roxo cheio, e os outros dois recuam,
+  um para cada lado; até 860 px os perfis viram pastas, com a aba em roxo; e o
+  onboarding tem borda tracejada. As dúvidas ficam como no computador.
+- **No celular** (tela de até 640 px de largura) vale a arte da segunda rodada.
+  O que olhar, de cima para baixo: no topo, os dois botões lado a lado e o
+  calendário inteiro dentro da tela; acima de cada título, o nome da seção em
+  letra pequena, em maiúsculas, com um traço na frente; na Plataforma, quatro
+  cartões que deslizam de lado, com uma aba para cada frente e a janela do
+  desenho no pé do cartão; nas Reservas diretas, as duas vias da conta lado a
+  lado e os seis cartões numa grade, todos à vista; no problema, um cartão por
+  situação, deslizando de lado, com pontos embaixo; os três depoimentos também
+  deslizando, com pontos; os três perfis numa lista só, dentro de um cartão; nos
+  planos, três partes com o nome e o preço e os cartões deslizando de lado,
+  abertos no Core; as dúvidas dentro de um cartão branco; e, no pé da tela, o
+  atalho "Agendar demonstração", que aparece depois do topo, some enquanto os
+  cartões dos planos estão na tela e some de vez quando o cartão de agendar
+  chega. Em cada lista que desliza: a ponta do cartão seguinte fica à vista, a
+  lista para sempre com um cartão alinhado, e a aba ou o ponto da vez acompanha
+  o dedo. Tocar numa aba leva ao cartão dela. Girando o celular, as abas, os
+  pontos e o atalho somem, e a página volta à arrumação do celular deitado, que
+  fica fora dessa arte. As duas tabelas, a do celular e a do tablet, estão em
+  [decisoes/celular.md](decisoes/celular.md).
 - **Janela cruzando 960, 860, 640 e 520 px:** sem tranco.
 - **Ctrl+P:** sai no claro, com os números no valor final.
 - **JavaScript desligado e "reduzir movimento":** tudo à vista.
@@ -320,16 +433,26 @@ As três de todo dia:
 A prova das próprias ferramentas: `node scripts/conferir/plantados.cjs` faz uma
 cópia da página na pasta temporária do sistema, planta um defeito de cada vez
 nela e roda a ferramenta que devia acusar. Para cada defeito diz "acusou" ou
-"NÃO ACUSOU". Leva uns dez minutos. Rodar quando uma ferramenta de conferência
-mudar: uma ferramenta que diz "tudo certo" só vale se disser "errado" quando a
-página está errada.
+"NÃO ACUSOU". Levava uns seis minutos com 25 provas. Desde a segunda rodada de
+25/12/2026 são 29, de vinte defeitos e um controle. O controle é uma cópia sem
+defeito, que tem de passar por cinco ferramentas. Quatro dos defeitos são das
+listas que deslizam no celular: `o`, `o2`, `o3` e `o4` (seção 6, "Dos testes").
+Com `--lista`, a ferramenta só mostra os defeitos e quem tem de acusar cada um,
+sem abrir o Chrome. Rodar quando uma ferramenta de conferência mudar: uma
+ferramenta que diz "tudo certo" só vale se disser "errado" quando a página está
+errada.
 
 Sondas, para dúvidas pontuais:
 
 | Ferramenta | Para quê |
 | --- | --- |
 | `node scripts/foto.cjs` | fotografa a página como a pessoa vê: a primeira tela, uma seção (`--seletor "#planos"`) ou tudo (`--telas`), na largura pedida. O padrão é "reduzir movimento"; com `--movimento`, com as animações. `--arquivo 404.html` fotografa a página 404 |
-| `node scripts/sonda/sonda3.cjs [casos]` | `entrada` (o topo, quadro a quadro), `contagem` (os números que contam), `larguras` (a janela encolhe de 1920 a 280 px, de 20 em 20: onde transborda e onde um tamanho dá salto), `voltar` e `rolagem` |
+| `node scripts/celular/prancha.cjs` | fotografa a página no tamanho de um celular (390 por 844, se nada for pedido), tela por tela, e junta as telas em pranchas, que são imagens com várias telas lado a lado: a página inteira em poucas imagens. `--largura` e `--altura` mudam o tamanho (768 e 1024 dão o tablet em pé), `--por 6` põe seis telas em cada prancha, `--seletor "#planos"` fotografa só a seção, e `--arquivo en/index.html --nome ingles`, a página em inglês. O padrão é "reduzir movimento"; com `--movimento`, com as animações. Sai em `.tmp/celular/` |
+| `node scripts/celular/fileira.cjs` | fotografa, um por um, os cartões das quatro listas que deslizam de lado no celular. A prancha não os alcança: ela rola a página para baixo e só vê o cartão que está à vista. Junta os cartões de cada lista numa imagem, em `.tmp/celular/`, e diz quantos achou, a altura deles e qual aba ou ponto ficou marcado em cada parada. Confere também o pé do cartão da vez: cortado, quando o conteúdo passa da caixa do cartão, em qualquer lista; e vazio, quando a caixa passa mais de 3 px do fim do conteúdo, só na lista dos planos, que tem a altura do plano da vez. Sai com código 1 se a marca não for a do próprio cartão, se um cartão sair cortado ou se a lista dos planos deixar pé vazio. Com `--lista ".frentes"`, só aquela lista |
+| `node scripts/celular/medir.cjs "seletor" --larguras 320,360,390,430` | mede uma peça em várias larguras de tela: a largura e a altura da caixa, o tamanho da letra, em quantas linhas o texto ficou e se ele passa da caixa. Seletor é o nome com que o CSS aponta um elemento, como `".hero__acoes .btn"`. Só lê |
+| `node scripts/celular/regras.cjs "seletor"` | mostra todas as regras de CSS que citam um seletor, nas quatro folhas da página, com a folha, a linha e a condição de tela de cada uma. Serve para ver o que as outras folhas já dizem de um bloco antes de mexer nele. Não abre o Chrome |
+| `node scripts/celular/animacoes.cjs` | para em cada seção, em 390 px de largura, e diz quais animações estão rodando, com o nome de cada uma e a peça em que ela roda: na tela, fora da tela ou de lado, que é o caso do cartão que espera o gesto numa lista que desliza. O `peso.cjs` só dá a conta: esta diz quais são. Com `--largura 1440`, no computador. Só lê |
+| `node scripts/sonda/sonda3.cjs [casos]` | `entrada` (o topo, quadro a quadro), `larguras` (a janela encolhe de 1920 a 280 px, de 20 em 20: onde transborda e onde um tamanho dá salto), `voltar` e `rolagem` |
 | `node scripts/sonda/peso.cjs [largura] [lentidão] [pasta]` | quadros por segundo e trabalho por seção, e animações rodando fora da tela. Compara com outra cópia da página |
 | `node scripts/sonda/aparelhos.cjs [aparelhos]` | a página nos modos de celular do Chrome, em pé e deitados, com fotos tela por tela e, por aparelho: sobra de largura, menor letra, toque pequeno, texto encostado na borda e palavra partida |
 | `node scripts/sonda/medir.cjs` | uma medida avulsa, feita dentro da página |
@@ -359,7 +482,7 @@ Imagens:
 
 | Ferramenta | Para quê |
 | --- | --- |
-| `node scripts/firefox/firefox.cjs` | abre a página no Firefox sem janela, em 1366 e 390 px, nos dois idiomas, e confere erro de JavaScript, transbordo, letra, grifo partido, mapa, conta, dúvidas, carrossel, planos e botão de idioma. Depois fotografa em `.tmp/firefox/`. Com `--sem-fotos` leva dois minutos |
+| `node scripts/firefox/firefox.cjs` | abre a página no Firefox sem janela, em 1366 e 390 px, nos dois idiomas, e confere erro de JavaScript, transbordo, letra, grifo partido, mapa, conta, dúvidas, carrossel, planos e botão de idioma. Em 390 px confere também as quatro listas que deslizam de lado (uma aba ou um ponto por cartão, e a marca acompanhando até o último), se a foto do financeiro cobre a janela dela e se nenhum dos três planos fica com o pé cortado nem vazio. Depois fotografa em `.tmp/firefox/`. Com `--sem-fotos` levava dois minutos, antes dessas três conferências |
 | `node scripts/marca/reduzir-foto.cjs` | reduz uma foto ou captura de tela e grava em WebP. Foi o que fez as duas versões da tela do financeiro |
 | `node scripts/marca/tela-em-ingles.cjs` | faz a tela do financeiro em inglês a partir da captura real: troca só as palavras e o formato dos números. Precisa de internet. Com `--conferir`, grava as duas telas lado a lado em `.tmp/tela-en/` |
 | `node scripts/marca/reduzir-imagem.cjs` | reduz uma imagem da marca, em PNG |
@@ -370,7 +493,7 @@ Em vários navegadores:
 
 | Ferramenta | Para quê |
 | --- | --- |
-| `node scripts/navegadores/navegadores.cjs` | abre a página em cada navegador que há no computador (Chrome, Edge, Firefox e os que o `baixar.cjs` traz), como computador e como três celulares, segue o mesmo roteiro em todos, conta os quadros por segundo em cada momento e confere cada movimento. Com `--site <endereço>`, mede a página publicada. Com `--janela`, abre a janela do navegador. Com `--telas`, desce a página de tela em tela e fotografa tudo. O resumo sai em `.tmp/navegadores/`. De 2 a 3 minutos por navegador e aparelho ([decisão](decisoes/navegadores.md)) |
+| `node scripts/navegadores/navegadores.cjs` | abre a página em cada navegador que há no computador (Chrome, Edge, Firefox e os que o `baixar.cjs` traz), como computador e como três celulares, segue o mesmo roteiro em todos, conta os quadros por segundo em cada momento e confere cada movimento. No celular confere também se a lista dos planos tem a altura do plano da vez, sem cartão com o pé cortado nem vazio. Com `--site <endereço>`, mede a página publicada. Com `--janela`, abre a janela do navegador. Com `--telas`, desce a página de tela em tela e fotografa tudo. O resumo sai em `.tmp/navegadores/`. De 2 a 3 minutos por navegador e aparelho ([decisão](decisoes/navegadores.md)) |
 | `node scripts/navegadores/roda.cjs` | desce a página com a roda do mouse no Chrome, no Firefox e no WebKit, devagar e depressa, e conta quantas vezes a rolagem andou para trás sem ninguém pedir. Com `--site <endereço>`, na página publicada. Com `--sem-ancora`, desliga a âncora de rolagem do navegador na página aberta, para provar a causa. Com `--css "regra"`, prova um conserto sem mexer em arquivo. Com `--controle`, mede numa página em branco, que é a régua da ferramenta. Cerca de 1 minuto e meio por navegador |
 | `node scripts/navegadores/plantado.cjs` | a prova das duas ferramentas acima: planta numa cópia da página um recuo de 40 px depois de cada rolagem e vê se a roda do mouse e a rodada de tela em tela acusam. Rodar depois de mexer nelas. Perto de 7 minutos e meio |
 | `node scripts/navegadores/saidas.cjs` | pede cada endereço para onde a página manda o visitante (o checkout do Aura, a agenda da Homio, os links do cabeçalho e do rodapé) e diz o que respondeu. Não clica nem preenche nada |
@@ -433,6 +556,11 @@ O primeiro abre o site com a landing instalada e compara com a nossa página,
 medida por medida, além de testar menu, âncoras, idioma, botões e a troca de
 página. O segundo prova as travas do instalador numa cópia descartável.
 
+Desde a arte do celular, de 25/12/2026, o primeiro não rodou. Ele foi adaptado
+num ponto às listas que deslizam no celular, e o resto nunca foi visto rodando:
+o que se sabe e o que falta ver está no TAREFAS 2.8. Antes de confiar no que ele
+disser em 390 e em 320 px, ler esse item.
+
 ### O que não fazer
 
 - **Não criar o ramo `pagina-homio-stay` nem enviar nada ao `Homio-CRM/sitenovo`
@@ -492,8 +620,11 @@ O passo a passo de quando o ramo for liberado está em
 - **Os pares de problema e solução repetem peças da Plataforma.** O fio e o
   número de cada par (`.par::before` e `.par__n`) são cópia dos da Plataforma
   (`.frente::before` e `.frente__n`), com as mesmas medidas em cada largura:
-  mudou um, mudar o outro. A legenda dos pares usa a classe `.jornada`, a mesma
-  de "Reserva" e "Pós-estadia".
+  mudou um, mudar o outro. Isso vale no computador e no celular deitado. Onde a
+  arte do celular e do tablet vale (`celular/celular.css`), o fio some nos dois,
+  e o número de cada um tem desenho próprio, um no tablet e outro no celular. A
+  legenda dos pares usa a classe `.jornada`, a mesma de "Reserva" e
+  "Pós-estadia".
 - **A solução de cada par tem a sua própria entrada.** O cartão (`.par__saida`)
   fica apagado enquanto o par não ganha a classe `visivel`, e chega 0,35 s depois
   da situação. O bloco de impressão o põe à vista à força. Quem criar outro
@@ -501,14 +632,38 @@ O passo a passo de quando o ramo for liberado está em
 - **Nada entra nos 6% de baixo da janela** (`interface/revelar.js`). Um
   `data-revelar` no pé de um bloco que cabe inteiro na tela pode ficar à vista e
   apagado até a pessoa rolar.
-- **Medida nova no celular** vai no bloco de 640 px do `css/style.css`, na forma
-  `calc(a + var(--cel) * b)`: `a` é o valor em 360 px e `a + b`, o de 640 px.
-  Assim nada pula de tamanho na virada para o tablet, e a sonda das 83 larguras
-  não acusa salto.
-- **Ordem dos blocos por largura:** 960, 860, 640, 520, 380 e o celular deitado,
-  do maior para o menor. Com o mesmo peso vale a regra que vem depois. O celular
-  deitado é uma regra por altura (`(orientation: landscape) and (max-height:
-  500px) and (max-width: 960px)`).
+- **Medida nova no celular** entra em `celular/celular.css` desde 25/12/2026, e
+  não mais no bloco de 640 px do `css/style.css` (seção 3, "Celular e tablet").
+  A que cresce com a tela continua na forma `calc(a + var(--cel) * b)`: `a` é o
+  valor em 360 px e `a + b`, o de 640 px. É assim que o título do topo, os
+  títulos de seção e o preço dos planos chegam a 640 px no tamanho do tablet,
+  sem pular na virada: esse salto de letra é o que a sonda das larguras procura.
+  A `--cel` só existe até 640 px: fora do bloco do celular ela não vale.
+- **A condição de tela da folha do celular fica dentro do arquivo,** e não no
+  atributo `media` da linha do HTML que liga a folha. O gerador do pacote junta
+  as folhas num arquivo só, e o atributo se perderia. Pelo mesmo motivo a folha
+  não pode ter regra dentro de regra nem endereço fora de `assets/`: o gerador
+  para.
+- **Ordem dos blocos por largura, no `css/style.css`:** 960, 860, 640, 520, 380
+  e o celular deitado, do maior para o menor. Com o mesmo peso vale a regra que
+  vem depois. O celular deitado é uma regra por altura (`(orientation:
+  landscape) and (max-height: 500px) and (max-width: 960px)`). No
+  `celular/celular.css` a ordem é por arte: primeiro o bloco do tablet (de
+  641 px para cima), depois o do celular (até 640 px), cada um na ordem da
+  página. No fim do bloco do celular vêm as telas de até 380 px e as de menos de
+  320 px. Depois do bloco grande, duas condições só do celular: no toque, as
+  listas deslizam sem a barra de rolagem; e no alto contraste do Windows, a aba
+  e o ponto da vez ganham as cores de seleção do sistema. A folha inteira fica
+  fora do celular deitado.
+- **Pasta nova da página entra nas listas das ferramentas.** A pasta `celular`
+  precisou entrar em seis lugares: `PASTAS`, em `scripts/idioma/ingles.cjs` e em
+  `scripts/idioma/copia.cjs`; `DA_PAGINA`, em `scripts/conferir/plantados.cjs` e
+  em `scripts/navegadores/plantado.cjs`; `FOLHAS`, em
+  `scripts/site-novo/gerar.cjs`; e `FOLHA`, em `scripts/site-novo/js.cjs`. Quem
+  criar outra pasta de página precisa pôr nas mesmas. Sem isso, no caso da
+  `celular`, a página em inglês não acharia a folha, as cópias de teste sairiam
+  sem a pasta e o gerador do pacote pararia. Na Vercel a pasta sobe sozinha: o
+  `.vercelignore` só diz o que fica de fora.
 - **O calendário do topo em 3D e a letra nítida.** Em 3D o navegador inclina uma
   imagem da letra, e no tamanho exato ela sai embaçada. Por isso
   o calendário é montado no dobro do tamanho e mostrado pela metade, o tempo
@@ -542,7 +697,10 @@ O passo a passo de quando o ramo for liberado está em
   `open` só sai no fim do fechamento; enquanto fecha, o item leva a classe
   `fechando`.
 - **Animação sem fim nova.** Só `transform` e `opacity`, e o bloco dela entra em
-  `BLOCOS`, no `interface/descanso.js`.
+  `BLOCOS`, no `interface/descanso.js`, e na cópia dessa lista que o
+  `scripts/navegadores/roteiro.cjs` guarda. O bloco é o menor que contém a
+  animação: se ela roda numa peça pequena dentro de um cartão alto, o bloco é a
+  peça, e não o cartão (mais abaixo, em "Do celular e do tablet").
 - **Dois `@keyframes` com o mesmo nome:** o segundo vale por cima do primeiro, na
   página inteira, sem aviso. Antes de criar um, procurar o nome no
   `css/style.css`. O gerador do pacote para se achar dois iguais.
@@ -568,6 +726,119 @@ O passo a passo de quando o ramo for liberado está em
   do destaque é do projeto e não depende disso.
 - **Na impressão a tela real também some.** O bloco de impressão esconde todos
   os desenhos da Plataforma, e a tela do financeiro vai junto.
+
+### Do celular e do tablet
+
+Vistas em 25/12/2026, na segunda rodada da arte do celular. "Lista que desliza"
+é a lista de cartões lado a lado que anda com o dedo, um cartão por vez: no
+celular são quatro (as frentes, as situações do problema, os depoimentos e os
+planos).
+
+- **Quem cria ou tira elemento carrega antes do `adaptacao.js`.** As abas e os
+  pontos ocupam altura. Com o `celular.js` depois do `adaptacao.js`, a leitura
+  saía do lugar quando a janela cruzava 640 px: o trecho era reposto antes de a
+  página chegar à forma final. A ordem está na seção 2.
+- **Cartão de lista que desliza não pode esperar a entrada ao rolar.** Os
+  cartões têm `data-revelar`, e a entrada (`interface/revelar.js`) só acende o
+  que chega à tela. O que espera o gesto, à direita, ficaria apagado. A folha
+  acende todos de saída (`.js .frentes > li` e as outras três, com
+  `opacity: 1`). O que há dentro de cada cartão continua esperando ele chegar à
+  vista. A parte roxa de cada situação do problema tem regra própria para já
+  vir à vista.
+- **Mesmo aceso, o cartão que espera o gesto fica sem a classe `visivel`** até
+  chegar à tela. Ferramenta que conta `[data-revelar]:not(.visivel)` depois de
+  descer a página precisa, antes, ir até cada um desses cartões, deslizando a
+  lista. É o que fazem a ferramenta dos navegadores (`deslizarFileiras`) e a
+  prova do pacote (`percorrer`, que leva cada bloco à tela com
+  `scrollIntoView`). A da prova do pacote nunca foi vista rodando com a arte do
+  celular (TAREFAS 2.8).
+- **Coluna que herda o alinhamento do computador deixa a janela do desenho
+  estreita.** No computador, os dois lados de uma frente se alinham pelo alto
+  (`align-items: start`). No celular a frente é uma coluna, e com essa regra
+  herdada a janela do desenho ficava com a largura do conteúdo, com uma faixa
+  branca ao lado. A folha pede `align-items: stretch`. A suspeita na hora foi o
+  tamanho do desenho, e não era.
+- **Foto que cobre uma janela de altura variável.** No celular a janela da tela
+  do financeiro é mais alta que no computador e muda de altura com a tela. A
+  foto cresce com a janela pelas unidades `cqh` e `cqw`, que são a altura e a
+  largura da própria janela, e por isso a janela leva `container-type: size`. O
+  corte é sempre no mesmo ponto: sem a barra lateral do sistema e sem o alto da
+  página. O Firefox confere que a foto cobre a janela
+  (`scripts/firefox/firefox.cjs`, passo 6).
+- **`min-height` conta o respiro.** Com `box-sizing: border-box`, a altura
+  mínima de uma caixa inclui o `padding` dela. A situação de cada problema tem
+  altura mínima para as cinco começarem a parte roxa na mesma linha: a conta é
+  `calc(5.4em + 14px)`, com os 14 px do respiro de baixo. Sem eles, a parte roxa
+  de um dos cartões começava 14 px abaixo das outras.
+- **Elemento criado depois da carga fica fora do `inert` do menu.** Com o menu
+  do celular aberto, a réplica do cabeçalho deixa o resto da página sem foco e
+  sem toque (o atributo `inert`), numa lista feita quando a página carrega. O
+  atalho nasce depois e não entra nela. Por isso ele copia o `inert` do vizinho,
+  o botão de voltar ao topo, e acompanha cada mudança. No site da Homio o menu é
+  outro, e isso não foi visto lá (TAREFAS 2.8).
+- **Contar "à vista" só pela altura acusa a ponta do cartão seguinte.** Numa
+  lista que desliza, a ponta do cartão seguinte está na altura da tela, mas quem
+  está dentro dele ainda não foi visto. A ferramenta dos navegadores passou a
+  contar pela área: 15% do elemento na tela, contando a largura
+  (`scripts/navegadores/roteiro.cjs`).
+- **Animação "de lado" não é animação fora da tela.** O `peso.cjs` conta como
+  fora da tela a peça que está inteira acima ou abaixo dela. O cartão que espera
+  o gesto, à direita, está na altura da tela e não entra nessa conta. Para ver o
+  que roda ali: `node scripts/celular/animacoes.cjs`.
+- **Desenho em laço dentro de um cartão alto seguia rodando fora da tela.** O
+  descanso pausa o bloco inteiro quando ele sai da tela. No celular, cada cartão
+  das Reservas diretas é bem mais alto que o desenho dele: com só a beirada do
+  cartão à vista, o desenho, lá em cima, continuava rodando. Com a página parada
+  na seção seguinte, na largura de celular, eram 15 animações fora da tela. O
+  desenho (`.dif__sinal`) virou um bloco próprio na lista do
+  `interface/descanso.js`, e a conta foi a zero. O `peso.cjs` só dá o número:
+  para saber de que peça ele vem há a ferramenta nova,
+  `scripts/celular/animacoes.cjs`.
+- **O descanso não sabe do cabeçalho fixo.** Com a página parada na Plataforma,
+  em 390 px, o `peso.cjs` conta cerca de 38 animações rodando, 35 delas fora da
+  tela. É o rodízio de cores do calendário do topo: os últimos 25 px do
+  calendário ainda estão na tela, atrás do cabeçalho, e o descanso só pausa o
+  que saiu dela, com 50 px de folga. Não é da arte do celular: uma cópia da
+  página do commit de 24/12/2026 deu 43 rodando e 40 fora. Antes de procurar na
+  arte nova a animação que o `peso.cjs` acusa ali, lembrar disto. Ficou como
+  estava (TAREFAS 2.9).
+- **Numa lista que desliza, todo cartão fica com a altura do maior.** Nos
+  planos isso deixava o Core, que traz menos itens, com uns 80 px de vazio no
+  pé. A lista dos planos passou a ter a altura do plano que está na tela
+  (`--altura: da-vez`): o `interface/celular.js` mede cada plano e escreve a
+  altura na variável `--altura-da-vez`, e cada cartão a usa como teto
+  (`max-height`), cortando o que passar (`overflow: clip`). Três cuidados de
+  quem mexer. A altura da caixa do cartão não serve de medida, porque na lista
+  ela já vem esticada ou cortada: mede-se até o pé do último filho que ocupa
+  lugar, mais o respiro e a borda de baixo. Se a medida sair menor que o
+  conteúdo, o cartão corta o próprio pé, e some texto do plano. E a letra da
+  página chega depois da primeira medida: com ela as linhas quebram em outro
+  lugar, e o arquivo mede de novo (`H.comFontes`). Quem confere:
+  `node scripts/celular/fileira.cjs --lista ".planos__lista"`.
+- **A caixa na tela não diz onde o cartão fica enquanto a janela muda de
+  tamanho.** O `interface/adaptacao.js` leva cada cartão ao lugar novo com um
+  deslocamento animado (`transform`), e no meio do caminho a caixa na tela
+  (`getBoundingClientRect`) ainda está entre um lugar e o outro. O
+  `interface/celular.js` media assim as paradas da lista: depois de alargar e
+  estreitar a janela, a parte marcada dos planos podia ficar no plano errado.
+  Passou a medir pelo lugar no layout (`offsetLeft` e `offsetTop`), as paradas e
+  a altura de cada plano.
+- **A prancha não alcança o cartão que espera o gesto.** Ela rola a página para
+  baixo e fotografa o cartão que está à vista em cada lista. Para ver os outros:
+  `node scripts/celular/fileira.cjs`.
+- **Uma rodada do `prancha.cjs` travou** por mais de meia hora, sem escrever
+  nada. Foi parada e repetida, e saiu em menos de um minuto. Não se achou a
+  causa. Demorou muito mais que o costume: parar e repetir antes de procurar
+  defeito na página.
+- **Nesta pasta convivem dois fins de linha.** O git deste computador entrega os
+  arquivos com o fim de linha do Windows (CRLF), e as ferramentas de edição e os
+  scripts de Node gravam com o comum (LF). Arquivo que ninguém regravou desde
+  que o git o entregou, como o `interface/nucleo.js` e o `interface/adaptacao.js`,
+  tem CRLF. Os que foram regravados, como o `index.html`, o `css/style.css` e o
+  `celular/celular.css`, têm LF. Um script que troca um trecho de várias linhas,
+  escrito com um fim de linha, não acha o trecho no arquivo que tem o outro.
+  Aconteceu no `interface/nucleo.js`. Trocar com a ferramenta de edição, ou
+  olhar o fim de linha do arquivo antes de escrever o trecho.
 
 ### Dos desenhos das fichas
 
@@ -605,9 +876,10 @@ O passo a passo de quando o ramo for liberado está em
   repetir com o computador livre antes de mexer no código.
 - **Espera por relógio também dá falha falsa.** Ao rolar ou animar num teste,
   esperar quadros desenhados e avisos da página, e não só milissegundos.
-- **Os números que contam ("+40" e "48 h") contam uma vez por carga.** Medida
-  que precisa ver a contagem vem antes de qualquer outra que role até eles: no
-  `roteiro.js`, a ordem dos itens importa.
+- **As cenas dos seis cartões (`.cena`)** têm o quadro final no HTML e o movimento no
+  CSS. A regra que liga todas usa `:where`, que não pesa na disputa: com `:is` no
+  lugar, ela apaga o nome das animações e tudo fica parado, sem erro nenhum. A
+  conferência ("Reservas diretas") acusa cena parada ou andando fora da tela.
 - **Sem JavaScript a página rola macio:** medida que rola e lê a posição em
   seguida lê o lugar antigo. Pedir `behavior: 'instant'`.
 - **Foto por bloco perde o 3D do topo.** Fotografar a janela, que é o que o
@@ -620,6 +892,44 @@ O passo a passo de quando o ramo for liberado está em
 - **Alarmes falsos já acertados na varredura:** o foco do controle da diária (a
   marca fica no botão redondo), o selo "Mais escolhido" na impressão e a tela do
   financeiro recortada de propósito no celular.
+- **As listas que deslizam de lado, no celular.** Na primeira rodada de
+  25/12/2026 era uma só, a dos seis cartões das Reservas diretas. Desde a
+  segunda são quatro: as frentes, as situações do problema, os depoimentos e os
+  planos. Os seis cartões foram para uma grade e não deslizam mais. Quem está
+  numa dessas listas, para fora da tela, espera o gesto: não caiu da página.
+  - A conferência (`percorrerFileira`, em `scripts/conferir/roteiro.js`) passa
+    cartão por cartão, como o dedo faria, e confere quatro coisas: cada cartão
+    cabe inteiro na tela ao chegar, a ponta do segundo aparece com a lista no
+    começo, a aba ou o ponto marcado é o do próprio cartão, e nenhum cartão
+    corta o próprio pé (o conteúdo passando da caixa). Lista que desliza sem aba
+    e sem ponto é acusada. Nos planos ela confere também que a lista abre no
+    plano em destaque e que a altura acompanha o plano da vez: pé vazio de mais
+    de 3 px é defeito. A linha do item diz a altura do cartão em cada parada.
+  - A sonda das larguras (`naFileira`, em `scripts/sonda/sonda3.cjs`) não acusa
+    o cartão que espera o gesto, nem o que há dentro dele, enquanto a lista
+    desliza de fato, ela mesma cabe na janela e o elemento não sai do próprio
+    cartão. Texto que vaza do cartão continua contando.
+  - Quatro defeitos plantados provam isso (`scripts/conferir/plantados.cjs`).
+    Dois são cobrados da sonda das larguras: o `o`, em que a lista das frentes
+    fica sem poder deslizar, e o `o2`, em que o nome de um plano fica mais largo
+    que o cartão. A varredura não serve de prova aqui, porque deixa passar o que
+    uma seção com corte lateral esconde. Os outros dois são cobrados do
+    `scripts/celular/fileira.cjs`: o `o3`, em que a altura da lista dos planos
+    fica menor que o conteúdo e o plano da vez sai cortado no pé, e o `o4`, em
+    que os três planos voltam a ter a altura do maior e o plano em destaque fica
+    com pé vazio. A cópia sem defeito, o controle, passa também pelo
+    `fileira.cjs`, que por isso é uma das ferramentas a provar depois de mexer.
+  - O Firefox (`scripts/firefox/firefox.cjs`, passo 6) confere o pé dos três
+    planos do mesmo jeito: nenhum cortado, nenhum vazio.
+- **Contar colunas pela borda esquerda dá coluna a mais.** Na arte do tablet um
+  depoimento recua para um lado e o seguinte para o outro, e os dois continuam
+  um embaixo do outro. Desde 25/12/2026 a conferência e a sonda das larguras
+  contam as faixas que os filhos de um bloco ocupam, da esquerda para a direita,
+  sem pisar uma na outra. Um filho que vai de ponta a ponta por cima dos outros
+  é uma linha, e não uma coluna: fica fora da conta quando sobram pelo menos
+  dois. É o caso da linha do número de cada frente da Plataforma, no tablet, e
+  dos dois cartões largos das Reservas diretas, no celular. As duas ferramentas
+  fazem a mesma conta.
 
 ### Da medição em vários navegadores
 
@@ -653,13 +963,32 @@ número vale está em [decisoes/navegadores.md](decisoes/navegadores.md).
 - **Navegador lento pula bloco na rolagem corrida.** Com poucos quadros por
   segundo, um bloco passa pela tela entre um quadro e o seguinte e não entra. O
   roteiro confere de novo, tela por tela, antes de acusar a página.
+- **Bloco numa lista que desliza de lado espera o gesto, e não a rolagem.** Na
+  primeira rodada de 25/12/2026, quatro dos seis cartões das Reservas diretas
+  ficavam para fora da tela, à direita, e o WebKit de teste os acusou como "sem
+  entrar". Desde então o roteiro vai até cada bloco que espera o gesto, em
+  qualquer lista que deslize, antes de contar as entradas da página, na rodada
+  comum e na de tela em tela, e escreve quantos buscou assim
+  (`deslizarFileiras`, em `scripts/navegadores/roteiro.cjs`). Na segunda rodada
+  os seis cartões foram para uma grade, e as listas que deslizam passaram a ser
+  quatro. A conta de "à vista" também mudou: vale a área do elemento na tela, e
+  não só a altura, para a ponta do cartão seguinte não contar como vista.
+- **O roteiro guarda uma cópia da lista de blocos do descanso** (`m.BLOCOS`, em
+  `scripts/navegadores/roteiro.cjs`), para medir a animação pelo bloco dela, e
+  não pelo próprio elemento. Mudou a lista no `interface/descanso.js`: mudar a
+  cópia. Em 25/12/2026 as duas ganharam o desenho de cada cartão das Reservas
+  diretas (`.dif__sinal`). Se a cópia ficar para trás, a animação do bloco novo
+  passa a ser medida pelo próprio elemento, que é a régua mais dura: no máximo a
+  ferramenta acusa à toa.
 - **Abaixo de 20 quadros por segundo o carrossel anda mais devagar que o
   relógio,** de propósito: cada quadro conta no máximo 0,05 s
   (`interface/vitrine.js`). O roteiro baixa o piso da conferência na mesma
   proporção.
 - **As fotos do roteiro mostram cada passo e a primeira tela de cada seção.** O
-  que fica abaixo (os depoimentos, o segundo e o terceiro plano no celular, o
-  rodapé) só aparece com `--telas`.
+  que fica abaixo (os depoimentos, o rodapé) só aparece com `--telas`. No
+  celular, o que espera o gesto numa lista que desliza (o segundo e o terceiro
+  depoimento, os planos que não são o Core) não aparece nem assim: para isso há
+  o `scripts/celular/fileira.cjs`.
 - **Movimento curto fora da tela não é falha.** A conferência das animações
   cobra o que a página promete: a animação sem fim para quando o bloco dela sai
   da tela. Um movimento com começo e fim, como a dica de dois toques da seta do
@@ -761,9 +1090,11 @@ dois idiomas.
 
 - **Extranet do proprietário:** Chalé 02; Atualizado agora; 80%; Ocupação; 24 de
   30 noites; Receita, R$ 12.000; Repasse, R$ 9.600; Pago.
-- **Cartão do site próprio:** o botão "Reservar".
-- **Conta da comissão:** os valores de R$ 500, R$ 425 e R$ 75 são os do Aura. É
-  nossa a faixa do controle: de R$ 150 a R$ 2.000, de R$ 10 em R$ 10.
+- **Cenas dos seis cartões:** "Airbnb", "Booking" e "Expedia" no channel manager, e
+  o botão "Reservar" no site próprio. As outras cenas não têm palavras.
+- **Conta da comissão:** os 15% são os do Aura, que faz a conta com R$ 500. O valor
+  inicial de R$ 1.000 (R$ 850 e R$ 150) foi pedido do dono do projeto em 24/12/2026.
+  A faixa do controle é nossa: de R$ 150 a R$ 4.000, de R$ 10 em R$ 10.
 
 ### Ferramentas: as doze fichas (português = inglês)
 
@@ -832,7 +1163,9 @@ escritos para esta página, e que também esperam aprovação:
 ## 8. O que foi conferido e o que não foi
 
 Tudo abaixo é de 23/12/2026, no Chrome 159, sem janela, menos as partes que
-trazem 24/12/2026 no título.
+trazem 24/12/2026 ou 25/12/2026 no título. Os números de cada parte valem para
+a página daquela rodada. Para a arte do celular que está na página hoje, vale só
+a parte "A segunda rodada da arte do celular (25/12/2026)".
 
 ### Cada parte, olhando as fotos
 
@@ -1105,6 +1438,207 @@ casos sem defeito, e página em inglês e pacote em dia. Não foram repetidos:
 Firefox, peso, a rodada inteira dos defeitos plantados e a prova do pacote na
 cópia do site.
 
+### A rodada das cenas e da conta em R$ 1.000 (24/12/2026)
+
+Feita no fim da tarde, depois das cenas dos seis cartões, do título "Gerir no
+improviso cansa." e da conta que começa em R$ 1.000. Chrome sem janela.
+
+- **Conferência:** 50 de 50. Eram 52: saíram os dois itens dos números que contavam.
+- **Varredura:** nove larguras. Achou o "R$ 1.000" 4 px maior que a coluna em 900 px;
+  corrigido, e as cinco larguras de 860 px em diante foram repetidas, sem achado.
+- **83 larguras:** nenhum transbordo nem texto cortado.
+- **Casos:** 23 medidas, nenhum defeito e as mesmas duas notas.
+- **Botão de idioma:** 27 de 27. **Firefox:** 78 de 78, antes dos dois últimos
+  retoques (a coluna de 900 px e as cenas paradas com "reduzir movimento").
+- **Peso:** de 58 a 60 quadros por segundo com a página parada em cada seção, e 54
+  rolando. Na Plataforma a ferramenta conta 42 animações fora da tela: é o calendário
+  do topo, ainda dentro da folga de 50 px. Um pouco mais abaixo ele para.
+- **Pacote, numa cópia descartável do site:** tipos, build e 48 páginas prontas. A prova
+  inteira só acusou o caso `igual`, por comparar peças em movimento em instantes
+  diferentes. O teste foi ajustado e esse caso, repetido: 49 certas, nenhuma a rever.
+  O `npm run build` falhou neste Node portátil, sem mensagem; os três passos dele
+  rodaram um a um. Nada foi enviado ao site, e o `instalados.json` voltou ao estado vazio.
+- **Não rodados:** `aparelhos.cjs`, `plantados.cjs`, `provar-instalador.cjs` e, no site,
+  `npm run acessibilidade`.
+
+### A primeira rodada da arte do celular e do tablet (25/12/2026)
+
+Feita no fim da tarde, com a primeira arte, que o dono do projeto rejeitou em seguida.
+**Os números desta parte são dela.** A arte do celular foi refeita à noite, e as
+ferramentas de conferência mudaram junto: para a página de hoje vale a parte seguinte. A
+arte do tablet é a mesma daqui. Chrome sem janela, a não ser onde a linha diz outro
+navegador. O detalhe, com a régua de avaliação respondida pergunta por pergunta, está em
+[decisoes/celular.md](decisoes/celular.md), "Como foi conferido".
+
+- **Conferência:** 50 de 50. No celular, os seis cartões das Reservas diretas cabem
+  inteiros na tela ao deslizar a fileira, e a ponta do segundo fica à vista.
+- **Varredura:** nove larguras, de 320 a 1920 px, sem achado.
+- **83 larguras:** nenhum transbordo nem texto cortado, e nenhum salto de letra. A frente
+  da Plataforma passa de 3 para 2 colunas em 960 px e de 2 para 1 em 640 px.
+- **Firefox:** 78 de 78, nos dois idiomas.
+- **Casos:** 23 medidas, com as mesmas duas notas. O caso da rolagem num celular lento
+  acusou defeito rodando junto com outras duas provas (29 quadros lentos em 168).
+  Repetido sozinho, passou (16 em 213). O código não foi mexido por isso (TAREFAS 0.6).
+- **Peso:** de 59 a 60 quadros por segundo com a página parada em cada seção, na largura
+  de celular e com o processador quatro vezes mais lento. Na Plataforma a ferramenta
+  conta 43 animações fora da tela: é o calendário do topo, dentro da folga de 50 px.
+- **Defeitos plantados:** 25 provas, todas como deviam, com a prova nova `o` (a fileira
+  sem poder deslizar).
+- **Chrome como iPhone 12 Pro,** pela ferramenta dos navegadores: 48 de 48, de 50 a 60
+  quadros por segundo em cada momento.
+- **WebKit de teste, como iPhone 12 Pro e como iPad Mini,** de tela em tela: 8 de 8 em
+  cada um, depois de a ferramenta aprender a deslizar a fileira antes de contar as
+  entradas da página. A prova dela, `scripts/navegadores/plantado.cjs`, foi repetida: as
+  duas ferramentas acusaram a rolagem que recua.
+- **O foco do teclado no controle da diária,** achado e consertado no fim da rodada.
+  Voltando com Shift+Tab, o controle recebia o foco inteiro atrás do cabeçalho fixo: a
+  regra do `css/style.css` que segura abaixo do cabeçalho quem recebe o foco valia para
+  link, botão e pergunta, e ele tinha ficado de fora. Medido no Chrome em 1366, 768 e
+  390 px, antes e depois: parava de 0 a 44 px do alto da tela, e passou a parar a 100 px.
+  A medida foi feita por um comando avulso: nenhuma ferramenta da pasta confere isso
+  ainda (TAREFAS 2.7).
+- **Depois desse conserto,** repetidos: página em inglês em dia, conferência com 50 de
+  50, pacote refeito (31 arquivos, mudou o `estilo.css`), os casos de teclado
+  (`menu-teclado`, `duvida-teclado` e `conta-teclado`), sem defeito, e o Firefox, com 78
+  de 78. A varredura, as 83 larguras, o peso, os defeitos plantados e a medição como
+  celular são de antes dele: a mudança só diz onde a rolagem para quando o controle
+  recebe o foco.
+- **Não rodados:** a prova do pacote na cópia do site (`site-novo/provar.cjs`),
+  `aparelhos.cjs`, `provar-instalador.cjs`, o botão de idioma (`idioma/provar.cjs`: o
+  cabeçalho e o botão não foram mexidos) e, no site, `npm run acessibilidade`.
+
+### A segunda rodada da arte do celular (25/12/2026)
+
+Feita à noite, com a arte do celular refeita (até 640 px de largura). O que mudou na
+página desde a primeira rodada: o bloco do celular do `celular/celular.css`; o arquivo
+novo `interface/celular.js`, com a linha do `index.html` que o carrega; a regra do
+`interface/interface.css` que esconde as abas, os pontos e o atalho fora do celular; e um
+bloco a mais na lista do `interface/descanso.js` (`.dif__sinal`), para o desenho de cada
+cartão das Reservas diretas parar quando ele mesmo sai da tela. Nenhum texto mudou. O
+porquê está em [decisoes/celular.md](decisoes/celular.md).
+
+O que mudou nas ferramentas, para elas enxergarem a arte nova: a conferência geral
+percorre as quatro listas que deslizam, cartão por cartão, e olha o pé de cada cartão; a
+sonda das larguras não acusa o cartão que espera o gesto; o Firefox ganhou o passo 6, só
+do celular; a ferramenta dos navegadores conta "à vista" pela área; e os defeitos
+plantados passaram de 25 para 29 provas, com quatro defeitos das listas (`o`, que mudou,
+e `o2`, `o3` e `o4`, novos). Entraram quatro ferramentas em `scripts/celular/`:
+`fileira.cjs`, `medir.cjs`, `regras.cjs` e `animacoes.cjs` (seção 4).
+
+**Durante o desenho,** a arte foi olhada em foto e medida, com as ferramentas de
+`scripts/celular/`. Isto não é a rodada de conferência: é o que se viu enquanto a arte
+era feita, em versões que ainda mudaram depois.
+
+- **Pranchas da página inteira** (`prancha.cjs`), em 390 por 844: 13 telas, contra 21 da
+  primeira arte. A página tinha 9.377 px de altura na primeira foto e perto disso nas
+  seguintes, contra cerca de 15.000 px. Em 360 por 780: 15 telas.
+- **As quatro listas que deslizam, cartão por cartão** (`fileira.cjs`), em 390 px: quatro
+  frentes, cinco situações, três depoimentos e três planos, com a aba ou o ponto do
+  próprio cartão marcado em cada parada. As frentes, também em 320 e em 430 px.
+- **Medidas avulsas** (`medir.cjs`), em oito larguras, de 320 a 540 px. Os dois botões do
+  topo, em nove larguras, até 640 px: lado a lado, cada um numa linha, de 360 px para
+  cima, e um embaixo do outro em 320 e em 344 px.
+- **A lista dos planos com a altura do plano da vez,** em 390 px: 533 px no Start, 457 px
+  no Core e 535 px no Max. Antes, os três tinham a altura do maior, e o Core ficava com
+  uns 80 px de vazio no pé. A página passou de 9.334 para 9.255 px de altura.
+- **A parte marcada no plano errado.** Depois de alargar e estreitar a janela, a parte
+  marcada no alto dos planos podia não ser a do plano à vista. O `interface/celular.js`
+  media as paradas da lista pela caixa do cartão na tela, que o `interface/adaptacao.js`
+  desloca enquanto a janela muda de tamanho. Passou a medir pelo lugar no layout (seção 6,
+  "Do celular e do tablet").
+- **As animações que rodam fora da tela,** na largura de celular. Com a página parada na
+  seção seguinte às Reservas diretas, eram 15. Depois que o desenho de cada cartão virou
+  um bloco próprio do descanso, nenhuma. Parada na Plataforma, em 390 px, a ferramenta do
+  peso conta cerca de 38 rodando e 35 fora da tela: é o calendário do topo, atrás do
+  cabeçalho fixo, e não a arte nova. Uma cópia da página do commit de 24/12/2026 deu 43 e
+  40 (TAREFAS 2.9).
+- **A página em inglês** foi refeita com os mesmos 562 textos da primeira rodada, e o
+  **pacote do site** passou a ter 32 arquivos: o que entrou é o `interface/celular.js`.
+
+**A rodada de conferência, com a arte pronta:**
+
+Feita em 25/12/2026, das 21h03 às 21h23, com a página como ela foi gravada, uma
+ferramenta por vez, no Chrome sem janela, a não ser onde se diz outro navegador.
+Depois dela nenhum arquivo da página mudou.
+
+- **Página em inglês** (`node scripts/idioma/ingles.cjs`): já estava em dia, com
+  562 textos. **Pacote do site** (`node scripts/site-novo/gerar.cjs`): 32 arquivos,
+  dos quais mudaram três, o `estilo.css`, o `interface/celular.js` e o
+  `interface/descanso.js`.
+- **Conferência geral** (`node scripts/conferir/conferir.cjs`): 50 de 50 itens. No
+  celular, as quatro frentes, as cinco situações do problema e os três depoimentos
+  passam inteiros pela tela, nenhum com o pé cortado. Nos planos, a altura da lista
+  acompanha o plano da vez (533, 457 e 535 px), sem pé vazio. Os seis cartões das
+  Reservas diretas ficam dois por linha: com três deles na tela, quatro cenas andam,
+  e nenhuma com a seção longe. O menu, o "reduzir movimento" e a página sem
+  JavaScript também passaram.
+- **Casos** (`node scripts/varrer/casos.cjs`): nenhum defeito e duas notas, em 23
+  medidas de 14 casos. As notas são a prévia do link, que continua pendente
+  (TAREFAS 2.2), e o peso da página: 27 arquivos e 529 KB, dos quais 39 KB são do
+  `celular.css`. A rolagem em 390 px, com o processador quatro vezes mais lento, deu
+  26 ms por quadro em média, com 9 quadros acima de 50 ms.
+- **Peso das animações** (`node scripts/sonda/peso.cjs 390 4`, a largura de celular
+  com o processador quatro vezes mais lento): nenhuma animação rodando fora da tela,
+  em nenhuma parada. De 58 a 60 quadros por segundo com a página parada em cada
+  seção, e 45 rolando. Nesta rodada, parada na Plataforma, a ferramenta contou 3
+  animações, nenhuma fora da tela. Em outras medidas do mesmo dia tinha contado
+  cerca de 38, com 35 fora: é o calendário do topo, atrás do cabeçalho fixo, e a
+  conta muda de uma amostra para outra (TAREFAS 2.9). Em 1440 px
+  (`node scripts/sonda/peso.cjs`): 60 quadros por segundo, e na Plataforma 38
+  rodando e 36 fora da tela, que são esse mesmo calendário.
+- **Varredura** (`node scripts/varrer/varrer.cjs`): limpa nas nove larguras, de 320
+  a 1920 px. **Sonda das larguras** (`node scripts/sonda/sonda3.cjs larguras`): 83
+  larguras, nenhuma com transbordo ou texto cortado, e nenhum salto de letra.
+- **Botão de idioma** (`node scripts/idioma/provar.cjs`): 27 de 27.
+- **Defeitos plantados** (`node scripts/conferir/plantados.cjs`): 29 provas, todas
+  como deviam, com as quatro do celular (`o`, `o2`, `o3` e `o4`).
+- **Firefox 162 sem janela** (`node scripts/firefox/firefox.cjs`), em três rodadas.
+  Na primeira, às 21h15, todas as conferências deram certo, nos dois idiomas, em
+  1366 e em 390 px, e a ferramenta parou na etapa das fotos, com um erro ao abrir
+  uma página nova (`DiscardedBrowsingContextError`). O erro é do Firefox com o
+  programa que o comanda, e não da página. Na segunda, às 21h24, com o computador
+  ocupado por outros programas, as fotos saíram e 83 de 84 conferências deram certo.
+  A que falhou, no português em 390 px: 700 ms depois de a lista dos depoimentos ir
+  ao último cartão, o ponto aceso ainda era o primeiro. No inglês, na mesma rodada,
+  passou. Na terceira, às 22h48, só o português e sem as fotos: 41 de 41. Fica como
+  falha de medida com a máquina ocupada, e não da página. A explicação provável: a
+  ferramenta espera 700 ms pelo relógio, e com o processador disputado o navegador
+  pode não ter desenhado o quadro seguinte nesse tempo.
+- **Chrome imitando aparelhos** (`node scripts/navegadores/navegadores.cjs chrome`),
+  das 21h29 às 22h45, com o computador ocupado por outros programas, que usavam de
+  50% a 100% do processador. Como iPhone 12 Pro, 49 de 49 conferências. Como Galaxy
+  Z Fold 5 fechado, de 344 px de largura, 49 de 49. Como iPad Mini, 48 de 48. Com
+  "reduzir movimento" ligado, 7 de 7. Nos dois celulares passou a conferência nova
+  da lista dos planos: nenhum cartão com o pé cortado nem vazio (533, 457 e 535 px
+  no iPhone; 531, 511 e 608 px no Fold). Como computador, 48 de 50: os dois passos
+  que não chegaram ao fim, as fotos de cada seção e o botão de idioma, pararam
+  porque a ferramenta perdeu a página ("Attempted to use detached Frame"), e não
+  por conferência errada. O botão de idioma tinha passado na ferramenta dele, acima.
+  A medição como computador, sozinha, levou cerca de uma hora. **Os quadros por
+  segundo desta medição não valem:** todos os aparelhos foram medidos com a máquina
+  ocupada.
+
+**O que já se sabe que ficou de fora desta rodada:**
+
+- **A arte nova no WebKit, que é o motor do Safari, e no Firefox imitando celular.**
+  A medição (`navegadores.cjs webkit` e `firefox`) começou às 22h45 e foi
+  interrompida: com o computador ocupado a medida não vale, e ela levaria mais de uma
+  hora. O WebKit só viu a primeira arte, à tarde. Também não rodou a prova da
+  ferramenta dos navegadores (`node scripts/navegadores/plantado.cjs`), que planta um
+  recuo na rolagem e vê se a ferramenta acusa. O roteiro da ferramenta foi mexido
+  depois da última vez em que a prova rodou: ganhou a conferência da lista dos planos
+  e a lista nova de blocos do descanso. A conferência nova rodou e passou no Chrome,
+  como se lê acima. Falta repetir a prova (TAREFAS 0.10).
+- **A prova do pacote numa cópia do site da Homio** (`scripts/site-novo/provar.cjs`). Ela
+  precisa de uma cópia do site com as dependências instaladas, e não rodou com a arte do
+  celular em nenhuma das duas rodadas. A ferramenta foi adaptada num ponto às listas que
+  deslizam, e o resto nunca foi visto rodando (TAREFAS 2.8).
+- **Safari, celular e tablet de verdade.** Não há ferramenta aqui (TAREFAS 0.9).
+- **O Firefox com a janela aberta.** A ferramenta só o vê sem janela.
+- **Uma leitura independente da arte nova,** como a que a primeira arte teve. A régua foi
+  revista só por quem fez e documentou a arte ([decisoes/celular.md](decisoes/celular.md),
+  "A régua, de novo").
+
 ### No Firefox
 
 Conferido em 23/12/2026 com `node scripts/firefox/firefox.cjs`, que abre o
@@ -1363,8 +1897,30 @@ Firefox e no Zen, fizeram 60 com ela.
   numa janela do tamanho do celular. O do Android ninguém abriu (TAREFAS 0.1).
 - **iPhone e Android de verdade.** O toque, a barra de endereço que encolhe, o
   arrastar do carrossel e do controle da diária com o dedo.
+- **A arte do celular e do tablet num aparelho de verdade.** As ferramentas
+  abrem a página no navegador do computador, com a tela no tamanho do celular.
+  Num celular, num tablet e num Safari de verdade ninguém abriu (TAREFAS 0.9).
+  Com a arte nova do celular há mais a ver no aparelho: o deslizar das quatro
+  listas com o dedo, e se elas param no cartão certo; a lista dos planos mudando
+  de altura com o dedo, e o onboarding, embaixo dela, subindo e descendo junto;
+  a letra menor; e o atalho de agendar perto da barra do sistema, porque ele
+  fica a 16 px do pé da tela e não usa a medida de área segura do CSS. Ficaram
+  sem teste, também, o espaçamento de texto da WCAG forçado e o texto a 200%,
+  que são duas perguntas da régua de [decisoes/celular.md](decisoes/celular.md).
+- **O quanto a página muda de lugar sozinha no celular** (o CLS, uma das medidas
+  de experiência do Google). A lista dos planos muda de altura enquanto se
+  desliza de um plano ao outro, e o que fica embaixo dela se mexe até 78 px, em
+  390 px. Ninguém mediu se isso entra nessa conta.
+- **O foco do teclado perto do atalho de agendar.** A folha manda parar 84 px
+  acima do pé da tela o que recebe o foco. Nenhuma ferramenta da pasta mede isso
+  (TAREFAS 2.7).
+- **A prova do pacote com a arte do celular,** numa cópia do site da Homio
+  (TAREFAS 2.8).
 - **Leitor de tela.** Em especial o preço dos planos, em que "R$", "147" e "por
   mês" são três trechos separados por espaço, a conta da comissão e as dúvidas.
+  No celular, também as abas, as partes dos planos, os pontos, que ficam
+  escondidos dele, e as duas listas que recebem o foco do teclado sem ter nome
+  (TAREFAS 0.4 e 2.5).
 - **Impressão em papel.** O PDF foi gerado e fotografado; nenhuma folha saiu de
   uma impressora.
 - **Alto contraste do Windows de verdade** (foi emulado) e navegador sem
@@ -1372,10 +1928,14 @@ Firefox e no Zen, fizeram 60 com ela.
 - **A rolagem num celular lento de verdade.** A medida do Chrome, que imita um
   processador quatro vezes mais lento, fica na beira do critério (TAREFAS 0.6).
   Só um aparelho modesto diz se a rolagem incomoda (TAREFAS 0.3).
-- **A versão nova na Vercel.** A página publicada foi medida (a parte acima), mas
-  ela ainda é a do commit `2969739`. As mudanças do fim da tarde de 24/12/2026
-  (as cenas dos seis cartões, o título mais curto do problema e a conta que
-  começa em R$ 1.000) só foram medidas na cópia desta pasta (TAREFAS 1.16). A
-  compressão e os cabeçalhos com que a Vercel serve a página não foram olhados.
+- **A versão nova na Vercel.** A página publicada foi medida (a parte acima)
+  quando ainda era a do commit `2969739`. As mudanças do fim da tarde de
+  24/12/2026 (as cenas dos seis cartões, o título mais curto do problema e a
+  conta que começa em R$ 1.000) e a arte do celular e do tablet, de 25/12/2026,
+  só foram medidas na cópia desta pasta. Elas foram enviadas para a `main` na
+  noite de 25/12/2026, a pedido do dono do projeto, e a Vercel publica o que
+  está na `main`: nenhuma medida delas foi feita no endereço publicado
+  (TAREFAS 0.9). A compressão e os cabeçalhos com que a Vercel serve a página
+  não foram olhados.
 - **O checkout para quem vem do inglês.** Não se sabe em que idioma ele abre.
 - **O olhar de gente.** Ninguém além de quem construiu rolou a página.

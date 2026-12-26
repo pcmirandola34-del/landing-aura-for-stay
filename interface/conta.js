@@ -1,8 +1,8 @@
 // Homio Stay, sistema de interface: conta
 //
 // A conta da comissão, na faixa das reservas diretas. O HTML traz a conta de uma
-// diária de R$ 500 escrita por extenso (R$ 425 para o dono e R$ 75 para a OTA;
-// pelo site próprio, os R$ 500): sem este arquivo ela se lê inteira, parada, e o
+// diária de R$ 1.000 escrita por extenso (R$ 850 para o dono e R$ 150 para a OTA;
+// pelo site próprio, os R$ 1.000): sem este arquivo ela se lê inteira, parada, e o
 // controle fica escondido (css/style.css).
 //
 // Aqui o controle deslizante muda a diária, e os quatro valores e as duas barras
@@ -30,8 +30,8 @@
 
   const TAXA = 0.15; // a comissão média de uma OTA
   const minimo = Number(faixa.min) || 0;
-  const maximo = Number(faixa.max) || 2000;
-  const padrao = Number(faixa.getAttribute('value')) || 500;
+  const maximo = Number(faixa.max) || 4000;
+  const padrao = Number(faixa.getAttribute('value')) || 1000;
 
   // Em português, ponto separa o milhar ("R$ 1.275"); em inglês, vírgula
   const milhar = /^en/i.test(document.documentElement.lang) ? ',' : '.';
@@ -79,6 +79,13 @@
     return alvo;
   }
 
+  // O botão desliza e volta para dizer que se mexe (css/style.css). Quem já o pegou, com
+  // o dedo, o mouse ou o teclado, não precisa mais do convite
+  const tocar = () => conta.classList.add('conta--tocada');
+  H.escutar(faixa, 'pointerdown', tocar);
+  H.escutar(faixa, 'focus', tocar);
+  H.escutar(faixa, 'input', tocar);
+
   H.escutar(faixa, 'input', () => mola.ir(acompanhar()));
   H.escutar(faixa, 'change', () => mola.ir(acompanhar()));
 
@@ -118,6 +125,7 @@
     mola.saltar(padrao);
     entrada.saltar(1);
     campos.forEach((c) => { c.el.textContent = c.origem; });
+    conta.classList.remove('conta--tocada');
     conta.style.removeProperty('--tamanho');
     conta.style.removeProperty('--entrada');
     faixa.value = String(padrao);

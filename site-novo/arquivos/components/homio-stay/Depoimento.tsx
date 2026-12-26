@@ -19,7 +19,7 @@ const Depoimento: React.FC = () => {
       <div className="container">
         <div className="secao__topo" data-adaptar="">
           <p className="tarja" data-revelar="">{t.tarja}</p>
-          <h2 id="depoimento-titulo" data-revelar="desfoque">{t.titulo1} <span className="ouvimos__fim">{t.titulo2} <em className="grifo">{t.grifo}</em></span></h2>
+          <h2 id="depoimento-titulo" data-revelar="desfoque">{t.titulo} <em className="grifo">{t.grifo}</em></h2>
         </div>
 
         <div className="jornada" aria-hidden="true" data-revelar=""><span>{t.legenda.antes}</span><i /><span>{t.legenda.depois}</span></div>

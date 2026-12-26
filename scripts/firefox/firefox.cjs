@@ -375,6 +375,60 @@ async function medirPagina(navegador, site, idioma, janela) {
     else conferir(tres && (mesmaLinha || empilhados) && planos.cartoes.every((c) => c.largura <= base.largura), onde, `os três planos cabem na janela (${mesmaLinha ? 'lado a lado' : 'um embaixo do outro'})`, planos.cartoes);
     conferir(planos.botoes.length === 3 && ['start', 'core', 'max'].every((p, i) => planos.botoes[i] === CHECKOUT + p), onde, 'os três botões levam ao checkout do Aura (start, core, max)', planos.botoes);
 
+    // 6. As fileiras do celular (até 640 px, celular/celular.css): cada lista desliza de
+    // lado, tem uma aba ou um ponto por cartão (interface/celular.js), e a marca
+    // acompanha quando a lista vai até o último cartão. E a foto do financeiro cobre
+    // a janela dela: a medida da foto usa cqh e cqw, que os navegadores ganharam em 2023.
+    // A fileira dos planos tem a altura do plano da vez (max-height com variável e
+    // overflow: clip no cartão, com a medida feita pelo interface/celular.js): em cada
+    // parada o cartão não pode cortar o próprio pé nem ficar com pé vazio
+    if (janela.largura <= 640) {
+      const fileiras = await pagina.evaluate(async () => {
+        const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const achadas = [];
+        for (const seletor of ['.frentes', '.pares', '.depoimentos', '.planos__lista']) {
+          const lista = document.querySelector(seletor);
+          if (!lista) { achadas.push({ lista: seletor, cartoes: 0 }); continue; }
+          const cartoes = [...lista.children];
+          const antes = lista.previousElementSibling;
+          const depois = lista.nextElementSibling;
+          const abas = antes && antes.classList.contains('abas') ? [...antes.children] : [];
+          const pontos = depois && depois.classList.contains('pontos') ? [...depois.children] : [];
+          const marcado = () => (abas.length ? abas.findIndex((b) => b.getAttribute('aria-current') === 'true') : pontos.findIndex((p) => p.classList.contains('ativo')));
+          const desliza = /auto|scroll/.test(getComputedStyle(lista).overflowX) && lista.scrollWidth > lista.clientWidth + 1;
+          const ultimo = cartoes.length - 1;
+          lista.scrollIntoView({ block: 'center', behavior: 'instant' });
+          lista.scrollTo({ left: cartoes[ultimo].getBoundingClientRect().left - cartoes[0].getBoundingClientRect().left, behavior: 'instant' });
+          await espera(700);
+          const q = cartoes[ultimo].getBoundingClientRect();
+          achadas.push({ lista: seletor, cartoes: cartoes.length, marcas: abas.length || pontos.length, desliza, marcadoNoUltimo: marcado() + 1, inteiro: q.left >= -1 && q.right <= innerWidth + 1 });
+        }
+        const planos = [];
+        const dosPlanos = document.querySelector('.planos__lista');
+        const px = (v) => parseFloat(v) || 0;
+        for (const cartao of dosPlanos ? [...dosPlanos.children] : []) {
+          dosPlanos.scrollTo({ left: cartao.getBoundingClientRect().left - dosPlanos.children[0].getBoundingClientRect().left, behavior: 'instant' });
+          await espera(600);
+          const caixa = cartao.getBoundingClientRect();
+          const ultimo = [...cartao.children].reverse().find((f) => !/absolute|fixed/.test(getComputedStyle(f).position));
+          const cs = getComputedStyle(cartao);
+          const fim = ultimo ? ultimo.getBoundingClientRect().bottom + px(getComputedStyle(ultimo).marginBottom) + px(cs.paddingBottom) + px(cs.borderBottomWidth) : caixa.bottom;
+          // pe: quanto a caixa passa do fim do conteúdo (negativo: o conteúdo passa da caixa)
+          planos.push({ altura: Math.round(caixa.height), pe: Math.round(caixa.bottom - fim) });
+        }
+        const tela = document.querySelector('.frente .tela');
+        const foto = tela && tela.querySelector('img');
+        const t = tela ? tela.getBoundingClientRect() : null;
+        const f = foto ? foto.getBoundingClientRect() : null;
+        const cobre = !!t && !!f && f.left <= t.left + 0.5 && f.top <= t.top + 0.5 && f.right >= t.right - 0.5 && f.bottom >= t.bottom - 0.5;
+        return { achadas, planos, cobre, janela: t ? [Math.round(t.width), Math.round(t.height)] : null, foto: f ? [Math.round(f.width), Math.round(f.height)] : null };
+      });
+      const certas = fileiras.achadas.length === 4 && fileiras.achadas.every((f) => f.desliza && f.cartoes > 1 && f.marcas === f.cartoes && f.marcadoNoUltimo === f.cartoes && f.inteiro);
+      conferir(certas, onde, 'as quatro fileiras do celular deslizam de lado, com uma aba ou um ponto por cartão, e a marca acompanha até o último', fileiras.achadas);
+      conferir(fileiras.planos.length === 3 && fileiras.planos.every((p) => p.pe >= -2 && p.pe <= 3), onde, 'a fileira dos planos tem a altura do plano da vez: nenhum cartão com o pé cortado nem vazio', fileiras.planos);
+      conferir(fileiras.cobre, onde, 'a foto do financeiro cobre a janela dela', { janela: fileiras.janela, foto: fileiras.foto });
+    }
+
     conferir(erros.length === 0, onde, 'nenhum erro de JavaScript e nenhum arquivo que não carregou', erros);
   } catch (e) {
     conferir(false, onde, 'a rodada chegou ao fim', e.message);
@@ -444,7 +498,7 @@ async function fotografar(navegador, site, idioma, janela) {
       n++;
       await foto(pagina, `${idioma.sigla}-${janela.largura}-${String(n).padStart(2, '0')}.png`);
     }
-    // A conta em repouso (diária de R$ 500), de perto e no dobro do tamanho: o
+    // A conta em repouso (diária de R$ 1.000), de perto e no dobro do tamanho: o
     // controle deslizante e os riscos da régua das barras
     try {
       await pagina.setViewport({ width: janela.largura, height: janela.altura, deviceScaleFactor: 2 });

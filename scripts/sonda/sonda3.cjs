@@ -1,6 +1,5 @@
 // Sonda da Homio Stay: dúvidas pontuais de movimento e de janela.
 //   entrada    a entrada do topo, quadro a quadro: título, texto e o mapa de reservas
-//   contagem   o "+40" e o "48 h" das Reservas diretas contando do zero: quadros no meio e o valor do fim
 //   larguras   a janela encolhe de 1920 a 280 px de 20 em 20, sem recarregar: em que
 //              largura a página transborda, e onde algum tamanho dá um salto (tranco)
 //   voltar     sai para outra página e volta pelo navegador: a leitura continua no lugar?
@@ -9,7 +8,7 @@
 // Como rodar (de qualquer pasta; precisa do Chrome e de `npm install --prefix scripts/sonda`):
 //   node scripts/sonda/sonda3.cjs                      todos os casos
 //   node scripts/sonda/sonda3.cjs larguras             só um
-//   node scripts/sonda/sonda3.cjs entrada,contagem     alguns
+//   node scripts/sonda/sonda3.cjs entrada,larguras     alguns
 //   node scripts/sonda/sonda3.cjs larguras --pasta C:/Temp/copia   outra cópia da página
 // Fotos e medidas em <projeto>/.tmp/sonda3/. O caso "larguras" sai com código 1 se
 // achar transbordo ou texto cortado em alguma largura.
@@ -53,31 +52,6 @@ const CASOS = {
     await page.close();
   },
 
-  async contagem(browser) {
-    const page = await browser.newPage();
-    await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
-    await page.goto(URL, { waitUntil: 'load' }); await esperarPronto(page); await dormir(1200);
-    // Os números contam uma vez só por carga: a medida começa no instante em que eles entram na tela
-    const achou = await page.evaluate(() => {
-      const c = document.querySelector('[data-contar]');
-      if (!c) return false;
-      scrollTo({ top: c.getBoundingClientRect().top + scrollY - 420, behavior: 'instant' });
-      return true;
-    });
-    if (!achou) { log('contagem: a página não tem número com data-contar'); await page.close(); return; }
-    const t1 = Date.now();
-    const lidos = [];
-    for (const t of [250, 700, 1200, 1800, 3200]) {
-      await dormir(Math.max(0, t - (Date.now() - t1)));
-      lidos.push(`${t} ms: ` + await page.evaluate(() => [...document.querySelectorAll('[data-contar]')].map((e) => e.textContent.trim()).join(' / ')));
-      await page.screenshot({ path: path.join(SAIDA, `contagem-${String(t).padStart(4, '0')}ms.png`), captureBeyondViewport: false });
-    }
-    log('contagem:\n   ' + lidos.join('\n   '));
-    const larguras = await page.evaluate(() => [...document.querySelectorAll('.dif__numero')].map((d) => `${d.textContent.trim()}: ${Math.round(d.scrollWidth)} em ${Math.round(d.clientWidth)} px`));
-    log('contagem: largura do número no fim -> ' + larguras.join('; '));
-    await page.close();
-  },
-
   // A janela muda de tamanho sem recarregar, como quem arrasta a borda
   async larguras(browser) {
     const page = await browser.newPage();
@@ -97,13 +71,49 @@ const CASOS = {
         const raiz = document.documentElement;
         const px = (s, p) => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e)[p]) : 0; };
         const nome = (el) => `${el.tagName.toLowerCase()}.${String(el.className.baseVal === undefined ? el.className : el.className.baseVal).split(' ')[0]}`;
-        // Quantos filhos ficam lado a lado: conta as posições diferentes da borda esquerda.
-        // Serve para grade, flex e coluna, sem depender de como o CSS foi escrito
+        // Quantos filhos ficam lado a lado: conta as faixas, da esquerda para a direita,
+        // que eles ocupam sem pisar uma na outra. Serve para grade, flex e coluna, sem
+        // depender de como o CSS foi escrito. Contar só a borda esquerda dava coluna a
+        // mais na arte do tablet (celular/celular.css), em que um depoimento recua para um
+        // lado e o seguinte para o outro, e os dois continuam um embaixo do outro.
+        // Um filho que vai de ponta a ponta por cima dos outros é uma linha, e não uma
+        // coluna: fica fora da conta quando sobram pelo menos dois. É o caso da linha do
+        // número em cada frente da plataforma, no tablet, com o texto e o desenho lado a
+        // lado embaixo dela, e dos dois cartões largos de reservas diretas, no celular.
+        // (O scripts/conferir/roteiro.js faz a mesma conta.)
         const colunas = (s) => {
           const pai = document.querySelector(s);
           if (!pai) return 0;
-          const filhos = [...pai.children].filter((f) => f.getClientRects().length);
-          return new Set(filhos.map((f) => Math.round(f.getBoundingClientRect().left))).size;
+          const todas = [...pai.children].filter((f) => f.getClientRects().length).map((f) => f.getBoundingClientRect()).filter((q) => q.width)
+            .map((q) => [q.left, q.right]);
+          const comeco = Math.min(...todas.map((f) => f[0]));
+          const termino = Math.max(...todas.map((f) => f[1]));
+          const semLinha = todas.filter(([esquerda, direita]) => !(esquerda <= comeco + 1 && direita >= termino - 1));
+          const faixas = (semLinha.length >= 2 ? semLinha : todas).sort((a, b) => a[0] - b[0]);
+          let quantas = 0;
+          let fim = -Infinity;
+          for (const [esquerda, direita] of faixas) {
+            if (esquerda >= fim - 1) quantas++;
+            fim = Math.max(fim, direita);
+          }
+          return quantas;
+        };
+        // As listas que deslizam de lado por conta própria (no celular, até 640 px: as
+        // frentes da plataforma, as situações do problema, os depoimentos, os planos e
+        // a linha das abas; celular/celular.css). O cartão que está para fora da tela,
+        // e o que há dentro dele, espera o gesto: não caiu da página. Só vale enquanto
+        // a lista desliza de fato, ela mesma cabe na janela e o elemento não sai do
+        // próprio cartão (texto que vaza do cartão continua contando)
+        const naFileira = (el) => {
+          for (let cartao = el, lista = el.parentElement; lista && lista !== document.body; cartao = lista, lista = lista.parentElement) {
+            if (!/auto|scroll/.test(getComputedStyle(lista).overflowX)) continue;
+            const q = lista.getBoundingClientRect();
+            if (q.left < -1 || q.right > raiz.clientWidth + 1) return false;
+            const c = cartao.getBoundingClientRect();
+            const r = el.getBoundingClientRect();
+            return r.left >= c.left - 1 && r.right <= c.right + 1;
+          }
+          return false;
         };
         const fora = [];
         for (const el of document.querySelectorAll('body *')) {
@@ -114,6 +124,7 @@ const CASOS = {
           if (el.closest('.hero__fundo, .visualmente-oculto, .mapa, .fundo-brilho, .ficha, .fichas, svg, [aria-hidden="true"]')) continue;
           const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
           if (r.right > raiz.clientWidth + 1 || r.left < -1) {
+            if (naFileira(el)) continue;
             // Imagem ou enfeite maior que a moldura dele, e a moldura cabe na janela (a
             // captura de tela recortada dentro de .tela): é recorte de propósito. Texto
             // recortado continua contando: letra cortada é defeito
@@ -137,7 +148,7 @@ const CASOS = {
         const janela = document.querySelector('.fichas-janela');
         return {
           largura, transborda: raiz.scrollWidth > raiz.clientWidth, fora: [...new Set(fora)].slice(0, 6), cortado: [...new Set(cortado)].slice(0, 6),
-          titulo: px('.titulo', 'fontSize'), h2: px('.secao h2', 'fontSize'), numero: px('.dif__numero', 'fontSize'), preco: px('.plano__valor', 'fontSize'),
+          titulo: px('.titulo', 'fontSize'), h2: px('.secao h2', 'fontSize'), preco: px('.plano__valor', 'fontSize'),
           hero: hero ? Math.round(hero.getBoundingClientRect().height) : 0,
           // fichas inteiras à vista, por tela
           fichas: ficha && janela ? Math.max(1, Math.floor((janela.clientWidth + 2) / (ficha.getBoundingClientRect().width || 1))) : 0,
@@ -153,7 +164,7 @@ const CASOS = {
     const saltos = [];
     for (let i = 1; i < medidas.length; i++) {
       const a = medidas[i - 1], b = medidas[i];
-      for (const [nome, limite] of [['titulo', 4], ['h2', 2.5], ['numero', 6], ['preco', 4]]) {
+      for (const [nome, limite] of [['titulo', 4], ['h2', 2.5], ['preco', 4]]) {
         if (Math.abs(a[nome] - b[nome]) > limite) saltos.push(`${nome}: ${a[nome].toFixed(1)} px em ${a.largura} -> ${b[nome].toFixed(1)} px em ${b.largura}`);
       }
     }

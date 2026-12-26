@@ -41,6 +41,9 @@ Mais recente primeiro:
 | Noite | "commita no github pra noix" e, mais tarde, "você comita lá no GitHub com o nome de último commit de 24/12" | A ferramenta de medição gravada na `main` (commit `1423fcd`) e, num segundo commit, com o nome pedido ("Último commit de 24/12"), os retoques dela, a rodada de tela em tela e os documentos. Só `scripts/` e documentos: a página publicada não mudou |
 | Noite | Olhar a página inteira, de tela em tela, e tirar a dúvida da última foto do WebKit | O modo `--telas` e 276 fotos lidas uma a uma: nenhum defeito no computador, e um leve no WebKit como celular, o preço "R$ 97" partido em duas linhas. E um achado: no WebKit a rolagem recua sozinha alguns pixels quando um bloco entra na tela, e no Firefox também, em passos menores. A prova virou ferramenta, `node scripts/navegadores/roda.cjs` |
 | Noite | Abrir a página da Vercel em nove navegadores, com o modelo de celular e o marcador de quadros por segundo, e ver se as animações e as integrações rodam certo | Uma ferramenta que faz isso por automação (`scripts/navegadores/`). Nove navegadores, quatro aparelhos em cada um: nenhuma conferência falhou. Os do Chromium rolam a 59 ou 60 quadros por segundo, e o Firefox, com a janela aberta, também. As 24 saídas da página responderam (`decisoes/navegadores.md`) |
+| Tarde | Controle da diária | Começa em R$ 1.000 e vai até R$ 4.000. O botão desliza e volta para mostrar que se mexe. Feito depois do commit |
+| Tarde | Encurtar o título do problema | Ficou "Gerir no improviso cansa.", a pedido. Feito depois do commit |
+| Tarde | Animar os seis cartões de Reservas diretas | Uma cena por cartão, sempre em movimento, em voltas de 2,4 a 6,8 s, já com os ajustes pedidos depois da primeira versão, no lugar do "+40", do "48 h" e dos ícones. 60 quadros por segundo (`decisoes/movimento.md`). Feito depois do commit |
 | Tarde | Gravar esta versão no GitHub | Commit na `main`. A bateria completa de conferências ainda estava rodando na hora |
 | Tarde | A troca dos canais do calendário estava seca | Um canal se apaga enquanto o outro acende, com nomes e cartões. Na legenda, o destaque desliza de um canal ao outro e volta ao primeiro. Volta de 3,9 s, de 59 a 60 quadros por segundo (`decisoes/movimento.md`) |
 | Tarde | Tirar o losango e a bolinha dos tópicos e subtópicos, com letra maior | Os nomes dos tópicos cresceram, na Montserrat, colados no título, que também cresceu (`decisoes/tipografia.md`) |
@@ -125,7 +128,7 @@ textos novos, com o inglês), `scripts/conferir/roteiro.js`,
 O roteiro completo está no `ENTREGA.md`, seção 4. O que mudou neste dia, pelo
 Live Server:
 
-- **Problema e solução:** rolar até "Gerir uma hospedagem no improviso cansa".
+- **Problema e solução:** rolar até "Gerir no improviso cansa".
   Cada par chega com o número, a situação à esquerda e, logo depois, o cartão da
   solução à direita. São cinco.
 - **Depoimentos:** logo abaixo do fecho, os três lado a lado.

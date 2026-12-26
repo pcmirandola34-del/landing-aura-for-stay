@@ -97,6 +97,17 @@ o que está à vista terminar de entrar, conta de novo com a tela parada e
 fotografa. Antes de cada foto lê a rolagem e, se a página não está onde foi
 posta, anota a parada.
 
+Desde 25/12/2026, antes de contar as entradas da página, as duas rodadas
+deslizam cada fileira que desliza de lado até os blocos que esperam o gesto
+nela: eles ficam para fora da tela, à direita, e descer a página não os traz. O
+relatório diz quantos foram buscados assim. Na primeira arte do celular, da
+tarde de 25/12/2026, eram quatro dos seis cartões das Reservas diretas. Na arte
+refeita à noite, os seis cartões ficam numa grade, e as fileiras são outras
+quatro: as frentes da Plataforma, as situações do problema, os depoimentos e os
+planos ([decisão](celular.md)). Com elas, a conta de "à vista" passou a valer
+pela área do elemento na tela, contando a largura: a ponta do cartão seguinte,
+que aparece na borda, não conta como vista.
+
 A roda do mouse tem ferramenta própria, `node scripts/navegadores/roda.cjs`:
 desce a página girando a roda, no tamanho de computador, e conta os passos para
 trás que ninguém pediu. O porquê dela está em "A rolagem que recua sozinha",
@@ -170,7 +181,11 @@ Os porquês, vistos em 24/12/2026:
   elemento ainda fora da tela não pesa e não é falha: a ferramenta anota, porque
   quem estava olhando não viu. Foi assim que apareceu a dica da seta do carrossel
   no celular. A anotação depende de onde a rolagem parou: não aparecer não quer
-  dizer que o movimento sempre toca à vista.
+  dizer que o movimento sempre toca à vista. A ferramenta mede pelo bloco, e para
+  isso guarda uma cópia da lista de blocos do descanso (`m.BLOCOS`, em
+  `scripts/navegadores/roteiro.cjs`). Em 25/12/2026 a lista ganhou o desenho de
+  cada cartão das Reservas diretas (`.dif__sinal`), e a cópia também: mudou uma,
+  mudar a outra.
 
 ## A rolagem que recua sozinha
 

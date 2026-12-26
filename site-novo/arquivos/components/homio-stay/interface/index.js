@@ -9,13 +9,14 @@ import rolagem from './rolagem.js';
 import cena from './cena.js';
 import mapa from './mapa.js';
 import conta from './conta.js';
+import celular from './celular.js';
 import adaptacao from './adaptacao.js';
 import vitrine from './vitrine.js';
 import descanso from './descanso.js';
 import duvidas from './duvidas.js';
 import revelar from './revelar.js';
 
-const PARTES = [fisica, rolagem, cena, mapa, conta, adaptacao, vitrine, descanso, duvidas, revelar];
+const PARTES = [fisica, rolagem, cena, mapa, conta, celular, adaptacao, vitrine, descanso, duvidas, revelar];
 
 /**
  * Liga tudo dentro da landing.

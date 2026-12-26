@@ -10,7 +10,8 @@ repositório do site.
 
 O pacote foi provado em 23/12/2026 numa cópia descartável do site (um clone da
 `main`, fora de qualquer repositório nosso, com o envio desligado): ver "O que
-foi provado e como", mais abaixo.
+foi provado e como", mais abaixo. Desde 25/12/2026 ele leva a arte do celular e
+do tablet, e com ela ainda não foi provado: ver "Antes de ir ao ar".
 
 A rota `/stones` é de outra landing, a Homio Stones, que tem o pacote dela em
 outro repositório. As duas convivem: pastas, classes e rotas com nomes diferentes.
@@ -52,8 +53,8 @@ O instalador:
 |---|---|
 | `pages/HomioStayPage.tsx` | a página: o estilo, os blocos na ordem e o que liga o movimento |
 | `components/homio-stay/*.tsx` | um arquivo por bloco: `Topo`, `Plataforma`, `Reservas`, `Depoimento`, `ParaQuem`, `Ferramentas`, `Planos`, `Duvidas`, `Agendar` e `VoltarAoTopo` |
-| `components/homio-stay/estilo.css` | o estilo da landing |
-| `components/homio-stay/interface/` | o movimento da página: um arquivo por comportamento e o `index.js`, que liga e desliga todos |
+| `components/homio-stay/estilo.css` | o estilo da landing, numa folha só: as cores, o layout, o sistema de interface e, desde 25/12/2026, a arte do celular e do tablet, que vale em tela de até 960 px de largura |
+| `components/homio-stay/interface/` | o movimento da página: um arquivo por comportamento e o `index.js`, que liga e desliga todos. Desde 25/12/2026 um deles, o `celular.js`, cria elementos, só no celular: as abas e os pontos das listas que deslizam de lado e o atalho de agendar |
 | `i18n/homioStay.ts` | os textos em português e inglês |
 | `public/homio-stay/cormorant-garamond-italico.woff2` | a letra do grifo dos títulos (Cormorant Garamond itálica) |
 | `public/homio-stay/OFL-cormorant-garamond.txt` | a licença da letra, que tem de ir junto com ela |
@@ -79,14 +80,38 @@ de cada versão que o instalador já levou a um site, e entra no git junto.
   terceiros, e a página a pede logo ao abrir, para o título não trocar de letra
   na frente do visitante.
 - O movimento liga ao entrar na página e desliga ao sair dela.
+- **No celular, em tela de até 640 px de largura,** quatro listas deslizam de
+  lado, um cartão por vez: as frentes da plataforma, as situações do problema,
+  os depoimentos e os planos. Quando o movimento liga, a landing cria três peças
+  que não vêm no HTML pronto: as abas, os pontos que mostram em que cartão se
+  está e um atalho "Agendar demonstração", que flutua no pé da tela, preso a
+  ela como o botão de voltar ao topo. A lista dos planos tem a altura do plano
+  que está na tela, e não a do maior: o mesmo arquivo mede cada plano e escreve
+  a altura numa variável de CSS da lista (`--altura-da-vez`), que acompanha o
+  dedo entre um plano e o vizinho. Tudo isso sai quando a tela deixa de ser a do
+  celular e quando se troca de página. Sem JavaScript as listas deslizam com a
+  barra de rolagem do navegador, e os três planos ficam com a altura do maior.
+  **Nada disto foi visto dentro do site:** ver "Antes de ir ao ar".
 - Sem JavaScript, ou com "reduzir movimento" ligado, o texto todo aparece. A
-  conta da comissão se lê inteira, com a diária de R$ 500.
+  conta da comissão se lê inteira, com a diária de R$ 1.000.
 
 ## Antes de ir ao ar
 
 - **Provar de novo se a página mudar.** A prova de 23/12/2026 vale para o pacote
   daquele dia. Mudou a página avulsa: gerar, instalar numa cópia do site, montar
   e rodar `node scripts/site-novo/provar.cjs <pasta da cópia>` de novo.
+- **A página mudou em 25/12/2026, e o pacote não foi provado desde então.** A
+  página avulsa ganhou a arte do celular e do tablet (`celular/celular.css`),
+  que entra no `estilo.css`, e um arquivo de movimento a mais, o
+  `interface/celular.js`, que no celular cria as abas, os pontos e o atalho de
+  agendar ([decisão](../decisoes/celular.md)). O pacote foi gerado com os dois,
+  e passou a ter 32 arquivos. As provas de 23/12/2026 e de 24/12/2026, descritas
+  abaixo, são de antes disso. A ferramenta da prova foi adaptada num ponto às
+  listas que deslizam no celular, e o resto nunca foi visto rodando. O que olhar
+  de perto, quando ela rodar: as medidas em 390 e em 320 px, os cartões que
+  esperam o gesto fora da tela, a altura da lista dos planos, que depende de uma
+  medida feita depois de a letra do site chegar, e o atalho com o menu do site
+  aberto ([TAREFAS.md](../TAREFAS.md), item 2.8).
 - **Ver no ramo de verdade.** A prova foi numa cópia da `main` daquele dia. No
   ramo, rodar `npm run build` e `npm run acessibilidade` e abrir `/stay` e
   `/en/stay` na prévia da Vercel, num celular de verdade.
@@ -124,7 +149,9 @@ Numa cópia descartável do site (clone da `main`, commit `04d037c`, com
 
 - **Gerar.** `node scripts/site-novo/gerar.cjs` não apontou nenhum texto, e
   `--conferir` disse "Pacote em dia (31 arquivos)". A fonte é o `index.html`,
-  o `tema/tema.css`, o `css/style.css` e o `interface/`. Eram 29 arquivos até a
+  o `tema/tema.css`, o `css/style.css` e o `interface/` (desde 25/12/2026,
+  também o `celular/celular.css`, que é posterior a esta prova, como o
+  `interface/celular.js`, o arquivo de número 32). Eram 29 arquivos até a
   noite de 23/12/2026, quando entraram os dois da tela do financeiro em inglês;
   a prova inteira foi repetida com eles (tipos, build, acessibilidade e as 143
   conferências), e a `/en/stay` montada pede a tela em inglês.
@@ -223,6 +250,8 @@ mesma cópia descartável do site.
 
 ### O que não foi provado
 
+- O pacote com a arte do celular e do tablet, de 25/12/2026: foi gerado, e não
+  foi instalado nem provado numa cópia do site.
 - Nenhum aparelho de verdade e nenhum outro navegador: só o Chrome do computador,
   sem janela, imitando o celular. Safari e Firefox não foram abertos.
 - A publicação: nada passou pela Vercel (prévia, cache, compressão, cabeçalhos).
@@ -240,7 +269,7 @@ mesma cópia descartável do site.
 A landing pode mudar na página avulsa ou direto no ramo do site.
 
 - **Mudou na página avulsa** (`index.html`, `css/style.css`, `tema/`,
-  `interface/`): no repositório dela, rode
+  `interface/`, `celular/`): no repositório dela, rode
   `node scripts/site-novo/gerar.cjs` e instale de novo. Se um texto mudou, o
   gerador para e diz qual: acerte em `scripts/site-novo/textos.cjs`, nos dois
   idiomas. `node scripts/site-novo/gerar.cjs --conferir` diz se o pacote está em

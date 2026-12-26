@@ -10,7 +10,7 @@ const FECHA = '})();\n';
 
 // Lá as folhas de estilo são uma só, e o chegada.js não existe (é da página
 // avulsa): os comentários acompanham, para não citar arquivo que ninguém acha.
-const FOLHA = /(css|tema|interface)\/[\w.-]+\.css/;
+const FOLHA = /(css|tema|interface|celular)\/[\w.-]+\.css/;
 const COMENTARIOS = [
   [/ \(Recarregar\n\/\/ e voltar pelo navegador são com o chegada\.js\.\)/, ''],
   [/ver \.pronto em\n\/\/ css\/[\w.-]+\.css e o chegada\.js\./, 'ver estilo.css.'],

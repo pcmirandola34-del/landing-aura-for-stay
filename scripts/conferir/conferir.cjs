@@ -128,7 +128,6 @@ function comPrazo(promessa, oQue) {
     await foto('cabecalho');
     await conferir('Plataforma', onde, 'plataforma');
     await foto('plataforma');
-    await conferir('Números que contam', onde, 'numeros');
     await conferir('Conta da comissão', onde, 'conta', semConta);
     await foto('conta');
     await conferir('Reservas diretas', onde, 'reservas');
@@ -214,7 +213,6 @@ function comPrazo(promessa, oQue) {
     await foto('celular-topo');
     await conferir('Plataforma', onde, 'plataforma');
     await foto('celular-plataforma');
-    await conferir('Números que contam', onde, 'numeros');
     await conferir('Conta da comissão', onde, 'conta', semConta);
     await foto('celular-conta');
     await conferir('Reservas diretas', onde, 'reservas');

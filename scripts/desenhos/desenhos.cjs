@@ -82,7 +82,9 @@ function emIngles(svg) {
   });
 }
 
-// As folhas de estilo da página, na ordem em que o index.html as liga
+// As folhas de estilo de que os desenhos precisam, na ordem em que o index.html as
+// liga. A do celular e do tablet (celular/celular.css) fica de fora: ela arruma os
+// blocos da página em tela estreita e não mexe no desenho de nenhuma ficha
 const FOLHAS = ['tema/tema.css', 'css/style.css', 'interface/interface.css'];
 
 function paginaDaGaleria(largura, quais, soDesenhos) {

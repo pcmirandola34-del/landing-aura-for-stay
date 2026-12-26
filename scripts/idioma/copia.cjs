@@ -19,7 +19,7 @@ const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const COPIA = path.join(os.tmpdir(), 'homio-stay-ingles');
-const PASTAS = ['assets', 'css', 'tema', 'interface', 'cabecalho-homio'];
+const PASTAS = ['assets', 'css', 'tema', 'interface', 'celular', 'cabecalho-homio'];
 
 const origem = path.join(RAIZ, 'en', 'index.html');
 if (!fs.existsSync(origem)) { console.error('en/index.html não existe. Rodar antes: node scripts/idioma/ingles.cjs'); process.exit(1); }

@@ -35,7 +35,7 @@ const { PROJETO } = require('../chrome.cjs');
 
 const COPIAS = path.join(os.tmpdir(), 'homio-stay-plantados');
 // O que a página precisa para abrir: é isto que vai para a cópia (a mesma lista do scripts/conferir/plantados.cjs)
-const DA_PAGINA = ['index.html', '404.html', 'en', 'css', 'tema', 'interface', 'assets', 'cabecalho-homio'];
+const DA_PAGINA = ['index.html', '404.html', 'en', 'css', 'tema', 'interface', 'celular', 'assets', 'cabecalho-homio'];
 const RECUO = 40;      // px que o defeito sobe
 const DEMORA = 2000;   // ms depois da última rolagem: a página já parou, e as duas ferramentas ainda estão olhando
 

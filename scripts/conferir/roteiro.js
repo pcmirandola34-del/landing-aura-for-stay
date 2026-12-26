@@ -39,10 +39,10 @@
     // Channel manager: módulo adicional por mês, só nos planos Core e Max
     channelManager: { preco: 'R$ 97', planos: ['Core', 'Max'] },
     // A conta da comissão como vem escrita no HTML (sem JavaScript é o que se lê):
-    // diária de R$ 500, 15% para a OTA
-    conta: { diaria: 'R$ 500', voce: 'R$ 425', ota: 'R$ 75', direta: 'R$ 500' },
-    // A conta que a conferência faz ao mexer no controle (85%, 15% e 100% de R$ 1.000)
-    contaDeProva: { valor: 1000, diaria: 'R$ 1.000', voce: 'R$ 850', ota: 'R$ 150', direta: 'R$ 1.000' },
+    // diária de R$ 1.000, 15% para a OTA
+    conta: { diaria: 'R$ 1.000', voce: 'R$ 850', ota: 'R$ 150', direta: 'R$ 1.000' },
+    // A conta que a conferência faz ao mexer no controle (85%, 15% e 100% de R$ 2.000)
+    contaDeProva: { valor: 2000, diaria: 'R$ 2.000', voce: 'R$ 1.700', ota: 'R$ 300', direta: 'R$ 2.000' },
     // Frases com número ou nome próprio, e as seções em que cada uma tem de estar
     frases: [
       ['15% de comissão', ['reservas']],
@@ -52,10 +52,8 @@
       ['mais 40 canais', ['reservas', 'duvidas']],
       ['Channex', ['reservas', 'duvidas']],
       ['R$ 97 por mês', ['reservas', 'duvidas']],
-      ['até 24 horas', ['agendar']],
     ],
     // Os números que contam do zero na faixa de reservas, como ficam no fim
-    numeros: ['+40', '48 h'],
     // Os três depoimentos publicados no site do Aura. A fala é literal, palavra por
     // palavra (cópia da seção #depoimento do index.html): eles dizem "Aura", o nome que o
     // produto tinha quando falaram
@@ -101,6 +99,8 @@
     ['"chapa"', /\bchapas?\b/i],
     ['"bundle"', /bundle/i],
     ['"Lorem"', /lorem/i],
+    // A equipe não tem prazo para responder (decisoes/dados-do-aura.md)
+    ['prazo de 24 horas', /\b24\s*(?:horas|hours)\b/i],
   ];
   const PROIBIDO_NOS_ATRIBUTOS = [
     ['travessão', /[\u2014\u2013]/],
@@ -122,12 +122,6 @@
     return erroOriginal.apply(this, a);
   };
 
-  // Os números que contam, como estão escritos no HTML (antes de qualquer contagem)
-  let numerosDoHtml = null;
-  const guardarNumeros = () => {
-    if (!numerosDoHtml) numerosDoHtml = [...document.querySelectorAll('[data-contar]')].map((n) => n.textContent.replace(/\s+/g, ' ').trim());
-  };
-  addEventListener('DOMContentLoaded', guardarNumeros);
 
   const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
   // Um quadro desenhado. Com o computador ocupado ou a aba escondida o quadro
@@ -256,7 +250,6 @@
     while (!(window.homioPronto && document.documentElement.classList.contains('pronto')) && performance.now() - t0 < 8000) {
       await esperar(50);
     }
-    guardarNumeros();
     await esperar(400);
   }
 
@@ -390,12 +383,100 @@
   // Uma dúvida: quanto da resposta está aberto, em px (a altura dela menos a da pergunta)
   const respostaAVista = (pergunta) => Math.round(pergunta.offsetHeight - pergunta.querySelector('summary').offsetHeight);
 
-  // Quantas colunas um bloco tem: em quantas posições, da esquerda para a direita, os filhos dele começam
+  // Quantas colunas um bloco tem: quantas faixas, da esquerda para a direita, os filhos
+  // dele ocupam sem pisar uma na outra. Contar só onde cada filho começa dava coluna a
+  // mais na arte do tablet (celular/celular.css), em que um depoimento recua para um
+  // lado e o seguinte para o outro, e os dois continuam um embaixo do outro.
+  // Um filho que vai de ponta a ponta por cima dos outros é uma linha, e não uma
+  // coluna: fica fora da conta quando sobram pelo menos dois. É o caso dos dois
+  // cartões largos de reservas diretas, no celular, com os outros quatro em duas
+  // colunas (a mesma conta está em scripts/sonda/sonda3.cjs)
   const colunas = (s) => {
     const el = $(s);
     if (!el) return 0;
-    return new Set([...el.children].filter(exibido).map((f) => Math.round(f.getBoundingClientRect().left))).size;
+    const todas = [...el.children].filter(exibido).map((f) => f.getBoundingClientRect()).filter((q) => q.width)
+      .map((q) => [q.left, q.right]);
+    const comeco = Math.min(...todas.map((f) => f[0]));
+    const termino = Math.max(...todas.map((f) => f[1]));
+    const semLinha = todas.filter(([esquerda, direita]) => !(esquerda <= comeco + 1 && direita >= termino - 1));
+    const faixas = (semLinha.length >= 2 ? semLinha : todas).sort((a, b) => a[0] - b[0]);
+    let quantas = 0;
+    let fim = -Infinity;
+    for (const [esquerda, direita] of faixas) {
+      if (esquerda >= fim - 1) quantas++;
+      fim = Math.max(fim, direita);
+    }
+    return quantas;
   };
+
+  // Uma lista que desliza de lado (as fileiras da arte do celular, em
+  // celular/celular.css: as frentes, as situações do problema, os depoimentos e os
+  // planos). Passa cartão por cartão, como o dedo faria, e diz o que viu:
+  //   inteiros  quantos cartões cabem inteiros na tela ao chegar
+  //   ponta     com a lista no começo, a ponta do cartão seguinte fica à vista
+  //             (é ela que avisa que há mais)
+  //   marcas    em quantas paradas a aba ou o ponto marcado era o do próprio cartão
+  //             (quem marca é o interface/celular.js); null se a lista não tem nem um
+  //             nem outro, o que na arte do celular é defeito
+  //   cortados  quantos cartões, na parada deles, têm o conteúdo passando do pé da
+  //             própria caixa. A fileira dos planos tem a altura do plano da vez
+  //             (o interface/celular.js mede cada cartão e escreve a altura): se a
+  //             medida sai menor que o cartão, ele corta o próprio pé
+  //   sobra     o maior pé vazio, em px: quanto a caixa do cartão da vez passa do
+  //             fim do conteúdo dele. Só é defeito na fileira que pede a altura da
+  //             vez (quem cobra é o item dos planos)
+  //   alturas   a altura do cartão da vez em cada parada, em px
+  // No fim a lista volta para onde estava. Se ela não desliza nesta largura, não é
+  // tocada, e a resposta vem com "desliza: false" e "ok: true"
+  async function percorrerFileira(lista) {
+    const cartoes = lista ? [...lista.children] : [];
+    const desliza = !!lista && /auto|scroll/.test(getComputedStyle(lista).overflowX) && lista.scrollWidth > lista.clientWidth + 1;
+    if (!desliza) return { desliza: false, total: cartoes.length, inteiros: cartoes.length, ponta: true, marcas: null, cortados: 0, sobra: 0, alturas: [], ok: true };
+    const tela = document.documentElement.clientWidth;
+    const de = lista.scrollLeft;
+    const antes = lista.previousElementSibling;
+    const depois = lista.nextElementSibling;
+    const abas = antes && antes.classList.contains('abas') ? [...antes.children] : [];
+    const pontos = depois && depois.classList.contains('pontos') ? [...depois.children] : [];
+    const marcado = () => (abas.length ? abas.findIndex((b) => b.getAttribute('aria-current') === 'true') : pontos.findIndex((p) => p.classList.contains('ativo')));
+    const parada = (i) => cartoes[i].getBoundingClientRect().left - cartoes[0].getBoundingClientRect().left;
+    lista.scrollIntoView({ block: 'center', behavior: 'instant' });
+    lista.scrollTo({ left: 0, behavior: 'instant' });
+    await esperar(500);
+    const segundo = cartoes[1] ? cartoes[1].getBoundingClientRect() : null;
+    const ponta = !!segundo && segundo.left < tela - 24 && segundo.right > tela;
+    // Onde acaba o conteúdo do cartão: o pé do último filho que ocupa lugar, mais o respiro e a borda de baixo
+    const px = (valor) => parseFloat(valor) || 0;
+    const fimDoConteudo = (cartao) => {
+      const ultimo = [...cartao.children].reverse().find((f) => !/absolute|fixed/.test(getComputedStyle(f).position));
+      if (!ultimo) return cartao.getBoundingClientRect().bottom;
+      const cs = getComputedStyle(cartao);
+      return ultimo.getBoundingClientRect().bottom + px(getComputedStyle(ultimo).marginBottom) + px(cs.paddingBottom) + px(cs.borderBottomWidth);
+    };
+    let inteiros = 0;
+    let marcas = abas.length || pontos.length ? 0 : null;
+    let cortados = 0;
+    let sobra = 0;
+    const alturas = [];
+    for (let i = 0; i < cartoes.length; i++) {
+      lista.scrollTo({ left: parada(i), behavior: 'instant' });
+      await esperar(450);
+      const q = cartoes[i].getBoundingClientRect();
+      if (q.left >= -1 && q.right <= tela + 1) inteiros++;
+      if (marcas !== null && marcado() === i) marcas++;
+      const fim = fimDoConteudo(cartoes[i]);
+      if (fim > q.bottom + 2) cortados++;
+      sobra = Math.max(sobra, Math.round(q.bottom - fim));
+      alturas.push(Math.round(q.height));
+    }
+    lista.scrollTo({ left: de, behavior: 'instant' });
+    await esperar(450);
+    return { desliza: true, total: cartoes.length, inteiros, ponta, marcas, cortados, sobra, alturas, ok: ponta && inteiros === cartoes.length && marcas === cartoes.length && cortados === 0 };
+  }
+  // O que a fileira diz, para o relatório (nada, se a lista não desliza)
+  const ditoDaFileira = (f, oQue) => (!f.desliza ? '' : `; ${oQue} deslizam de lado: ${f.inteiros} de ${f.total} cabem inteiros na tela ao chegar, a ponta do segundo à vista: ${simNao(f.ponta)}, ` +
+    (f.marcas === null ? 'SEM aba nem ponto para dizer onde se está' : `a aba ou o ponto acompanha em ${f.marcas} de ${f.total}`) +
+    (f.cortados ? `, ${f.cortados} COM O PÉ CORTADO (o conteúdo passa da caixa do cartão)` : ', nenhum com o pé cortado'));
 
   // Fichas do carrossel que cabem inteiras na tela
   const fichasPorTela = () => {
@@ -674,7 +755,7 @@
       const letras = mapa ? $$('*', mapa).filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && el.getClientRects().length) : [];
       const letrasApagadas = letras.filter((el) => opacidadeReal(el) < 0.4).length;
       let detalhe = `${blocos.length - apagados} de ${blocos.length} blocos do texto opacos; título em ${linhas.join(' + ')} linha(s); a entrada acabou em ${fmt(entrada.ms / 1000, 1)} s${entrada.sobraram ? ` (${entrada.sobraram} animações AINDA ANDANDO)` : ''}`;
-      let ok = blocos.length >= 5 && !apagados && !entrada.sobraram;
+      let ok = blocos.length >= 4 && !apagados && !entrada.sobraram;
       const deitado = matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
       if (vazio) {
         detalhe += '; o mapa de reservas (.mapa) ainda está vazio';
@@ -777,11 +858,14 @@
       return r(barra && anel, `cabeçalho solto, acabando em ${fmt(c.bottom, 1)} px (esperado ${alturaHeader()}): ${simNao(barra)}; botão de voltar ao topo à vista, com o anel em ${fmt(lido * 100, 0)}% lido: ${simNao(anel)}`);
     },
 
-    /* ── Plataforma: as quatro frentes aparecem, cada uma com o desenho dela ── */
+    /* ── Plataforma: as quatro frentes aparecem, cada uma com o desenho dela. No
+       celular (até 640 px) elas são cartões que deslizam de lado, com uma aba para
+       cada uma: a conferência passa pelos quatro antes de contar ── */
     async plataforma() {
       await pronto();
       const frentes = $$('.frentes > .frente');
       await lerBloco($('#plataforma'));
+      const fila = await percorrerFileira($('.frentes'));
       await assentarBloco($('#plataforma'));
       const acesas = frentes.filter((f) => f.classList.contains('visivel') && opacidadeReal(f) >= 0.99).length;
       const vazias = frentes.filter((f) => { const a = f.querySelector('.frente__arte'); return !a || !a.children.length; }).length;
@@ -790,39 +874,9 @@
       while (fotos.some((i) => !i.complete) && performance.now() - t0 < 4000) await esperar(100);
       const quebradas = fotos.filter((i) => !i.complete || !i.naturalWidth).map((i) => i.getAttribute('src'));
       const titulos = frentes.filter((f) => f.querySelector('h3') && limpo(f.querySelector('h3').textContent)).length;
-      const ok = frentes.length === 4 && acesas === 4 && titulos === 4 && !quebradas.length;
+      const ok = frentes.length === 4 && acesas === 4 && titulos === 4 && !quebradas.length && fila.ok;
       return r(ok, `${acesas} de ${frentes.length} frentes à vista (esperado 4), ${titulos} com título; ${fotos.length} imagem(ns)${quebradas.length ? ', QUEBRADA: ' + quebradas.join(', ') : ', todas carregadas'}` +
-        (vazias ? `; ${vazias} frente(s) ainda sem desenho` : '; as quatro com desenho'), ok && vazias > 0);
-    },
-
-    /* ── Os números da faixa de reservas contam do zero quando aparecem, e não antes ── */
-    async numeros() {
-      await pronto();
-      const todos = $$('[data-contar]');
-      if (!todos.length) return r(false, 'nenhum número que conta ([data-contar]) na página');
-      const numero = todos[0];
-      const final = parseInt((numerosDoHtml[0] || '').replace(/\D/g, ''), 10);
-      const cartao = numero.closest('[data-revelar]');
-      // Salto direto para logo acima do cartão: nada no caminho aparece antes da hora
-      scrollTo({ top: Math.max(0, topo(cartao) - innerHeight - 60), behavior: 'instant' });
-      await esperar(400);
-      const cedo = !!numero.dataset.contado;
-      let menor = Infinity;
-      let medindo = true;
-      (async () => {
-        while (medindo) {
-          const contando = numero.querySelector('span[aria-hidden]');
-          if (contando) menor = Math.min(menor, parseInt(contando.textContent.replace(/\D/g, ''), 10));
-          await quadro();
-        }
-      })();
-      await rolarAte(topo(cartao) - innerHeight * 0.4);
-      await esperar(3200);
-      medindo = false;
-      const lidos = todos.map((n) => limpo(n.textContent));
-      const noFim = lidos.join(' / ') === numerosDoHtml.join(' / ') && lidos.join(' / ') === DADOS_DO_AURA.numeros.join(' / ');
-      const contou = !cedo && menor < final && numero.dataset.contado === '1' && !numero.querySelector('span');
-      return r(contou && noFim, `${cedo ? 'o número JÁ TINHA CONTADO antes de aparecer; ' : ''}"${numerosDoHtml[0]}" contou a partir de ${menor === Infinity ? '(não contou)' : menor}; no fim, os números são ${lidos.join(' e ')} (esperado ${DADOS_DO_AURA.numeros.join(' e ')})`);
+        (vazias ? `; ${vazias} frente(s) ainda sem desenho` : '; as quatro com desenho') + ditoDaFileira(fila, 'as frentes'), ok && vazias > 0);
     },
 
     /* ── A conta: o controle muda a diária, e os três valores acompanham ── */
@@ -845,17 +899,19 @@
       };
       const barras = () => $$('.conta__barra', caixa).map((b) => Math.round(Math.max(b.getBoundingClientRect().width, ...$$('*', b).map((p) => p.getBoundingClientRect().right - b.getBoundingClientRect().left))));
       const barrasAntes = barras();
+      const convidava = !caixa.classList.contains('conta--tocada');
       mexer(D.contaDeProva.valor);
       const depois = await assentar(lerConta);
       const certo = contaIgual(depois, D.contaDeProva);
       const barrasDepois = barras();
       const valorDito = faixa.getAttribute('aria-valuetext');
-      mexer(500);
+      mexer(1000);
       const volta = await assentar(lerConta);
       const voltou = contaIgual(volta, D.conta);
-      const ok = padrao && certo && voltou;
+      const parou = caixa.classList.contains('conta--tocada');
+      const ok = padrao && certo && voltou && convidava && parou;
       return r(ok, `ao chegar: ${contaEscrita(antes)}${padrao ? '' : ' (ERRADO)'}; com o controle em ${D.contaDeProva.valor}: ${contaEscrita(depois)}${certo ? '' : ` (ERRADO: esperado ${contaEscrita(D.contaDeProva)})`}; ` +
-        `barras de ${barrasAntes.join(' e ')} px foram a ${barrasDepois.join(' e ')} px; o controle diz "${valorDito || '(sem aria-valuetext)'}"; de volta a 500: ${contaEscrita(volta)}${voltou ? '' : ' (ERRADO)'}`);
+        `barras de ${barrasAntes.join(' e ')} px foram a ${barrasDepois.join(' e ')} px; o controle diz "${valorDito || '(sem aria-valuetext)'}"; de volta a 1000: ${contaEscrita(volta)}${voltou ? '' : ' (ERRADO)'}; o balanço do botão ${convidava && parou ? 'parou no primeiro uso' : 'NÃO parou no primeiro uso, ou já chegou parado'}`);
     },
 
     /* ── Reservas diretas: a extranet e os seis cartões, cada um com o sinal dele ── */
@@ -864,21 +920,39 @@
       await lerBloco($('#reservas'));
       await assentarBloco($('#reservas'));
       const cartoes = $$('#reservas .difs--grade .dif');
+      // No celular (até 640 px de largura) os seis ficam numa grade de duas colunas, todos
+      // à vista (celular/celular.css). Se um dia voltarem a deslizar de lado, como em
+      // 25/12/2026 de manhã, a conferência passa por eles antes de contar
+      const fila = await percorrerFileira($('#reservas .difs--grade'));
       const acesos = cartoes.filter((c) => c.classList.contains('visivel') && opacidadeReal(c) >= 0.99).length;
-      const semSinal = cartoes.filter((c) => { const s = c.querySelector('.dif__sinal'); return !s || (!s.children.length && !limpo(s.textContent)); }).length;
+      const semSinal = cartoes.filter((c) => { const s = c.querySelector('.cena svg'); return !s || !s.children.length; }).length;
+      // As cenas andam com os cartões à vista e param com eles fora da tela
+      const andam = () => cartoes.filter((c) => document.getAnimations().some((a) => a.playState === 'running' && a.effect && a.effect.target && c.contains(a.effect.target) && a.effect.target.closest('.cena'))).length;
+      const aVistaAgora = () => cartoes.filter((c) => { const q = c.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight && q.right > 0 && q.left < innerWidth; }).length;
+      cartoes[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+      await esperar(1200);
+      const andando = andam();
+      const naTela = aVistaAgora();
+      scrollTo({ top: 0, behavior: 'instant' });
+      await esperar(900);
+      const longe = andam();
       const extranet = $('#reservas .extranet');
       const extranetVazia = !extranet || !extranet.children.length;
       const porLinha = colunas('#reservas .difs--grade');
-      const ok = cartoes.length === 6 && acesos === 6;
-      const falta = [semSinal ? `${semSinal} cartão(ões) ainda sem sinal` : '', extranetVazia ? 'o desenho da extranet ainda está vazio' : ''].filter(Boolean);
-      return r(ok, `${acesos} de ${cartoes.length} cartões à vista (esperado 6), ${porLinha} por linha${falta.length ? '; ' + falta.join('; ') : '; todos com sinal, e a extranet com desenho'}`, ok && falta.length > 0);
+      const ok = cartoes.length === 6 && acesos === 6 && !semSinal && andando >= naTela && naTela > 0 && !longe && fila.ok;
+      const falta = [semSinal ? `${semSinal} cartão(ões) sem cena` : '', extranetVazia ? 'o desenho da extranet ainda está vazio' : ''].filter(Boolean);
+      return r(ok, `${acesos} de ${cartoes.length} cartões à vista (esperado 6), ${porLinha} por linha; com ${naTela} na tela, ${andando} cenas andando, e ${longe} com a seção longe${ditoDaFileira(fila, 'os cartões')}${falta.length ? '; ' + falta.join('; ') : '; todos com cena, e a extranet com desenho'}`, ok && falta.length > 0);
     },
 
     /* ── O problema e a solução: cinco pares (a situação e a ferramenta que a resolve),
-       um por linha, o fecho e os três depoimentos, tudo à vista ── */
+       um por linha, o fecho e os três depoimentos, tudo à vista. No celular (até
+       640 px) os pares e os depoimentos são cartões que deslizam de lado, com pontos:
+       a conferência passa por todos antes de contar ── */
     async depoimento() {
       await pronto();
       await lerBloco($('#depoimento'));
+      const filaPares = await percorrerFileira($('#depoimento .pares'));
+      const filaFalas = await percorrerFileira($('#depoimento .depoimentos'));
       await assentarBloco($('#depoimento'));
       const pares = $$('#depoimento .pares .par');
       const partes = pares.map((p) => ({ dor: p.querySelector('.par__dor'), saida: p.querySelector('.par__saida') }));
@@ -902,8 +976,11 @@
       const fechoOk = !!fecho && opacidadeReal(fecho) >= 0.99;
       const porLinha = colunas('#depoimento .depoimentos');
       const esperadas = innerWidth > 960 ? 3 : 1;
-      const ok = pares.length === 5 && completos === 5 && naOrdem === 5 && fechoOk && caixas.length === 3 && aVista(caixas) === 3 && porLinha === esperadas;
-      return r(ok, `${completos} de ${pares.length} pares completos e à vista (esperado 5), ${naOrdem} com a situação ${aoLado ? 'ao lado' : 'em cima'} da solução; o fecho à vista: ${simNao(fechoOk)}; ${aVista(caixas)} de ${caixas.length} depoimentos à vista (esperado 3), ${porLinha} por linha (esperado ${esperadas})`);
+      // Deslizando de lado, os três ficam na mesma linha de propósito: aí vale o que a fileira diz
+      const arranjoOk = filaFalas.desliza ? filaFalas.ok : porLinha === esperadas;
+      const ok = pares.length === 5 && completos === 5 && naOrdem === 5 && fechoOk && caixas.length === 3 && aVista(caixas) === 3 && arranjoOk && filaPares.ok;
+      return r(ok, `${completos} de ${pares.length} pares completos e à vista (esperado 5), ${naOrdem} com a situação ${aoLado ? 'ao lado' : 'em cima'} da solução${ditoDaFileira(filaPares, 'os pares')}; o fecho à vista: ${simNao(fechoOk)}; ${aVista(caixas)} de ${caixas.length} depoimentos à vista (esperado 3)` +
+        (filaFalas.desliza ? ditoDaFileira(filaFalas, 'os depoimentos') : `, ${porLinha} por linha (esperado ${esperadas})`));
     },
 
     /* ── Para quem: três perfis e os seis tipos de hospedagem ── */
@@ -972,7 +1049,8 @@
       const avanca = alvo ? await passar(1) : { ok: false, andado: 0 };
       const volta = alvo ? await passar(-1) : { ok: false, andado: 0 };
       const cabem = fichasPorTela();
-      const esperadas = innerWidth > 960 ? 3 : innerWidth > 520 ? 2 : 1;
+      // No celular (até 640 px) é uma ficha por vez, com a ponta da seguinte à vista
+      const esperadas = innerWidth > 960 ? 3 : innerWidth > 640 ? 2 : 1;
       const andaSozinho = Math.abs(velocidade - esperada) / esperada < 0.2;
       const ok = fichas.length === FICHAS && montadas === aVista.length && andaSozinho && comMouseEmCima < 1 && depois > esperada * 0.6 && avanca.ok && volta.ok && cabem === esperadas;
       return r(ok, `${fichas.length} fichas (esperado ${FICHAS}); ${montadas} de ${aVista.length} à vista montadas; anda sozinho a ${fmt(velocidade, 1)} px/s (esperado ${fmt(esperada, 1)}): ${simNao(andaSozinho)}; ` +
@@ -981,14 +1059,20 @@
         `${cabem} ficha(s) por tela (esperado ${esperadas}); ${desenhos}`, ok && vazios > 0);
     },
 
-    /* ── Planos: três cartões, o do meio com o selo, botões alinhados (ou empilhados no celular) ── */
+    /* ── Planos: três cartões, o do meio com o selo, botões alinhados. No celular (até
+       640 px) os três deslizam de lado, com uma parte no alto para cada plano (o nome e
+       o preço), e a lista abre no plano em destaque ── */
     async planos() {
       await pronto();
       const D = DADOS_DO_AURA;
       await lerBloco($('#planos'));
-      await assentarBloco($('#planos'));
       const cartoes = $$('#planos .plano');
       if (cartoes.length !== 3) return r(false, `${cartoes.length} cartões de plano (o certo são três)`);
+      // Antes de mexer na fileira: o cartão que está inteiro na tela é o do plano em destaque?
+      const inteiroNaTela = cartoes.find((c) => { const q = c.getBoundingClientRect(); return q.width && q.left >= -1 && q.right <= document.documentElement.clientWidth + 1; });
+      const abreNoDestaque = !!inteiroNaTela && inteiroNaTela.matches('.plano--destaque');
+      const fila = await percorrerFileira($('#planos .planos__lista'));
+      await assentarBloco($('#planos'));
       const aVista = cartoes.filter((c) => c.getClientRects().length && opacidadeReal(c) >= 0.99).length;
       const selos = $$('#planos .plano__selo').filter(exibido);
       const seloOk = selos.length === 1 && cartoes[1].contains(selos[0]) && limpo(selos[0].textContent) === D.maisEscolhido.selo && opacidadeReal(selos[0]) >= 0.99;
@@ -1014,9 +1098,17 @@
         arranjoOk = botoes.length === 3 && empilhados && dentro && sobra <= 1;
         arranjo = `um embaixo do outro: ${simNao(empilhados)}, dentro da tela de ${largura} px: ${simNao(dentro && sobra <= 1)}`;
       }
-      // No computador o combinado é lado a lado; no celular, empilhados
+      // No computador o combinado é lado a lado. No celular, uma fileira que desliza
+      // de lado, com as três partes no alto, aberta no plano em destaque
       if (innerWidth > 960 && !lado) { arranjoOk = false; arranjo += ' (no computador o certo é lado a lado)'; }
-      if (innerWidth <= 640 && lado) { arranjoOk = false; arranjo += ' (no celular o certo é empilhar)'; }
+      if (innerWidth <= 640) {
+        // A fileira dos planos tem a altura do plano da vez: nenhum cartão fica com pé vazio (até 3 px de arredondamento)
+        const semPeVazio = fila.desliza && fila.sobra <= 3;
+        arranjoOk = arranjoOk && lado && fila.desliza && fila.ok && semPeVazio && abreNoDestaque && sobra <= 1;
+        arranjo += `${ditoDaFileira(fila, 'os planos') || ' (no celular o certo é a fileira que desliza de lado)'}` +
+          (fila.desliza ? `; a altura acompanha o plano da vez (${fila.alturas.join(', ')} px), maior pé vazio de ${fila.sobra} px (até 3)${semPeVazio ? '' : ': PÉ VAZIO'}` : '') +
+          `; abre no plano em destaque: ${simNao(abreNoDestaque)}; a página passa da tela em ${sobra} px`;
+      }
       const ok = aVista === 3 && seloOk && arranjoOk && !vazam.length && onboardingOk;
       return r(ok, `${aVista} de 3 cartões à vista; selo "${D.maisEscolhido.selo}" no do meio: ${simNao(seloOk)}; ${arranjo}; ${vazam.length ? 'SAI DO CARTÃO: ' + [...new Set(vazam)].slice(0, 4).join(', ') : 'nada sai dos cartões'}; onboarding de ${D.onboarding} à vista: ${simNao(onboardingOk)}`);
     },
@@ -1279,8 +1371,7 @@
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 1).length;
       const apagados = textosApagados();
       const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
-      const numeros = $$('[data-contar]').map((n) => limpo(n.textContent)).join(' / ');
-      const numerosOk = numeros === D.numeros.join(' / ');
+      const cenasAndando = document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest('.cena')).length;
       // O mouse não inclina o mapa
       const parado = JSON.stringify(variaveisDoTopo());
       mouseNoTopo(0.9, 0.2);
@@ -1319,11 +1410,11 @@
         const lida = lerConta();
         contaOk = contaIgual(lida, D.contaDeProva);
         conta = `a conta trocou direto para ${contaEscrita(lida)}: ${simNao(contaOk)}`;
-        faixa.value = '500';
+        faixa.value = '1000';
         faixa.dispatchEvent(new Event('input', { bubbles: true }));
       }
-      const ok = escondidos === 0 && !apagados.length && doTopo === 0 && numerosOk && !inclinou && andou < 1 && direto && duvida && contaOk;
-      return r(ok, `elementos esperando para aparecer: ${escondidos}; textos apagados: ${apagados.length}${apagados.length ? ' (' + apagados.slice(0, 3).map(nome).join(', ') + ')' : ''}; partes do topo apagadas: ${doTopo}; números já no valor final (${numeros}): ${simNao(numerosOk)}; ` +
+      const ok = escondidos === 0 && !apagados.length && doTopo === 0 && !cenasAndando && !inclinou && andou < 1 && direto && duvida && contaOk;
+      return r(ok, `elementos esperando para aparecer: ${escondidos}; textos apagados: ${apagados.length}${apagados.length ? ' (' + apagados.slice(0, 3).map(nome).join(', ') + ')' : ''}; partes do topo apagadas: ${doTopo}; cenas dos cartões andando: ${cenasAndando}; ` +
         `o mapa ${inclinou ? 'INCLINOU com o mouse' : 'não inclina com o mouse'}; o carrossel ${andou < 1 ? 'não anda sozinho' : `ANDOU ${fmt(andou, 1)} px sozinho`}, com ${fichasMontadas} de ${$$('.ficha').length} fichas montadas; ` +
         `"Conhecer os planos" levou direto à seção: ${simNao(direto)}; a dúvida abriu de uma vez: ${simNao(duvida)} (${logo} px); ${conta}`);
     },
@@ -1336,8 +1427,6 @@
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99);
       const apagados = textosApagados();
       const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes, .mapa').filter((el) => el.getClientRects().length && opacidadeReal(el) < 0.99).length;
-      const numeros = $$('[data-contar]').map((n) => limpo(n.textContent)).join(' / ');
-      const numerosOk = numeros === D.numeros.join(' / ');
       const conta = lerConta();
       const contaOk = contaIgual(conta, D.conta);
       // O controle da conta não faz nada sem JavaScript: tem de sumir
@@ -1352,7 +1441,6 @@
       if (escondidos.length) partes.push(`${escondidos.length} blocos invisíveis (${escondidos.slice(0, 3).map(nome).join(', ')})`);
       if (apagados.length) partes.push(`${apagados.length} textos apagados (${apagados.slice(0, 3).map(nome).join(', ')})`);
       if (doTopo) partes.push(`${doTopo} partes do topo apagadas`);
-      if (!numerosOk) partes.push(`números fora do valor final (${numeros})`);
       if (!contaOk) partes.push(`a conta não mostra os valores padrão (${contaEscrita(conta)})`);
       if (controle) partes.push('o controle da conta aparece, e sem JavaScript não muda nada');
       if (abertas !== 1) partes.push(`${abertas} dúvidas abertas ao chegar (o certo é uma)`);
@@ -1360,7 +1448,7 @@
       if (setas) partes.push(`${setas} setas do carrossel à vista, e sem JavaScript não passam nada`);
       if (sobra > 1) partes.push(`a página rola ${sobra} px para o lado`);
       return r(!partes.length, partes.length ? partes.join('; ')
-        : `classes "${classes}"; tudo à vista (${$$('[data-revelar]').length} blocos, nenhum texto apagado), números no valor final (${numeros}), conta em ${contaEscrita(conta)} e sem o controle; ${ancoras.length} âncoras à vista, todas com destino`);
+        : `classes "${classes}"; tudo à vista (${$$('[data-revelar]').length} blocos, nenhum texto apagado), conta em ${contaEscrita(conta)} e sem o controle; ${ancoras.length} âncoras à vista, todas com destino`);
     },
     // Onde clicar de verdade num elemento (o meio dele), depois de trazê-lo para a tela
     pontoDe(seletor, indice) {

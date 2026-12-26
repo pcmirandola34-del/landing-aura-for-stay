@@ -38,8 +38,6 @@ const PREFIXO = 'hst-';
 // As seções a que um link pode levar, e os dois botões do topo
 const SECOES = ['plataforma', 'reservas', 'depoimento', 'para-quem', 'resultados', 'planos', 'duvidas', 'agendar'];
 const BOTAO_DO_TOPO = '#planos';
-// Os números que contam do zero ao aparecer, como terminam em cada idioma
-const NUMEROS = { pt: ['+40', '48 h'], en: ['40+', '48 h'] };
 const CHECKOUT = ['start', 'core', 'max'].map((plano) => `https://www.auraforstay.com.br/checkout?plano=${plano}`);
 // Como o título começa em cada idioma: [chave, português, inglês]
 const TITULO = TEXTOS.Topo.textos.find((linha) => linha[0] === 'titulo1');
@@ -213,7 +211,12 @@ const COLHER = (animado, prefixo) => {
     // fica em pausa (interface/descanso.js), no primeiro quadro ou já terminada,
     // conforme a hora em que a pausa chegou. Na tela, as duas páginas ficam iguais
     const emPausa = c.animationName !== 'none' && c.animationPlayState.includes('paused');
+    // Com movimento, o rodízio do calendário do topo está num canal numa página e em
+    // outro na outra: as cores dele só se comparam nas rodadas paradas
+    const noRodizio = animado && !!el.closest('.mapa');
     for (const p of c) {
+      // A medida de uma variável sai em rem aqui e em px no site; o que ela muda é comparado
+      if (p.startsWith('--') || (noRodizio && /color|shadow|^background/.test(p))) continue;
       if (FORA.test(p) || (animado && ANDANDO.test(p)) || (emPausa && POSE.test(p))) continue;
       if (noDesenho && /^(display|vertical-align)$/.test(p)) continue;
       if (semTexto && /^(font-|line-height$|appearance$|top$|right$|bottom$|left$)/.test(p)) continue;
@@ -224,13 +227,13 @@ const COLHER = (animado, prefixo) => {
     }
     return o;
   };
-  const nome = (el) => el.tagName.toLowerCase() + [...el.classList].filter((c) => !['visivel', 'vista', 'em-descanso', 'mostrar'].includes(c)).map((c) => '.' + c).join('');
+  const nome = (el) => el.tagName.toLowerCase() + [...el.classList].filter((c) => !['visivel', 'vista', 'em-descanso', 'mostrar'].includes(c) && !/^mapa--(vez|marca)/.test(c)).map((c) => '.' + c).join('');
   const lista = [];
   for (const raiz of [main, document.querySelector('button.topo')]) {
     for (const el of [raiz, ...raiz.querySelectorAll('*')]) {
       const r = el.getBoundingClientRect();
       const fixo = raiz !== main;
-      const movel = animado && (el.closest('.fichas, .mapa, .conta, .topo') || el.getAnimations().length);
+      const movel = animado && (el.closest('.fichas, .mapa, .conta, .topo, .cena') || el.getAnimations().length);
       lista.push({
         nome: nome(el),
         texto: el.children.length ? '' : el.textContent.replace(/\s+/g, ' ').trim(),
@@ -391,13 +394,11 @@ async function carga(browser) {
       const tocado = document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2);
       return {
         faltam: [...document.querySelectorAll('[data-revelar]:not(.visivel)')].length,
-        numeros: [...document.querySelectorAll('[data-contar]')].map((n) => n.textContent),
         brilhoPassa: Math.round(brilho.bottom - rodape.top),
         topoAVista: getComputedStyle(topo).visibility === 'visible' && topo.contains(tocado),
       };
     });
     conferir(`${nome}: tudo entrou`, fim.faltam === 0, fim.faltam);
-    conferir(`${nome}: os números terminaram certos`, JSON.stringify(fim.numeros) === JSON.stringify(NUMEROS.pt), fim.numeros);
     conferir(`${nome}: o brilho do fundo não passa para o rodapé`, fim.brilhoPassa <= 1, fim.brilhoPassa);
     conferir(`${nome}: o voltar ao topo aparece e recebe o clique, mesmo sobre o rodapé`, fim.topoAVista);
     await foto(page, `carga-${largura}-fim`);
@@ -557,8 +558,6 @@ async function idioma(browser) {
   const en = await estado();
   conferir('o seletor do site passa a landing para o inglês', en.caminho === `/en/${ROTA}` && en.h1.startsWith(TITULO[2]) && en.lang === 'en-US' && en.classe === `${CLASSE} js` && en.caixas === 1, en);
   await percorrer(page, 700, 100);
-  const numeros = await page.evaluate(() => [...document.querySelectorAll('[data-contar]')].map((n) => n.textContent));
-  conferir('os números contam e terminam no jeito do inglês', JSON.stringify(numeros) === JSON.stringify(NUMEROS.en), numeros);
   const sobras = await page.evaluate((s) => [...document.querySelectorAll(`${s} main *, ${s} .topo`)].filter((e) => !e.children.length && /[ãõçâêôáéíóú]/i.test(e.textContent)).map((e) => e.textContent.trim()), CAIXA);
   const esperadas = sobras.filter((texto) => INGLES_COM_ACENTO.includes(texto));
   conferir('nada ficou em português (fora os nomes de gente e de lugar)', sobras.length === esperadas.length, sobras.filter((texto) => !esperadas.includes(texto)));
@@ -576,8 +575,23 @@ async function idioma(browser) {
       // Os desenhos de enfeite cortam de propósito: no mapa do topo, a reserva que
       // passa do último dia some na borda do calendário, como no sistema
       if (e.closest('.fichas-janela, [aria-hidden="true"]') || !e.getClientRects().length || e.classList.contains('visualmente-oculto')) return false;
+      // Nas fileiras do celular (as listas que deslizam de lado: frentes, situações do
+      // problema, depoimentos e planos), o cartão que está para fora da tela espera o
+      // gesto, e o texto dele não foi cortado. Só conta o texto que sai do próprio
+      // cartão. A mesma regra está na sonda das larguras (scripts/sonda/sonda3.cjs)
+      const naFileira = () => {
+        for (let cartao = e, lista = e.parentElement; lista && lista !== document.body; cartao = lista, lista = lista.parentElement) {
+          if (!/auto|scroll/.test(getComputedStyle(lista).overflowX)) continue;
+          const q = lista.getBoundingClientRect();
+          if (q.left < -1 || q.right > innerWidth + 1) return false;
+          const k = cartao.getBoundingClientRect();
+          const r = e.getBoundingClientRect();
+          return r.left >= k.left - 1 && r.right <= k.right + 1;
+        }
+        return false;
+      };
       const c = getComputedStyle(e);
-      return (c.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) || e.getBoundingClientRect().right > innerWidth + 1;
+      return (c.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1) || (e.getBoundingClientRect().right > innerWidth + 1 && !naFileira());
     }).map((e) => `${e.className || e.tagName}: ${e.textContent.slice(0, 40)}`), CAIXA);
     conferir(`inglês em ${largura} px: nenhum texto cortado nem para fora da tela`, !cortes.length && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), cortes.length ? cortes.slice(0, 6) : undefined);
     await p.screenshot({ path: path.join(SAIDA, `en-${largura}-inteira.png`), fullPage: true });

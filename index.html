@@ -63,6 +63,8 @@
   <link rel="stylesheet" href="tema/tema.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="interface/interface.css" />
+  <!-- A arte do celular e do tablet: só vale até 960 px de largura (celular/LEIA-ME.md) -->
+  <link rel="stylesheet" href="celular/celular.css" />
   <!-- Prévia do cabeçalho do site da Homio: não faz parte da landing -->
   <link rel="stylesheet" href="cabecalho-homio/cabecalho.css" />
 </head>
@@ -458,8 +460,8 @@
     </section>
 
     <!-- ═══ RESERVAS DIRETAS ═══
-         A faixa escura da página. A conta da comissão é a do site do Aura: numa diária
-         de R$ 500, a OTA fica com 15% (R$ 75). O valor padrão está escrito aqui: sem
+         A faixa escura da página. A conta da comissão usa os 15% do site do Aura: numa
+         diária de R$ 1.000, a OTA fica com R$ 150. O valor padrão está escrito aqui: sem
          JavaScript a conta se lê inteira. Com ele, o controle muda a diária e as
          barras e os valores seguem, com mola (interface/conta.js). Abaixo, o que vem
          junto: extranet, channel manager, site próprio, prazo, suporte e contrato. -->
@@ -473,10 +475,10 @@
 
         <div class="conta" data-revelar="zoom">
           <div class="conta__topo">
-            <p class="conta__pergunta">O que acontece com uma diária de <output class="conta__diaria" for="conta-diaria">R$ 500</output></p>
+            <p class="conta__pergunta">O que acontece com uma diária de <output class="conta__diaria" for="conta-diaria">R$ 1.000</output></p>
             <label class="conta__controle" for="conta-diaria">
               <span class="conta__rotulo">Mude o valor da diária</span>
-              <input class="conta__faixa" id="conta-diaria" type="range" min="150" max="2000" step="10" value="500" />
+              <input class="conta__faixa" id="conta-diaria" type="range" min="150" max="4000" step="10" value="1000" />
             </label>
           </div>
           <div class="conta__vias">
@@ -484,15 +486,15 @@
               <p class="conta__nome">Via OTA <span>agência de viagem online</span></p>
               <div class="conta__barra" aria-hidden="true"><i class="conta__parte conta__parte--ota"></i><i class="conta__parte conta__parte--voce"></i></div>
               <dl class="conta__valores">
-                <div><dt>Para você</dt><dd class="conta__voce">R$ 425</dd></div>
-                <div><dt>Para a OTA</dt><dd><span class="conta__ota">R$ 75</span> <span class="conta__taxa">(15%)</span></dd></div>
+                <div><dt>Para você</dt><dd class="conta__voce">R$ 850</dd></div>
+                <div><dt>Para a OTA</dt><dd><span class="conta__ota">R$ 150</span> <span class="conta__taxa">(15%)</span></dd></div>
               </dl>
             </div>
             <div class="conta__via conta__via--direta">
               <p class="conta__nome">Via site próprio</p>
               <div class="conta__barra" aria-hidden="true"><i class="conta__parte conta__parte--ganho"></i><i class="conta__parte conta__parte--voce"></i></div>
               <dl class="conta__valores">
-                <div><dt>Para você</dt><dd class="conta__direta">R$ 500</dd></div>
+                <div><dt>Para você</dt><dd class="conta__direta">R$ 1.000</dd></div>
               </dl>
             </div>
           </div>
@@ -545,59 +547,116 @@
         </div>
 
         <div class="difs difs--grade" data-adaptar>
+          <!-- Seis cenas, uma por cartão: o desenho aqui já é o quadro final, e o CSS
+               (.cena) o monta de novo a cada volta. Enfeite: o texto diz tudo -->
           <div class="dif" data-revelar>
-            <p class="dif__sinal dif__numero" aria-hidden="true"><span data-contar>+40</span></p>
+            <div class="dif__sinal cena cena--canais" aria-hidden="true">
+              <svg viewBox="0 0 320 150">
+                <path class="c-linha" d="M106 31L208 75M106 75H208M106 119L208 75" />
+                <circle class="c-ponto c-ponto--1 c-dourado" cx="208" cy="75" r="5" />
+                <circle class="c-ponto c-ponto--2 c-verde" cx="208" cy="75" r="5" />
+                <circle class="c-ponto c-ponto--3 c-lilas" cx="208" cy="75" r="5" />
+                <circle class="c-ponto c-ponto--1 c-ponto--segue c-dourado" cx="208" cy="75" r="5" />
+                <circle class="c-ponto c-ponto--2 c-ponto--segue c-verde" cx="208" cy="75" r="5" />
+                <circle class="c-ponto c-ponto--3 c-ponto--segue c-lilas" cx="208" cy="75" r="5" />
+                <rect class="c-folha" x="14" y="16" width="92" height="30" rx="9" />
+                <circle class="c-dourado" cx="28" cy="31" r="4" />
+                <text class="c-letra" x="39" y="35.5">Airbnb</text>
+                <rect class="c-folha" x="14" y="60" width="92" height="30" rx="9" />
+                <circle class="c-verde" cx="28" cy="75" r="4" />
+                <text class="c-letra" x="39" y="79.5">Booking</text>
+                <rect class="c-folha" x="14" y="104" width="92" height="30" rx="9" />
+                <circle class="c-lilas" cx="28" cy="119" r="4" />
+                <text class="c-letra" x="39" y="123.5">Expedia</text>
+                <rect class="c-folha" x="208" y="25" width="98" height="100" rx="11" />
+                <path class="c-roxo" d="M219 25h76a11 11 0 0 1 11 11v15h-98V36a11 11 0 0 1 11-11z" />
+                <path class="c-branco" d="M221 38h34" />
+                <path class="c-cela" d="M221 66h13v12h-13zM278 66h13v12h-13zM259 84h13v12h-13zM278 84h13v12h-13zM221 102h13v12h-13zM240 102h13v12h-13z" />
+                <path class="c-acende c-acende--1 c-dourado" d="M240 66h32v12h-32z" /><path class="c-acende c-acende--2 c-verde" d="M221 84h32v12h-32z" /><path class="c-acende c-acende--3 c-lilas" d="M259 102h32v12h-32z" />
+              </svg>
+            </div>
             <h3>Channel manager integrado</h3>
             <p>Sincronização bidirecional com Airbnb, Booking, Expedia e mais 40 canais, via Channex. Módulo adicional de R$ 97 por mês, nos planos Core e Max.</p>
           </div>
           <div class="dif" data-revelar>
-            <p class="dif__sinal dif__numero" aria-hidden="true"><span data-contar>48 h</span></p>
+            <div class="dif__sinal cena cena--prazo" aria-hidden="true">
+              <svg viewBox="0 0 320 150">
+                <circle class="c-folha c-aro" cx="104" cy="75" r="50" />
+                <path class="c-traco" d="M104 33v6M146 75h-6M104 117v-6M62 75h6" />
+                <path class="c-hora c-traco" d="M104 75V54" />
+                <path class="c-volta c-ponteiro" d="M104 75V43" />
+                <circle class="c-tinta" cx="104" cy="75" r="4.5" />
+                <rect class="c-folha" x="186" y="28" width="112" height="94" rx="13" />
+                <path class="c-traco" d="M202 53l11-9 11 9v12h-22z" />
+                <path class="c-linha c-grosso" d="M237 50h44M237 62h28" />
+                <rect class="c-cela" x="212" y="79" width="60" height="30" rx="15" />
+                <rect class="c-ligada c-ok" x="212" y="79" width="60" height="30" rx="15" />
+                <circle class="c-chave c-claro" cx="257" cy="94" r="11" />
+              </svg>
+            </div>
             <h3>Operando em 48 horas</h3>
             <p>Com o onboarding assistido, a maioria das hospedagens está operando em 48 horas. Sem onboarding, o setup básico leva menos de 2 horas.</p>
           </div>
           <div class="dif" data-revelar>
-            <div class="dif__sinal sinal-site" aria-hidden="true">
-              <span class="sinal-site__barra"><i></i><i></i><i></i></span>
-              <span class="sinal-site__corpo"><i></i><i></i><b>Reservar</b></span>
+            <div class="dif__sinal cena cena--site" aria-hidden="true">
+              <svg viewBox="0 0 320 150">
+                <rect class="c-folha" x="52" y="14" width="216" height="122" rx="12" />
+                <path class="c-linha" d="M52 37h216" />
+                <path class="c-apagado" d="M66 25.5h.01M75 25.5h.01M84 25.5h.01" />
+                <path class="c-linha c-grosso" d="M102 25.5h104" />
+                <rect class="c-cela" x="66" y="50" width="82" height="72" rx="8" />
+                <circle class="c-dourado" cx="130" cy="66" r="6" />
+                <path class="c-verde" d="M66 112l24-30 16 19 10-11 32 28a8 8 0 0 1-8 4H74a8 8 0 0 1-8-8z" />
+                <path class="c-linha c-grosso" d="M162 57h88M162 70h62" />
+                <g class="c-botao"><rect class="c-roxo" x="162" y="86" width="92" height="32" rx="9" /><text class="c-letra c-letra--botao" x="208" y="106.5">Reservar</text></g>
+                <g class="c-feito"><circle class="c-ok c-recorte" cx="254" cy="86" r="14" /><path class="c-visto" d="M247.5 86.5l4.5 4.5 8.5-9" /></g>
+                <path class="c-cursor" d="M224 107l4 20 5-6.5 8-.5z" />
+              </svg>
             </div>
             <h3>Site próprio com motor de reservas</h3>
             <p>Motor de reservas integrado ao calendário, SEO nativo, domínio personalizado e layout responsivo.</p>
           </div>
           <div class="dif" data-revelar>
-            <div class="dif__sinal" aria-hidden="true">
-              <svg class="sinal sinal--migracao" viewBox="0 0 132 64">
-                <rect class="sinal__velho" x="2" y="10" width="44" height="44" rx="9" />
-                <path class="sinal__velho" d="M13 24h22M13 32h22M13 40h13" />
-                <path class="sinal__seta" pathLength="1" d="M56 32h20M69 25l7 7-7 7" />
-                <rect class="sinal__novo" x="86" y="10" width="44" height="44" rx="9" />
-                <path class="sinal__dados" d="M97 24h22M97 32h22M97 40h13" />
+            <div class="dif__sinal cena cena--migracao" aria-hidden="true">
+              <svg viewBox="0 0 320 150">
+                <rect class="c-velho" x="26" y="25" width="96" height="100" rx="13" />
+                <path class="c-linha c-grosso" d="M44 51h60M44 75h60M44 99h60" />
+                <path class="c-seta" d="M147 75h26M164 66l9 9-9 9" />
+                <rect class="c-roxo" x="198" y="25" width="96" height="100" rx="13" />
+                <path class="c-dado c-dado--1" d="M216 51h60" />
+                <path class="c-dado c-dado--2" d="M216 75h60" />
+                <path class="c-dado c-dado--3" d="M216 99h60" />
+                <g class="c-pronto"><circle class="c-ok c-recorte" cx="290" cy="30" r="15" /><path class="c-visto" d="M283 30.5l5 5 9-10" /></g>
               </svg>
             </div>
             <h3>Migração feita por nós</h3>
             <p>O onboarding inclui a importação do histórico de reservas, dos hóspedes e das configurações do sistema atual.</p>
           </div>
           <div class="dif" data-revelar>
-            <div class="dif__sinal" aria-hidden="true">
-              <svg class="sinal sinal--suporte" viewBox="0 0 92 64">
-                <path d="M14 5h38a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H27L15 51V41h-1A10 10 0 0 1 4 31V15A10 10 0 0 1 14 5z" />
-                <circle class="sinal__ponto" cx="21" cy="23" r="2.6" />
-                <circle class="sinal__ponto" cx="33" cy="23" r="2.6" />
-                <circle class="sinal__ponto" cx="45" cy="23" r="2.6" />
-                <g class="sinal__resposta">
-                  <path class="sinal__novo" d="M58 29h22a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-1v8l-9-8H58a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8z" />
-                  <path class="sinal__dados" d="M62 41l5 5 9-9" />
-                </g>
+            <div class="dif__sinal cena cena--suporte" aria-hidden="true">
+              <svg viewBox="0 0 320 150">
+                <g class="c-fala c-fala--1 c-fala--dir"><path class="c-roxo" d="M154 100H278a12 12 0 0 1 12 12v14q1 6 7 8H154a12 12 0 0 1-12-12v-10a12 12 0 0 1 12-12z" /><path class="c-branco" d="M158 112h112M158 123h62" /><path class="c-lido" d="M263 122l3.5 3.5 6-7M270 125l.5.5 6-7" /></g>
+                <g class="c-fala c-fala--2 c-fala--esq"><path class="c-folha" d="M42 100H184a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12H23q6-2 7-8v-14a12 12 0 0 1 12-12z" /><path class="c-linha c-grosso" d="M47 112h130M47 123h78" /></g>
+                <g class="c-fala c-fala--3 c-fala--dir"><path class="c-roxo" d="M188 100H278a12 12 0 0 1 12 12v14q1 6 7 8H188a12 12 0 0 1-12-12v-10a12 12 0 0 1 12-12z" /><path class="c-branco" d="M192 112h84M192 123h46" /><path class="c-lido" d="M263 122l3.5 3.5 6-7M270 125l.5.5 6-7" /></g>
+                <g class="c-fala c-fala--4 c-fala--esq"><path class="c-folha" d="M42 100H158a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12H23q6-2 7-8v-14a12 12 0 0 1 12-12z" /><path class="c-linha c-grosso" d="M47 112h104M47 123h62" /></g>
+                <g class="c-escreve c-escreve--dir"><path class="c-roxo" d="M238 100h40a12 12 0 0 1 12 12v14q1 6 7 8h-59a12 12 0 0 1-12-12v-10a12 12 0 0 1 12-12z" /><circle class="c-digita c-digita--1 c-tinta" cx="245" cy="118" r="3.6" /><circle class="c-digita c-digita--2 c-tinta" cx="258" cy="118" r="3.6" /><circle class="c-digita c-digita--3 c-tinta" cx="271" cy="118" r="3.6" /></g>
+                <g class="c-escreve c-escreve--esq"><path class="c-folha" d="M42 100h40a12 12 0 0 1 12 12v10a12 12 0 0 1-12 12H23q6-2 7-8v-14a12 12 0 0 1 12-12z" /><circle class="c-digita c-digita--1 c-tinta" cx="49" cy="118" r="3.6" /><circle class="c-digita c-digita--2 c-tinta" cx="62" cy="118" r="3.6" /><circle class="c-digita c-digita--3 c-tinta" cx="75" cy="118" r="3.6" /></g>
               </svg>
             </div>
             <h3>Suporte em todos os planos</h3>
             <p>Chat e email em horário comercial para todos os planos. Suporte prioritário via WhatsApp para Core e Max.</p>
           </div>
           <div class="dif" data-revelar>
-            <div class="dif__sinal" aria-hidden="true">
-              <svg class="sinal sinal--livre" viewBox="0 0 60 64">
-                <path class="sinal__arco" d="M18 30V19a12 12 0 0 1 24 0v3" />
-                <rect x="8" y="30" width="44" height="31" rx="9" />
-                <path class="sinal__dados" d="M30 42v7" />
+            <div class="dif__sinal cena cena--contrato" aria-hidden="true">
+              <svg viewBox="0 0 320 150">
+                <path class="c-arco" d="M72 68V47a24 24 0 0 1 48 0v21" />
+                <rect class="c-roxo" x="54" y="66" width="84" height="62" rx="15" />
+                <path class="c-branco" d="M96 90v14" />
+                <rect class="c-folha" x="188" y="28" width="94" height="96" rx="12" />
+                <path class="c-visto c-visto--verde c-assina" d="M217 87l13 13 24-26" />
+                <path class="c-pagina c-cela" d="M202 62h14v11h-14zM228 62h14v11h-14zM254 62h14v11h-14zM202 81h14v11h-14zM228 81h14v11h-14zM254 81h14v11h-14zM202 100h14v11h-14zM228 100h14v11h-14z" />
+                <path class="c-lilas" d="M200 28h70a12 12 0 0 1 12 12v13h-94V40a12 12 0 0 1 12-12z" />
+                <path class="c-traco" d="M212 21v13M258 21v13" />
               </svg>
             </div>
             <h3>Sem contrato de fidelidade</h3>
@@ -619,7 +678,7 @@
       <div class="container">
         <div class="secao__topo" data-adaptar>
           <p class="tarja" data-revelar>O problema</p>
-          <h2 id="depoimento-titulo" data-revelar="desfoque">Gerir uma hospedagem no improviso cansa. <span class="ouvimos__fim">E todo mundo sabe que não precisa ser <em class="grifo">assim.</em></span></h2>
+          <h2 id="depoimento-titulo" data-revelar="desfoque">Gerir no improviso <em class="grifo">cansa.</em></h2>
         </div>
 
         <div class="jornada" aria-hidden="true" data-revelar><span>No improviso</span><i></i><span>Com a Homio Stay</span></div>
@@ -998,7 +1057,7 @@
             <a href="https://www.homio.com.br/agendar-demo" class="btn btn--primary btn--grande">Agendar demonstração</a>
             <a href="#planos" class="btn btn--contorno btn--grande">Conhecer os planos</a>
           </div>
-          <p class="agende__como" data-revelar>Prefere falar antes de decidir? Nossa equipe responde em até 24 horas, sem script de vendas, com foco em te apresentar o sistema e suas vantagens.</p>
+          <p class="agende__como" data-revelar>Ficou com alguma dúvida? Fale com a nossa equipe. A gente conversa sobre a sua hospedagem e mostra como a Homio Stay pode ajudar no dia a dia.</p>
           <div class="agende__duvida">
             <a href="https://wa.me/5527997274747?text=Ol%C3%A1!%20Quero%20conhecer%20a%20Homio%20Stay." class="btn btn--discreto" target="_blank" rel="noopener">
               <svg class="btn__whats" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.48-8.42z" /></svg>
@@ -1032,6 +1091,7 @@
   <script src="interface/cena.js"></script>
   <script src="interface/mapa.js"></script>
   <script src="interface/conta.js"></script>
+  <script src="interface/celular.js"></script>
   <script src="interface/adaptacao.js"></script>
   <script src="interface/vitrine.js"></script>
   <script src="interface/descanso.js"></script>

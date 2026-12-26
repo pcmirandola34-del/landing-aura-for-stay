@@ -10,6 +10,8 @@
 //   cena.js        o que acompanha a rolagem (o voltar ao topo, o fundo, o mapa)
 //   mapa.js        o calendário do topo: a reserva apontada acende com o canal dela, e o painel inclina
 //   conta.js       a conta da comissão: a diária muda e as barras seguem com mola
+//   celular.js     só na arte do celular: as abas e os pontos das fileiras e o atalho de agendar
+//                  (antes do adaptacao.js: quando a janela muda, ele monta ou desmonta primeiro)
 //   adaptacao.js   janela mudando de tamanho sem trancos
 //   vitrine.js     a fileira de ferramentas que passa de lado sozinha, em ciclo (carrossel)
 //   descanso.js    para as animações sem fim que estão fora da tela

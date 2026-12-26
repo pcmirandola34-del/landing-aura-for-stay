@@ -129,21 +129,6 @@
   };
   const BRANCO = [255, 255, 255, 1];
 
-  // Os números que contam, como estão à vista e como ficam no fim da contagem
-  // (enquanto conta, o interface/revelar.js põe o número que anda num <span
-  // aria-hidden> e o valor final num <span> só para leitor de tela; no papel,
-  // é este que aparece). Número que não aparece não entra: o "+40" e o "48 h"
-  // da faixa de reservas são desenho e podem ficar fora do papel, porque o título
-  // de cada cartão já os diz
-  function numerosQueContam() {
-    return $$('[data-contar]').filter(exibido).map((n) => {
-      const andando = n.querySelector('[aria-hidden="true"]');
-      const final = n.querySelector('.visualmente-oculto');
-      const aVista = [andando, final].filter((s) => s && exibido(s) && s.offsetWidth > 1).map((s) => s.textContent.trim()).join(' ');
-      return { visivel: andando ? aVista : n.textContent.trim(), final: (final || n).textContent.trim() };
-    });
-  }
-
   // Os elementos que seguram texto à vista (fora o que é só para leitor de tela)
   function comTexto() {
     const vistos = new Set();
@@ -169,12 +154,6 @@
       await rolarAte(y === 'fim' ? maxRolagem() : y);
       await esperar(700);
       return Math.round(scrollY);
-    },
-
-    // Direto ao número que conta, sem rolar: ele começa na hora
-    irAoNumero() {
-      $('[data-contar]').scrollIntoView({ block: 'center', behavior: 'instant' });
-      return true;
     },
 
     // Onde fica o meio de um elemento na tela (para o mouse de verdade)
@@ -285,32 +264,6 @@
         // cujo estilo calculado o navegador não deixa ler: procura a regra nas folhas
         bolinha: marcaNaBolinha(faixa),
       };
-    },
-
-    /* ── O "+40" da faixa de reservas no celular ──
-       Com só o alto da faixa na tela, ele não devia ter contado. */
-    async numeroNoCelular() {
-      await pronto();
-      const numero = $('[data-contar]');
-      const faixa = numero.closest('section');
-      const cartao = numero.closest('[data-revelar]');
-      // Um quarto da faixa à vista, ou meia tela; o resto abaixo dela
-      const aVista = Math.min(faixa.offsetHeight * 0.25, innerHeight * 0.5);
-      await rolarAte(topo(faixa) - innerHeight + aVista);
-      await esperar(2800);
-      const c = numero.getBoundingClientRect();
-      const fora = c.top >= innerHeight;
-      const contou = numero.dataset.contado === '1';
-      const texto = numero.textContent.trim();
-      // Descendo até ele: aí sim conta, e termina no valor do texto
-      await rolarAte(topo(numero) - innerHeight * 0.5);
-      await esperar(2800);
-      const contouDepois = numero.dataset.contado === '1' && numero.textContent.trim() === texto && cartao.classList.contains('visivel');
-      return r((contou && fora) || !contouDepois,
-        `faixa de ${faixa.offsetHeight} px de altura numa tela de ${innerHeight} px; com ${Math.round(aVista)} px dela à vista, ` +
-        `o número ("${texto}") ${contou ? 'já contou' : 'ainda não contou'}, ` +
-        `${fora ? Math.round(c.top - innerHeight) + ' px abaixo da tela' : 'já na tela'}; ` +
-        `descendo até ele, ${contouDepois ? 'contou e parou em "' + numero.textContent.trim() + '"' : 'NÃO contou'}`);
     },
 
     // Anota em quem cada clique de verdade caiu (o casos.cjs clica com o mouse)
@@ -425,16 +378,13 @@
       const pintados = textos.filter((el) => getComputedStyle(el).webkitTextFillColor === 'rgba(0, 0, 0, 0)').map(nome);
       const doTopo = $$('.hero .titulo__linha, .hero__sub, .hero__acoes').filter((el) => opacidade(el) < 0.99).length;
       const escondidos = $$('[data-revelar]').filter((el) => opacidade(el) < 0.99).length;
-      const fios = $$('.jornada i').filter((el) => escala(el) < 0.99).length;
+      const fios = $$('.jornada i').filter((el) => exibido(el) && escala(el) < 0.99).length;
       // O que só serve na tela: os menus, o botão de voltar ao topo, o mapa do topo (enfeite),
       // o controle da conta e as setas do carrossel
       const controles = ['.cabecalho__menu', '.cabecalho__acoes', '.cabecalho__abrir', '.topo', '.mapa', '.conta__controle', '.setas'].filter((s) => exibido($(s)));
       const cabecalho = getComputedStyle($('.cabecalho')).position;
       const cenas = ['.hero', '#reservas', '.agende__cartao'].filter((s) => $(s) && cor(getComputedStyle($(s)).backgroundColor)[3] > 0);
       const fechadas = $$('.pergunta').filter((p) => respostaAVista(p) < 20).length;
-      const lidos = numerosQueContam();
-      const numeros = lidos.length ? 'números ' + lidos.map((l) => l.visivel).join(', ') : 'os números que contam, que são desenho, ficam de fora';
-      const contando = lidos.filter((l) => l.visivel !== l.final);
       const partes = [];
       if (claros.length) partes.push(`${claros.length} texto(s) claro(s), feitos para fundo escuro: ${claros.slice(0, 3).join(', ')}`);
       if (pintados.length) partes.push(`${pintados.length} texto(s) em degradê, que somem sem os fundos: ${pintados.slice(0, 3).join(', ')}`);
@@ -445,21 +395,9 @@
       if (cabecalho !== 'static') partes.push(`o cabeçalho continua preso ("${cabecalho}")`);
       if (cenas.length) partes.push(`cena com fundo escuro no papel: ${cenas.join(', ')}`);
       if (fechadas) partes.push(`${fechadas} dúvidas saem sem a resposta`);
-      if (contando.length) partes.push(`número no meio da contagem: ${contando.map((l) => `${l.visivel} em vez de ${l.final}`).join(', ')}`);
       return r(partes.length,
         `tema ${raiz.dataset.tema}, rolagem em ${Math.round(scrollY)} px: ` +
-        (partes.length ? partes.join('; ') : `${textos.length} textos, todos escuros e sem degradê; nada escondido; as ${$$('.pergunta').length} dúvidas com a resposta à vista; ${numeros}; só o logo no cabeçalho`));
-    },
-
-    /* ── Impressão no meio da contagem (o casos.cjs espera a contagem começar
-       e liga a mídia "print"): o papel não espera, sai o número que estiver na tela ── */
-    numerosNoPapel() {
-      const lidos = numerosQueContam();
-      const errados = lidos.filter((l) => l.visivel !== l.final);
-      return r(errados.length, errados.length
-        ? `o papel sai com o número pela metade: ${errados.map((l) => `${l.visivel} em vez de ${l.final}`).join(', ')}`
-        : lidos.length ? `os números saem no valor final (${lidos.map((l) => l.visivel).join(', ')})`
-          : `o número que conta é desenho e não vai para o papel; o título do cartão o diz: "${$('[data-contar]').closest('.dif').querySelector('h3').textContent}"`);
+        (partes.length ? partes.join('; ') : `${textos.length} textos, todos escuros e sem degradê; nada escondido; as ${$$('.pergunta').length} dúvidas com a resposta à vista; só o logo no cabeçalho`));
     },
 
     /* ── A imagem do link compartilhado (og:image) ──
